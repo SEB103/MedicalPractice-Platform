@@ -546,6 +546,9 @@ components:
           type: string
           title: Ort
           maxLength: 100
+        reminders_enabled:
+          type: boolean
+          title: Terminerinnerungen per E-Mail
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -585,6 +588,9 @@ components:
           type: string
           title: Ort
           maxLength: 100
+        reminders_enabled:
+          type: boolean
+          title: Terminerinnerungen per E-Mail
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'

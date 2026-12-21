@@ -15,6 +15,7 @@ from notifications.services import notify_patient
 from .models import Patient
 
 LINKABLE_FIELDS = {"email", "phone", "street", "postal_code", "city"}
+STAFF_CREATE_FIELDS = LINKABLE_FIELDS | {"reminders_enabled"}
 
 
 def _log(patient: Patient, action: str, by) -> None:
@@ -56,7 +57,7 @@ def register_from_website(
 
 @transaction.atomic
 def create_by_staff(*, by, first_name: str, last_name: str, birth_date: date, **contact) -> Patient:
-    unknown = set(contact) - LINKABLE_FIELDS
+    unknown = set(contact) - STAFF_CREATE_FIELDS
     if unknown:
         raise ValidationError(f"Unknown fields: {sorted(unknown)}")
     patient = Patient.objects.create(

@@ -26,6 +26,7 @@ SUBJECTS = {
     "appointment_cancelled": "Ihr Termin wurde abgesagt",
     "appointment_rescheduled": "Ihr Termin wurde verschoben",
     "appointment_booked": "Ihr Termin in unserer Praxis",
+    "appointment_reminder": "Erinnerung an Ihren Termin",
 }
 
 
@@ -34,33 +35,44 @@ def notify_patient(patient: Patient | None, kind: str, *, source: models.Model, 
 
     ``source`` is the changed record: on failure it gets ``email_failed = True`` for the admin.
     """
-    if patient is None:
+    if patient is None or not recipient(patient):
         return
-    address = patient.user.email if patient.user else patient.email
-    if not address:
-        return
+    transaction.on_commit(lambda: _send_safely(patient, kind, source, context))
+
+
+def recipient(patient: Patient) -> str:
+    """The account address if there is one, otherwise the address the practice entered."""
+    return patient.user.email if patient.user else patient.email
+
+
+def send_now(patient: Patient, kind: str, **context) -> None:
+    """Render and send one e-mail immediately; raises if sending fails."""
     # Blocked patients cannot sign in and get the practice's phone number instead of a link.
     context["has_account"] = bool(patient.user and patient.user.is_active)
-    transaction.on_commit(lambda: _send(address, kind, source, context))
+    # Staff may use another admin language or time zone; patients always get German local time.
+    with translation.override(settings.LANGUAGE_CODE), timezone.override(settings.TIME_ZONE):
+        body = render_to_string(
+            f"notifications/{kind}.txt",
+            {
+                **context,
+                "frontend_base_url": settings.FRONTEND_BASE_URL,
+                "practice_phone": PracticeContact.load().phone,
+            },
+        )
+    send_mail(SUBJECTS[kind], body, settings.DEFAULT_FROM_EMAIL, [recipient(patient)])
 
 
-def _send(address: str, kind: str, source: models.Model, context: dict) -> None:
+def log_failure(kind: str, source: models.Model, error: Exception) -> None:
+    # SMTP errors may contain the address: log only the error type and the anonymous record.
+    logger.error("E-mail %s for %s not sent: %s", kind, source, type(error).__name__)
+
+
+def _send_safely(patient: Patient, kind: str, source: models.Model, context: dict) -> None:
     try:
-        # Staff may use another admin language or time zone; patients always get German local time.
-        with translation.override(settings.LANGUAGE_CODE), timezone.override(settings.TIME_ZONE):
-            body = render_to_string(
-                f"notifications/{kind}.txt",
-                {
-                    **context,
-                    "frontend_base_url": settings.FRONTEND_BASE_URL,
-                    "practice_phone": PracticeContact.load().phone,
-                },
-            )
-        send_mail(SUBJECTS[kind], body, settings.DEFAULT_FROM_EMAIL, [address])
+        send_now(patient, kind, **context)
     except Exception as error:
         source.email_failed = True
-        # SMTP errors may contain the address: log only the error type and the anonymous record.
-        logger.error("E-mail %s for %s not sent: %s", kind, source, type(error).__name__)
+        log_failure(kind, source, error)
 
 
 def warn_if_email_failed(request, source: models.Model) -> None:

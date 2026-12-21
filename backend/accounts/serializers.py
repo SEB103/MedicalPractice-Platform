@@ -62,6 +62,7 @@ class PatientMeSerializer(serializers.ModelSerializer):
             "street",
             "postal_code",
             "city",
+            "reminders_enabled",
             "status",
             "account_linked",
         ]

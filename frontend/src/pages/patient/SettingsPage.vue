@@ -1,9 +1,26 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useQuasar } from 'quasar'
 import { apiMode } from '../../config/api'
+import { authApi } from '../../services/api'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
 import ThemeControls from '../../components/ThemeControls.vue'
 const demo = useDemoStore()
+const $q = useQuasar()
+const saving = ref(false)
+const reminders = computed(() => demo.me?.patient?.reminders_enabled ?? false)
+async function setReminders(enabled: boolean) {
+  saving.value = true
+  try {
+    demo.me = await authApi.updateContact({ reminders_enabled: enabled })
+    $q.notify({ type: 'positive', message: enabled ? 'Erinnerungen eingeschaltet.' : 'Erinnerungen ausgeschaltet.' })
+  } catch {
+    $q.notify({ type: 'negative', message: 'Die Einstellung konnte nicht gespeichert werden.' })
+  } finally {
+    saving.value = false
+  }
+}
 </script>
 <template>
   <q-page class="page-space">
@@ -25,10 +42,18 @@ const demo = useDemoStore()
           <q-card flat bordered>
             <q-card-section class="q-pa-lg">
               <h2 class="text-h6">Benachrichtigungen</h2>
-              <p v-if="apiMode" class="muted q-mt-md">
-                Wir informieren Sie per E-Mail, wenn die Praxis über Ihre Terminanfrage entscheidet
-                oder einen Termin ändert.
-              </p>
+              <template v-if="apiMode">
+                <q-toggle
+                  :model-value="reminders"
+                  :disable="saving || !demo.me?.patient"
+                  label="Terminerinnerung per E-Mail"
+                  @update:model-value="setReminders"
+                />
+                <p class="muted q-mt-md">
+                  Die Erinnerung kommt vor bestätigten Terminen. Über Entscheidungen der Praxis zu
+                  Ihren Terminen informieren wir Sie unabhängig davon per E-Mail.
+                </p>
+              </template>
               <template v-else>
                 <q-toggle v-model="demo.state.notifications" label="Terminerinnerungen · Demo" />
                 <p class="muted q-mt-md">

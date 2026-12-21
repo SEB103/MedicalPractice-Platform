@@ -48,6 +48,7 @@ class Patient(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     account_linked_at = models.DateTimeField("Konto verbunden am", null=True, blank=True)
+    reminders_enabled = models.BooleanField("Terminerinnerungen per E-Mail", default=True)
 
     class Meta:
         verbose_name = "Patient"
