@@ -15,6 +15,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField("Aktiv", default=True)
     is_staff = models.BooleanField("Zugang Django-Admin", default=False)
     date_joined = models.DateTimeField("Registriert am", default=timezone.now)
+    email_verified_at = models.DateTimeField("E-Mail bestätigt am", null=True, blank=True)
 
     objects = UserManager()
 

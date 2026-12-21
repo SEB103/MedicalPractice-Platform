@@ -2,7 +2,9 @@
 {% load wagtailadmin_tags %}
 
 {% block main_content %}
-    <p><strong>Status:</strong> {% include "practice/admin/status_badge.html" with tone=object.status_tone label=object.get_status_display %}</p>
+    <p><strong>Status:</strong> {% include "practice/admin/status_badge.html" with tone=object.status_tone label=object.get_status_display %}
+        · <strong>Website-Konto:</strong>
+        {% if not object.user %}keines{% elif object.user.email_verified_at %}E-Mail bestätigt{% else %}E-Mail noch nicht bestätigt — der Patient erhält keine E-Mails{% endif %}</p>
     {{ block.super }}
 
     {% if can_approve and object.status == "pending" %}

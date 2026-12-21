@@ -53,7 +53,10 @@ def due_reminders(now: datetime) -> list[Appointment]:
             start__lt=_local_midnight(last_day + timedelta(days=1)),
             patient__reminders_enabled=True,
         )
-        .filter(Q(patient__user__isnull=False) | ~Q(patient__email=""))
+        .filter(
+            Q(patient__user__email_verified_at__isnull=False)
+            | Q(patient__user__isnull=True) & ~Q(patient__email="")
+        )
         .select_related("patient__user")
     )
     # Booked or confirmed after the reminder moment: the confirmation e-mail is reminder enough.

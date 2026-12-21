@@ -14,4 +14,8 @@ urlpatterns = [
         name="api-password-reset-confirm",
     ),
     path("me/", api.MeView.as_view(), name="api-me"),
+    path("me/delete/", api.AccountDeleteView.as_view(), name="api-account-delete"),
+    path("me/password/", api.PasswordChangeView.as_view(), name="api-password-change"),
+    path("me/verify-email/resend/", api.ResendVerificationView.as_view(), name="api-verify-email-resend"),
+    path("auth/verify-email/", api.VerifyEmailView.as_view(), name="api-verify-email"),
 ]

@@ -73,6 +73,15 @@ export const authApi = {
     }),
   updateContact: (contact: Schemas['PatchedPatientMe']) =>
     api<MeDto>('me/', { method: 'PATCH', body: contact }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api<void>('me/password/', {
+      method: 'POST',
+      body: { current_password: currentPassword, new_password: newPassword },
+    }),
+  deleteAccount: (password: string) => api<void>('me/delete/', { method: 'POST', body: { password } }),
+  verifyEmail: (uid: string, token: string) =>
+    api<void>('auth/verify-email/', { method: 'POST', body: { uid, token } }),
+  resendVerification: () => api<unknown>('me/verify-email/resend/', { method: 'POST' }),
 }
 
 export const practiceApi = {

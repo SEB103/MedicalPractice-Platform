@@ -74,15 +74,31 @@ class PatientMeSerializer(serializers.ModelSerializer):
 
 class MeSerializer(serializers.Serializer):
     email = serializers.EmailField(read_only=True)
+    email_verified = serializers.BooleanField(read_only=True)
     patient = PatientMeSerializer(read_only=True, allow_null=True)
 
     def to_representation(self, user):
         return {
             "email": user.email,
+            "email_verified": user.email_verified_at is not None,
             "patient": PatientMeSerializer(getattr(user, "patient", None)).data
             if hasattr(user, "patient")
             else None,
         }
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(trim_whitespace=False)
+    new_password = serializers.CharField(trim_whitespace=False)
+
+
+class AccountDeleteSerializer(serializers.Serializer):
+    password = serializers.CharField(trim_whitespace=False)
+
+
+class EmailVerificationSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
 
 
 class PasswordResetSerializer(serializers.Serializer):

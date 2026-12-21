@@ -1,9 +1,11 @@
 """Authentication and profile endpoints under /api/v1/ (see ADR 0003)."""
 
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
 from django.contrib.auth.tokens import default_token_generator
+from django.db import transaction
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
@@ -11,7 +13,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -21,17 +23,39 @@ from config.api_errors import InvalidCredentials, InvalidToken
 from patients import services
 
 from .authentication import SessionAuthentication401
+from .mail import send_account_mail, send_verification
 from .serializers import (
+    AccountDeleteSerializer,
+    EmailVerificationSerializer,
     LoginSerializer,
+    PasswordChangeSerializer,
     MeSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetSerializer,
     PatientMeSerializer,
     RegisterSerializer,
 )
+from .tokens import email_verification_token
 
 REGISTRATION_RECEIVED = {"detail": "registration_received"}
 RESET_REQUESTED = {"detail": "password_reset_requested"}
+VERIFICATION_SENT = {"detail": "verification_sent"}
+WRONG_PASSWORD = "Das Passwort ist nicht korrekt."
+
+
+def _user_from_uid(uid: str):
+    User = get_user_model()
+    try:
+        return User.objects.get(pk=force_str(urlsafe_base64_decode(uid)))
+    except (ValueError, TypeError, OverflowError, User.DoesNotExist) as error:
+        raise InvalidToken() from error
+
+
+def _set_password(user, password: str) -> None:
+    form = SetPasswordForm(user, {"new_password1": password, "new_password2": password})
+    if not form.is_valid():
+        raise ValidationError({"new_password": form.errors.get("new_password2", [])})
+    form.save()
 
 
 class AnonymousCsrfView(APIView):
@@ -113,19 +137,55 @@ class PasswordResetConfirmView(AnonymousCsrfView):
         serializer = PasswordResetConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        User = get_user_model()
-        try:
-            user = User.objects.get(pk=force_str(urlsafe_base64_decode(data["uid"])))
-        except (ValueError, TypeError, OverflowError, User.DoesNotExist) as error:
-            raise InvalidToken() from error
+        user = _user_from_uid(data["uid"])
         if not default_token_generator.check_token(user, data["token"]):
             raise InvalidToken()
-        form = SetPasswordForm(
-            user, {"new_password1": data["new_password"], "new_password2": data["new_password"]}
-        )
-        if not form.is_valid():
-            raise ValidationError({"new_password": form.errors.get("new_password2", [])})
-        form.save()
+        _set_password(user, data["new_password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class VerifyEmailView(AnonymousCsrfView):
+    """Confirm the account address with the one-time link from the registration e-mail."""
+
+    @extend_schema(request=EmailVerificationSerializer, responses={204: None})
+    def post(self, request):
+        serializer = EmailVerificationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = _user_from_uid(serializer.validated_data["uid"])
+        if not email_verification_token.check_token(user, serializer.validated_data["token"]):
+            raise InvalidToken()
+        user.email_verified_at = timezone.now()
+        user.save(update_fields=["email_verified_at"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AccountThrottledView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+
+class ResendVerificationView(AccountThrottledView):
+    @extend_schema(request=None, responses={202: OpenApiTypes.OBJECT})
+    def post(self, request):
+        if request.user.email_verified_at is None:
+            send_verification(request.user)
+        return Response(VERIFICATION_SENT, status=status.HTTP_202_ACCEPTED)
+
+
+class PasswordChangeView(AccountThrottledView):
+    @extend_schema(request=PasswordChangeSerializer, responses={204: None})
+    def post(self, request):
+        serializer = PasswordChangeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = request.user
+        if not user.check_password(serializer.validated_data["current_password"]):
+            raise ValidationError({"current_password": [WRONG_PASSWORD]})
+        with transaction.atomic():
+            _set_password(user, serializer.validated_data["new_password"])
+            send_account_mail(user.email, "password_changed")
+        # Keeps this session; sessions on other devices no longer match the password hash.
+        update_session_auth_hash(request._request, user)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -145,3 +205,19 @@ class MeView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(MeSerializer(request.user).data)
+
+
+class AccountDeleteView(AccountThrottledView):
+    @extend_schema(request=AccountDeleteSerializer, responses={204: None})
+    def post(self, request):
+        """Delete the patient's own website account (the practice keeps an approved patient's record)."""
+        serializer = AccountDeleteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = request.user
+        if user.has_perm("wagtailadmin.access_admin") or user.is_staff or user.is_superuser:
+            raise PermissionDenied("Praxis-Konten werden in der Verwaltung gepflegt.")
+        if not user.check_password(serializer.validated_data["password"]):
+            raise ValidationError({"password": [WRONG_PASSWORD]})
+        services.delete_own_account(user)
+        logout(request._request)
+        return Response(status=status.HTTP_204_NO_CONTENT)

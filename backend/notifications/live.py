@@ -20,6 +20,7 @@ EVENT_KINDS = {
     "appointments.request": "Neue Terminanfrage",
     "appointments.patient_cancel": "Absage durch Patient",
     "patients.register": "Neue Registrierung",
+    "patients.account_deleted": "Konto gelöscht",
 }
 FIRST_VISIT_WINDOW = timedelta(hours=24)
 NEWS_LIMIT = 50
@@ -89,9 +90,12 @@ def news(user) -> list[NewsEntry]:
 
     entries = []
     for event in events:
-        if event.action == "patients.register":
+        if event.action.startswith("patients."):
             patient = patients.get(int(event.object_id))
-            label = "Registrierung über die Website" if patient else "Registrierung (mit bestehendem Patienten verbunden)"
+            if event.action == "patients.account_deleted":
+                label = "Website-Konto gelöscht"
+            else:
+                label = "Registrierung über die Website" if patient else "Registrierung (nicht mehr vorhanden)"
             url = reverse("patients:inspect", args=[patient.pk]) if patient else None
             start = None
         else:

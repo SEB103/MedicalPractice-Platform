@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { apiMode } from '../../config/api'
+import { authApi } from '../../services/api'
 import { useDemoStore } from '../../stores/demo'
 import { useSession } from '../../composables/useSession'
 import PageHeading from '../../components/PageHeading.vue'
@@ -9,6 +10,11 @@ const demo = useDemoStore()
 const { logout } = useSession()
 const route = useRoute()
 const router = useRouter()
+const resent = ref(false)
+async function resend() {
+  await authApi.resendVerification().catch(() => undefined)
+  resent.value = true
+}
 // The practice may have approved the account meanwhile: re-check on every visit.
 onMounted(async () => {
   if (!apiMode) return
@@ -33,6 +39,14 @@ onMounted(async () => {
         </q-banner>
         <q-banner v-else-if="!apiMode" rounded class="q-mb-lg">
           Dies ist eine Simulation. Es findet keine echte Prüfung statt.
+        </q-banner>
+        <q-banner v-else-if="demo.me && !demo.me.email_verified" rounded class="q-mb-lg" role="status">
+          Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen gesendet haben. Erst dann
+          können wir Sie per E-Mail über die Entscheidung der Praxis informieren.
+          <template #action>
+            <q-btn v-if="!resent" flat no-caps color="primary" label="Link erneut senden" @click="resend" />
+            <span v-else>Link gesendet.</span>
+          </template>
         </q-banner>
         <p v-else class="muted q-mb-lg">Wir informieren Sie per E-Mail, sobald die Praxis entschieden hat.</p>
         <q-btn color="primary" unelevated no-caps to="/termine" label="Freie Termine ansehen" />
