@@ -40,7 +40,7 @@ def register_from_website(
     if User.objects.filter(email__iexact=email.strip()).exists():
         return None
     user = User.objects.create_user(email=email, password=password)
-    return Patient.objects.create(
+    patient = Patient.objects.create(
         user=user,
         email=user.email,
         first_name=first_name,
@@ -53,6 +53,8 @@ def register_from_website(
         status=Patient.Status.PENDING,
         source=Patient.Source.WEBSITE,
     )
+    _log(patient, "register", user)
+    return patient
 
 
 @transaction.atomic

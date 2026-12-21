@@ -36,6 +36,7 @@ urlpatterns = [
     path("api/v1/", include("appointments.urls")),
     path("api/v1/", include("cms.urls")),
     path("django-admin/", admin.site.urls),
+    path("cms-app/", include("notifications.urls")),
     path("cms/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
 ]

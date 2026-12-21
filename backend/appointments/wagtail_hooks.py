@@ -11,7 +11,6 @@ from django.views.decorators.http import require_POST
 from wagtail import hooks
 from wagtail.admin.filters import DateRangePickerWidget, WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
-from wagtail.admin.menu import MenuItem
 from wagtail.admin.ui.components import Component
 from wagtail.admin.ui.tables import Column, TitleColumn
 from wagtail.admin.views.generic import CreateView, EditView, InspectView
@@ -20,7 +19,8 @@ from wagtail.admin.widgets import AdminDateTimeInput
 
 from notifications.services import warn_if_email_failed
 from patients.models import Patient
-from practice.admin_ui import LocalTimeInspectMixin, StatusBadgeColumn
+from notifications.live import open_requests, pending_registrations
+from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import services
 from .models import ACTIVE_STATUSES, Appointment
@@ -34,6 +34,7 @@ ACTIONS_LOG = {
     "book": "Termin durch die Praxis eingetragen",
     "block": "Zeit blockiert",
     "reschedule": "Termin verschoben",
+    "patient_cancel": "Termin vom Patienten abgesagt",
 }
 
 
@@ -166,9 +167,14 @@ def register_appointment_viewset():
     return appointment_viewset
 
 
-class RequestsMenuItem(MenuItem):
+class RequestsMenuItem(CountedMenuItem):
+    live_key = "requests"
+
     def is_shown(self, request):
         return request.user.has_perm("appointments.change_appointment")
+
+    def get_count(self, request) -> int:
+        return open_requests()
 
 
 @hooks.register("register_admin_menu_item")
@@ -236,10 +242,8 @@ class TodayPanel(Component):
         return {
             "today": today,
             "upcoming": upcoming,
-            "open_requests": Appointment.objects.filter(
-                status=Appointment.Status.REQUESTED, start__gt=timezone.now()
-            ).count(),
-            "pending_patients": Patient.objects.filter(status=Patient.Status.PENDING).count(),
+            "open_requests": open_requests(),
+            "pending_patients": pending_registrations(),
             "requests_url": index + "?status=requested",
             "patients_url": reverse("patients:index") + "?status=pending",
         }

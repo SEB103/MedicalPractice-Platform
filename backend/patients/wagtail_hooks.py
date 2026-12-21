@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import path, reverse
+from django.utils.functional import cached_property
 from django.views.decorators.http import require_POST
 from wagtail import hooks
 from wagtail.admin.ui.tables import Column, TitleColumn
@@ -9,7 +10,8 @@ from wagtail.admin.views.generic import CreateView, EditView, InspectView
 from wagtail.admin.viewsets.model import ModelViewSet
 
 from notifications.services import warn_if_email_failed
-from practice.admin_ui import LocalTimeInspectMixin, StatusBadgeColumn
+from notifications.live import pending_registrations
+from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import services
 from .models import Patient
@@ -26,6 +28,9 @@ def register_patient_log_actions(actions):
     actions.register_action("patients.approve", "Patient freigegeben", "Patient freigegeben")
     actions.register_action("patients.reject", "Patient abgelehnt", "Patient abgelehnt")
     actions.register_action("patients.block", "Patient gesperrt", "Patient gesperrt")
+    actions.register_action(
+        "patients.register", "Registrierung über die Website", "Registrierung über die Website"
+    )
     actions.register_action(
         "patients.link", "Konto mit Patient verbunden", "Konto mit Patient verbunden"
     )
@@ -110,6 +115,23 @@ class PatientViewSet(ModelViewSet):
         Column("source", label="Herkunft", accessor="get_source_display"),
         Column("match", label="Hinweis", accessor=match_label),
     ]
+
+    @cached_property
+    def menu_item_class(self):
+        viewset = self
+
+        class PatientMenuItem(CountedMenuItem):
+            live_key = "registrations"
+
+            def is_shown(self, request):
+                return viewset.permission_policy.user_has_any_permission(
+                    request.user, viewset.index_view_class.any_permission_required
+                )
+
+            def get_count(self, request) -> int:
+                return pending_registrations()
+
+        return PatientMenuItem
 
 
 patient_viewset = PatientViewSet()

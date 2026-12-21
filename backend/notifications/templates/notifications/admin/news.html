@@ -1,0 +1,33 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Neuigkeiten{% endblock %}
+
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title="Neuigkeiten" icon="info-circle" %}
+    <div class="nice-padding">
+        <p>Neue Terminanfragen, Absagen durch Patienten und Registrierungen über die Website. Fett = neu seit Ihrem letzten Besuch dieser Seite.</p>
+
+        <div class="w-mb-8" data-live-desktop hidden>
+            <button type="button" class="button button-small button-secondary" data-live-enable>Desktop-Benachrichtigungen aktivieren</button>
+            <button type="button" class="button button-small button-secondary" data-live-install hidden>Als App installieren</button>
+            <p data-live-status></p>
+        </div>
+
+        {% if entries %}
+            <table class="listing">
+                <thead><tr><th>Ereignis</th><th>Patient</th><th>Termin</th><th>Eingang</th></tr></thead>
+                <tbody>
+                    {% for entry in entries %}
+                        <tr{% if entry.new %} style="font-weight: 700"{% endif %}>
+                            <td>{% if entry.url %}<a href="{{ entry.url }}">{{ entry.label }}</a>{% else %}{{ entry.label }}{% endif %}</td>
+                            <td>{{ entry.patient|default:"—" }}</td>
+                            <td>{% if entry.start %}{{ entry.start|date:"D d.m.Y, H:i" }} Uhr{% else %}—{% endif %}</td>
+                            <td title="{{ entry.timestamp|date:'d.m.Y H:i' }}">vor {{ entry.timestamp|timesince }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Keine neuen Ereignisse.</p>
+        {% endif %}
+    </div>
+{% endblock %}
