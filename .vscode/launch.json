@@ -30,6 +30,25 @@
       "presentation": { "group": "2-tools", "order": 3 }
     },
     {
+      "name": "✉ Terminerinnerungen senden",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/manage.py",
+      "args": ["send_appointment_reminders"],
+      "cwd": "${workspaceFolder}/backend",
+      "django": true,
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}/backend/.venv/bin/python",
+      "windows": { "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe" },
+      "env": {
+        "DJANGO_DEBUG": "1",
+        "POSTGRES_PASSWORD": "local-dev-only",
+        "EMAIL_HOST": "127.0.0.1",
+        "EMAIL_PORT": "1025"
+      },
+      "presentation": { "group": "2-tools", "order": 4 }
+    },
+    {
       "name": "Backend (Django)",
       "type": "debugpy",
       "request": "launch",

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Appointment reminders: one e-mail before each confirmed appointment (default: the day before, setting "Terminerinnerung" in "Terminregeln", 0 = off), sent by `manage.py send_appointment_reminders`, which a scheduler must run every 15–60 minutes. Patients can turn reminders off in their settings (`reminders_enabled` in `/api/v1/me/`), the practice in the patient record.
 - Fixed: appointment and patient records in the practice admin showed times in UTC instead of local time.
 - Patient e-mails: patients are told when the practice approves or rejects a registration and when it confirms, declines, cancels, moves or books an appointment. Messages contain only the decision, date and time. Local development uses Mailpit.
 - Application MVP: accounts and patient approval, server-side availability and booking, Wagtail practice admin, editable website content, and the Quasar website in real API mode next to the static demo.

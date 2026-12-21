@@ -111,6 +111,11 @@ class ScheduleSettings(BaseGenericSetting):
     max_open_requests = models.PositiveSmallIntegerField(
         "Max. offene Anfragen pro Patient", default=3
     )
+    reminder_days_before = models.PositiveSmallIntegerField(
+        "Terminerinnerung (Tage vorher)",
+        default=1,
+        help_text="E-Mail-Erinnerung an bestätigte Termine; 0 = keine Erinnerungen.",
+    )
 
     class Meta:
         verbose_name = "Terminregeln"

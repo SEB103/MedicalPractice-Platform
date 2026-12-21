@@ -131,3 +131,15 @@ def test_password_reset_sends_mail_only_for_known_email():
     assert known.json() == unknown.json()
     assert len(mail.outbox) == 1
     assert "#/passwort-neu?uid=" in mail.outbox[0].body
+
+
+@pytest.mark.django_db
+def test_patient_turns_reminders_off():
+    make_patient()
+    client = csrf_client()
+    client.post(reverse("api-login"), {"email": "max@example.invalid", "password": PASSWORD}, format="json")
+    client.credentials(HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)  # rotated on login
+    assert client.get(reverse("api-me")).json()["patient"]["reminders_enabled"] is True
+    response = client.patch(reverse("api-me"), {"reminders_enabled": False}, format="json")
+    assert response.status_code == 200
+    assert response.json()["patient"]["reminders_enabled"] is False

@@ -23,7 +23,9 @@ Stack: **Python 3.12, Django 5.2 LTS, Django REST Framework, Wagtail 7.4 LTS, Po
 
 - Patient e-mails (`notifications/`): sent after the practice approves, links or rejects a registration and when it confirms, declines, cancels, reschedules or books an upcoming appointment. E-mail is not confidential, so messages contain only the decision, date and time — never names, the appointment type or the practice's explanation. They are sent directly after the database commit; if that fails, the decision stays saved and staff see a warning. Without `EMAIL_HOST`, development prints e-mails to the console; with Mailpit from `deployment/compose.dev.yml` (`EMAIL_HOST=127.0.0.1`, `EMAIL_PORT=1025`) read them at http://127.0.0.1:8025. Not included: reminders, automatic retries.
 
-Not implemented yet: production infrastructure (including a real mail provider). The static Quasar demo still uses synthetic local data.
+- Appointment reminders: `python manage.py send_appointment_reminders [--dry-run]` e-mails patients about confirmed appointments N days ahead (setting "Terminerinnerung (Tage vorher)" in "Terminregeln", default 1, 0 = off). Only between 08:00 and 20:00 local time, at most once per appointment (`reminder_sent_at`), not when the booking or confirmation came after the reminder moment, not to patients who turned reminders off (`reminders_enabled`). Failed e-mails are retried on the next run; parallel runs do not send twice. **A deployment must run the command every 15–60 minutes** (cron, systemd timer or a small container); nothing runs it automatically yet.
+
+Not implemented yet: production infrastructure (including a real mail provider and the reminder scheduler). The static Quasar demo still uses synthetic local data.
 
 **Custom user model:** databases created before phase 1 must be recreated (development data only): `docker compose -f deployment/compose.dev.yml down -v`, then `up -d` and `migrate`.
 

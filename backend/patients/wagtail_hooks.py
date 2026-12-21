@@ -14,7 +14,10 @@ from practice.admin_ui import LocalTimeInspectMixin, StatusBadgeColumn
 from . import services
 from .models import Patient
 
-FORM_FIELDS = ["first_name", "last_name", "birth_date", "email", "phone", "street", "postal_code", "city"]
+FORM_FIELDS = [
+    "first_name", "last_name", "birth_date", "email", "phone", "street", "postal_code", "city",
+    "reminders_enabled",
+]
 
 
 @hooks.register("register_log_actions")
@@ -59,6 +62,9 @@ class PatientCreateView(CreateView):
 
 class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
     template_name = "patients/admin/record.html"
+
+    def get_reminders_enabled_display_value(self):
+        return "Ja" if self.object.reminders_enabled else "Nein"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

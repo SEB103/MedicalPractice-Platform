@@ -54,6 +54,8 @@ entry in the dropdown at the top and press ▶:
    automatically). E-mails to patients appear at http://127.0.0.1:8025 and never leave your computer.
    Stop everything with ■.
 
+**✉ Terminerinnerungen senden** sends the reminders that are due now (a server runs this on a schedule).
+
 **⚠ Datenbank zurücksetzen** deletes and recreates the **local** test database after typing `JA`.
 The same steps work in a terminal: `node scripts/dev.mjs setup|seed|reset`. Development only — no real
 patient data.

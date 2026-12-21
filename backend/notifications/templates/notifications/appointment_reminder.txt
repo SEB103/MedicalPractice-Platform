@@ -1,0 +1,7 @@
+{% extends "notifications/base.txt" %}
+{% block body %}wir erinnern Sie an Ihren Termin am {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr.
+
+Falls Sie den Termin nicht wahrnehmen können, sagen Sie ihn bitte rechtzeitig ab, damit wir die Zeit anderen Patientinnen und Patienten anbieten können.{% if has_account and can_cancel_online %} Online ist das bis {{ cancel_until|date:"l, j. F" }}, 23:59 Uhr möglich.{% endif %}
+{% endblock %}
+{% block account %}{% if can_cancel_online %}Zu Ihrem Patientenkonto:
+{{ frontend_base_url }}/#/patient/appointments{% else %}{% include "notifications/contact.txt" %}{% endif %}{% endblock %}

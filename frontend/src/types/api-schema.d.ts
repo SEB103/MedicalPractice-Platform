@@ -338,6 +338,8 @@ export interface components {
             postal_code?: string;
             /** Ort */
             city?: string;
+            /** Terminerinnerungen per E-Mail */
+            reminders_enabled?: boolean;
             readonly status?: components["schemas"]["StatusEnum"];
             readonly account_linked?: boolean;
         };
@@ -359,6 +361,8 @@ export interface components {
             postal_code?: string;
             /** Ort */
             city?: string;
+            /** Terminerinnerungen per E-Mail */
+            reminders_enabled?: boolean;
             readonly status: components["schemas"]["StatusEnum"];
             readonly account_linked: boolean;
         };
