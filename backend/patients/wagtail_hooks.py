@@ -8,7 +8,7 @@ from wagtail.admin.ui.tables import Column, TitleColumn
 from wagtail.admin.views.generic import CreateView, EditView, InspectView
 from wagtail.admin.viewsets.model import ModelViewSet
 
-from practice.admin_ui import StatusBadgeColumn
+from practice.admin_ui import LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import services
 from .models import Patient
@@ -56,7 +56,7 @@ class PatientCreateView(CreateView):
         return services.create_by_staff(by=self.request.user, **self.form.cleaned_data)
 
 
-class PatientRecordView(PatientTitleMixin, InspectView):
+class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
     template_name = "patients/admin/record.html"
 
     def get_context_data(self, **kwargs):

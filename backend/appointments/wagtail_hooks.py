@@ -19,7 +19,7 @@ from wagtail.admin.viewsets.model import ModelViewSet
 from wagtail.admin.widgets import AdminDateTimeInput
 
 from patients.models import Patient
-from practice.admin_ui import StatusBadgeColumn
+from practice.admin_ui import LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import services
 from .models import ACTIVE_STATUSES, Appointment
@@ -120,7 +120,7 @@ class AppointmentCreateView(CreateView):
             return self.form_invalid(form)
 
 
-class AppointmentDetailView(AppointmentTitleMixin, InspectView):
+class AppointmentDetailView(LocalTimeInspectMixin, AppointmentTitleMixin, InspectView):
     template_name = "appointments/admin/detail.html"
 
     def get_context_data(self, **kwargs):

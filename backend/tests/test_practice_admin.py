@@ -1,6 +1,6 @@
 """Wagtail practice admin: role access and key actions. All people are fictional."""
 
-from datetime import date, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -128,3 +128,15 @@ def test_confirm_request_from_detail_and_dashboard(client, reception, service, d
     client.post(reverse("appointments_action", args=[appointment.pk, "confirm"]))
     appointment.refresh_from_db()
     assert appointment.status == "confirmed"
+
+
+def test_record_pages_show_local_time(client, reception, service, day):
+    patient = patients.approve(registration(), by=reception)
+    approved_at = datetime(2026, 7, 1, 10, 0, tzinfo=UTC)
+    Patient.objects.filter(pk=patient.pk).update(approved_at=approved_at)
+    appointment = booking.request_appointment(patient, service, local_dt(day, time(9)))
+    client.force_login(reception)
+    detail = client.get(reverse("appointments:inspect", args=[appointment.pk])).content.decode()
+    assert f"{day.year} 09:00" in detail and f"{day.year} 09:30" in detail
+    record = client.get(reverse("patients:inspect", args=[patient.pk])).content.decode()
+    assert "1. Juli 2026 12:00" in record
