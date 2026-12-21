@@ -40,7 +40,12 @@
       "justMyCode": true,
       "python": "${workspaceFolder}/backend/.venv/bin/python",
       "windows": { "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe" },
-      "env": { "DJANGO_DEBUG": "1", "POSTGRES_PASSWORD": "local-dev-only" },
+      "env": {
+        "DJANGO_DEBUG": "1",
+        "POSTGRES_PASSWORD": "local-dev-only",
+        "EMAIL_HOST": "127.0.0.1",
+        "EMAIL_PORT": "1025"
+      },
       "preLaunchTask": "backend: prepare",
       "presentation": { "group": "3-single", "order": 1 }
     },
@@ -65,7 +70,12 @@
       "justMyCode": true,
       "python": "${workspaceFolder}/backend/.venv/bin/python",
       "windows": { "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe" },
-      "env": { "DJANGO_DEBUG": "1", "POSTGRES_PASSWORD": "local-dev-only" },
+      "env": {
+        "DJANGO_DEBUG": "1",
+        "POSTGRES_PASSWORD": "local-dev-only",
+        "EMAIL_HOST": "127.0.0.1",
+        "EMAIL_PORT": "1025"
+      },
       "presentation": { "hidden": true }
     }
   ],

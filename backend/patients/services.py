@@ -10,6 +10,8 @@ from django.db.models import Q, QuerySet
 from django.utils import timezone
 from wagtail.log_actions import log
 
+from notifications.services import notify_patient
+
 from .models import Patient
 
 LINKABLE_FIELDS = {"email", "phone", "street", "postal_code", "city"}
@@ -74,19 +76,25 @@ def create_by_staff(*, by, first_name: str, last_name: str, birth_date: date, **
 
 @transaction.atomic
 def approve(patient: Patient, *, by) -> Patient:
+    newly_approved = patient.status != Patient.Status.APPROVED
     patient.status = Patient.Status.APPROVED
     patient.approved_by = by
     patient.approved_at = timezone.now()
     patient.save(update_fields=["status", "approved_by", "approved_at"])
     _log(patient, "approve", by)
+    if newly_approved:
+        notify_patient(patient, "registration_approved", source=patient)
     return patient
 
 
 @transaction.atomic
 def reject(patient: Patient, *, by) -> Patient:
+    newly_rejected = patient.status != Patient.Status.REJECTED
     patient.status = Patient.Status.REJECTED
     patient.save(update_fields=["status"])
     _log(patient, "reject", by)
+    if newly_rejected:
+        notify_patient(patient, "registration_rejected", source=patient)
     return patient
 
 
@@ -140,4 +148,5 @@ def link_registration(
     target.account_linked_at = timezone.now()
     target.save()
     _log(target, "link", by)
+    notify_patient(target, "registration_approved", source=target)
     return target

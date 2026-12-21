@@ -18,6 +18,7 @@ from wagtail.admin.views.generic import CreateView, EditView, InspectView
 from wagtail.admin.viewsets.model import ModelViewSet
 from wagtail.admin.widgets import AdminDateTimeInput
 
+from notifications.services import warn_if_email_failed
 from patients.models import Patient
 from practice.admin_ui import LocalTimeInspectMixin, StatusBadgeColumn
 
@@ -113,11 +114,13 @@ class AppointmentCreateView(CreateView):
 
     def form_valid(self, form):
         try:
-            return super().form_valid(form)
+            response = super().form_valid(form)
         except services.BookingError as error:
             form.add_error(None, str(error))
             self.produced_error_message = str(error)
             return self.form_invalid(form)
+        warn_if_email_failed(self.request, self.object)
+        return response
 
 
 class AppointmentDetailView(LocalTimeInspectMixin, AppointmentTitleMixin, InspectView):
@@ -202,6 +205,7 @@ def appointment_action(request, pk, action):
         messages.error(request, " ".join(getattr(error, "messages", [str(error)])))
         return redirect(detail_url(appointment))
     messages.success(request, "Termin aktualisiert.")
+    warn_if_email_failed(request, appointment)
     return redirect(detail_url(appointment))
 
 

@@ -1,0 +1,5 @@
+{% extends "notifications/base.txt" %}
+{% block body %}die Praxis hat Ihre Registrierung freigegeben. Sie können jetzt online Termine anfragen.
+{% endblock %}
+{% block account %}Hier melden Sie sich an:
+{{ frontend_base_url }}/#/anmelden{% endblock %}
