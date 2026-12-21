@@ -1,0 +1,5 @@
+{% extends "notifications/base.txt" %}
+{% block body %}Ihre Terminanfrage für {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr konnten wir leider nicht bestätigen.{% if has_note %} Einen Hinweis der Praxis finden Sie nach der Anmeldung.{% endif %}
+{% endblock %}
+{% block account %}Eine andere Zeit können Sie hier anfragen:
+{{ frontend_base_url }}/#/patient/calendar{% endblock %}

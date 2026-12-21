@@ -1,5 +1,5 @@
 {
-  // Internal helper tasks for .vscode/launch.json (start PostgreSQL, apply migrations). Use Run and Debug.
+  // Internal helper tasks for .vscode/launch.json (start PostgreSQL and Mailpit, apply migrations). Use Run and Debug.
   "version": "2.0.0",
   "options": {
     "env": {
@@ -24,7 +24,7 @@
     },
     {
       "label": "backend: prepare",
-      "detail": "PostgreSQL starten und Migrationen anwenden",
+      "detail": "PostgreSQL und Mailpit starten, Migrationen anwenden",
       "dependsOrder": "sequence",
       "dependsOn": ["db: start", "db: migrate"],
       "problemMatcher": []

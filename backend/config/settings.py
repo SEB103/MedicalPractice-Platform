@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "practice",
     "appointments",
     "cms",
+    "notifications",
     "wagtail.contrib.settings",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
@@ -118,15 +119,17 @@ SPECTACULAR_SETTINGS = {
 # Links in e-mails point to the Quasar frontend (hash routing).
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:9000").rstrip("/")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "praxis@example.invalid")
-if DEBUG:
+if DEBUG and not os.getenv("EMAIL_HOST"):
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 else:
+    # Local development: Mailpit from deployment/compose.dev.yml (EMAIL_HOST=127.0.0.1, port 1025).
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
     EMAIL_PORT = int(os.getenv("EMAIL_PORT", "25"))
     EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
     EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-    EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "1") == "1"
+    EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "0" if DEBUG else "1") == "1"
+    EMAIL_TIMEOUT = 10  # Staff actions send e-mails directly: never hang on an unreachable server.
 
 LANGUAGE_CODE = "de-de"
 TIME_ZONE = "Europe/Berlin"

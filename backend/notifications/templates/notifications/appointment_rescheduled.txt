@@ -1,0 +1,6 @@
+{% extends "notifications/base.txt" %}
+{% block body %}die Praxis hat Ihren Termin verschoben.
+
+Bisher: {{ old_start|date:"l, j. F Y" }} um {{ old_start|date:"H:i" }} Uhr
+Neu: {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr
+{% endblock %}

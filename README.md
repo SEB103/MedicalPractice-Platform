@@ -1,6 +1,6 @@
 # Medical Practice Platform — Quasar demo and Django development baseline
 
-**Status: working Quasar static demo on GitHub Pages and initial Django backend with PostgreSQL CI tests. Not a production medical application.**
+**Status: working MVP (patient registration, booking, practice admin, website content) with CI tests, plus a static demo on GitHub Pages. Not a production medical application.**
 
 This repository is intended to become a reusable, open-source, **single-practice** web platform:
 - Backend: Python, Django, Django REST Framework, Wagtail, PostgreSQL.
@@ -47,11 +47,12 @@ Requirements: Docker Desktop (running), Python 3.12+, Node.js 24+, VS Code with 
 entry in the dropdown at the top and press ▶:
 
 1. **⚙ Einrichten (einmalig)** — creates `backend/.venv`, installs Python and npm packages.
-2. **⚙ Demo-Daten anlegen** — starts PostgreSQL, applies migrations, adds fictional services/hours and demo
+2. **⚙ Demo-Daten anlegen** — starts PostgreSQL and Mailpit, applies migrations, adds fictional services/hours and demo
    accounts (passwords in the ignored file `backend/.env.demo-login`).
-3. **▶ Praxis starten (alles)** — every time: PostgreSQL + migrations, Django with debugger
+3. **▶ Praxis starten (alles)** — every time: PostgreSQL, Mailpit + migrations, Django with debugger
    (http://127.0.0.1:8000/cms/) and the Quasar site in real API mode (http://localhost:9000, opens
-   automatically). Stop everything with ■.
+   automatically). E-mails to patients appear at http://127.0.0.1:8025 and never leave your computer.
+   Stop everything with ■.
 
 **⚠ Datenbank zurücksetzen** deletes and recreates the **local** test database after typing `JA`.
 The same steps work in a terminal: `node scripts/dev.mjs setup|seed|reset`. Development only — no real

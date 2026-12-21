@@ -1,0 +1,10 @@
+{% autoescape off %}Guten Tag,
+
+{% block body %}{% endblock %}
+{% if has_account %}{% block account %}Alle Angaben finden Sie in Ihrem Patientenkonto:
+{{ frontend_base_url }}/#/patient/appointments{% endblock %}{% else %}{% include "notifications/contact.txt" %}{% endif %}
+
+Bitte antworten Sie nicht auf diese E-Mail.
+
+Ihr Praxisteam
+{% endautoescape %}

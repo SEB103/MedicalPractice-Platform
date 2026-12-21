@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from wagtail.log_actions import log
 
+from notifications.services import notify_patient
 from patients.models import Patient
 from practice.models import ScheduleSettings, Service
 
@@ -45,6 +46,14 @@ class PatientNotApproved(BookingError):
 
 def _log(appointment: Appointment, action: str, by) -> None:
     log(instance=appointment, action=f"appointments.{action}", user=by, title=str(appointment))
+
+
+def _notify(appointment: Appointment, kind: str, **context) -> None:
+    """Tell the patient about a decision, but only while the appointment is still ahead."""
+    if appointment.start > timezone.now():
+        notify_patient(
+            appointment.patient, kind, source=appointment, start=appointment.start, **context
+        )
 
 
 def _create(**fields) -> Appointment:
@@ -126,19 +135,25 @@ def _set_status(appointment: Appointment, status: str, by, action: str, *, allow
 
 
 def confirm(appointment: Appointment, *, by) -> Appointment:
-    return _set_status(appointment, S.CONFIRMED, by, "confirm", allowed=(S.REQUESTED,))
+    _set_status(appointment, S.CONFIRMED, by, "confirm", allowed=(S.REQUESTED,))
+    _notify(appointment, "appointment_confirmed")
+    return appointment
 
 
 def decline(appointment: Appointment, *, by, reason: str = "") -> Appointment:
-    return _set_status(
+    _set_status(
         appointment, S.DECLINED, by, "decline", allowed=(S.REQUESTED,), decline_reason=reason[:200]
     )
+    _notify(appointment, "appointment_declined", has_note=bool(appointment.decline_reason))
+    return appointment
 
 
 def cancel_by_practice(appointment: Appointment, *, by) -> Appointment:
-    return _set_status(
+    _set_status(
         appointment, S.CANCELLED, by, "cancel", allowed=(S.REQUESTED, S.CONFIRMED, S.BLOCKED)
     )
+    _notify(appointment, "appointment_cancelled")
+    return appointment
 
 
 def mark_no_show(appointment: Appointment, *, by) -> Appointment:
@@ -154,6 +169,7 @@ def book_by_staff(patient: Patient, service: Service, start: datetime, *, by) ->
         patient=patient, service=service, status=S.CONFIRMED, created_by=by, **_span(service, start)
     )
     _log(appointment, "book", by)
+    _notify(appointment, "appointment_booked")
     return appointment
 
 
@@ -181,4 +197,5 @@ def reschedule_by_staff(appointment: Appointment, start: datetime, *, by) -> App
         **_span(appointment.service, start),
     )
     _log(new, "reschedule", by)
+    _notify(new, "appointment_rescheduled", old_start=appointment.start)
     return new

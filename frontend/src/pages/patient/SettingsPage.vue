@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { apiMode } from '../../config/api'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
 import ThemeControls from '../../components/ThemeControls.vue'
@@ -24,11 +25,17 @@ const demo = useDemoStore()
           <q-card flat bordered>
             <q-card-section class="q-pa-lg">
               <h2 class="text-h6">Benachrichtigungen</h2>
-              <q-toggle v-model="demo.state.notifications" label="Terminerinnerungen · Demo" />
-              <p class="muted q-mt-md">
-                Die Einstellung wird gespeichert. Es werden keine E-Mails oder Benachrichtigungen
-                versendet.
+              <p v-if="apiMode" class="muted q-mt-md">
+                Wir informieren Sie per E-Mail, wenn die Praxis über Ihre Terminanfrage entscheidet
+                oder einen Termin ändert.
               </p>
+              <template v-else>
+                <q-toggle v-model="demo.state.notifications" label="Terminerinnerungen · Demo" />
+                <p class="muted q-mt-md">
+                  Die Einstellung wird gespeichert. Es werden keine E-Mails oder Benachrichtigungen
+                  versendet.
+                </p>
+              </template>
               <q-separator class="q-my-lg" />
               <q-btn
                 flat

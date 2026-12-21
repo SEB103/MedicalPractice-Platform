@@ -21,7 +21,9 @@ Stack: **Python 3.12, Django 5.2 LTS, Django REST Framework, Wagtail 7.4 LTS, Po
 
 - Public website content (phase 4): Wagtail settings "Website-Inhalte" (texts, hero/portrait/gallery images, values, about sections), "Kontakt", "Erscheinungsbild" (palette), snippets "FAQ" and "Rechtliche Seiten", and per-service detail texts in "Terminarten". Public read-only `GET /api/v1/content/` (images as renditions with focal point). Empty fields keep the prototype texts in the frontend. Only `Praxisleitung` edits website content and images.
 
-Not implemented yet: production infrastructure. The Quasar demo still uses synthetic local data.
+- Patient e-mails (`notifications/`): sent after the practice approves, links or rejects a registration and when it confirms, declines, cancels, reschedules or books an upcoming appointment. E-mail is not confidential, so messages contain only the decision, date and time — never names, the appointment type or the practice's explanation. They are sent directly after the database commit; if that fails, the decision stays saved and staff see a warning. Without `EMAIL_HOST`, development prints e-mails to the console; with Mailpit from `deployment/compose.dev.yml` (`EMAIL_HOST=127.0.0.1`, `EMAIL_PORT=1025`) read them at http://127.0.0.1:8025. Not included: reminders, automatic retries.
+
+Not implemented yet: production infrastructure (including a real mail provider). The static Quasar demo still uses synthetic local data.
 
 **Custom user model:** databases created before phase 1 must be recreated (development data only): `docker compose -f deployment/compose.dev.yml down -v`, then `up -d` and `migrate`.
 
@@ -48,6 +50,8 @@ py -3.12 -m venv .venv
 python -m pip install -r requirements-dev.txt
 $env:DJANGO_DEBUG = "1"
 $env:POSTGRES_PASSWORD = "local-dev-only"
+$env:EMAIL_HOST = "127.0.0.1"
+$env:EMAIL_PORT = "1025"
 python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```

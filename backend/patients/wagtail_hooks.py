@@ -8,7 +8,8 @@ from wagtail.admin.ui.tables import Column, TitleColumn
 from wagtail.admin.views.generic import CreateView, EditView, InspectView
 from wagtail.admin.viewsets.model import ModelViewSet
 
-from practice.admin_ui import StatusBadgeColumn
+from notifications.services import warn_if_email_failed
+from practice.admin_ui import LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import services
 from .models import Patient
@@ -56,7 +57,7 @@ class PatientCreateView(CreateView):
         return services.create_by_staff(by=self.request.user, **self.form.cleaned_data)
 
 
-class PatientRecordView(PatientTitleMixin, InspectView):
+class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
     template_name = "patients/admin/record.html"
 
     def get_context_data(self, **kwargs):
@@ -130,6 +131,7 @@ def patient_action(request, pk, action):
     patient = get_object_or_404(Patient, pk=pk)
     func(patient, by=request.user)
     messages.success(request, message)
+    warn_if_email_failed(request, patient)
     return redirect(record_url(patient))
 
 
@@ -147,6 +149,7 @@ def patient_link(request, pk):
         messages.error(request, " ".join(error.messages))
         return redirect(record_url(registration))
     messages.success(request, "Konto mit der bestehenden Patientenakte verbunden.")
+    warn_if_email_failed(request, target)
     return redirect(record_url(target))
 
 

@@ -1,8 +1,11 @@
 # Changelog
 
 ## [Unreleased]
+- Fixed: appointment and patient records in the practice admin showed times in UTC instead of local time.
+- Patient e-mails: patients are told when the practice approves or rejects a registration and when it confirms, declines, cancels, moves or books an appointment. Messages contain only the decision, date and time. Local development uses Mailpit.
+- Application MVP: accounts and patient approval, server-side availability and booking, Wagtail practice admin, editable website content, and the Quasar website in real API mode next to the static demo.
 - Scaffold v0.1.1: cross-platform `.gitattributes`, explicit AI `generated/` exclusion, tracked-file boundary audit, and instructions for copying into an existing Git checkout.
 - Do not check in static archive SHA-256 manifests that would immediately become stale.
 - Initial clean public repository scaffold: independent backend/frontend directories, minimal GitHub Actions scaffold validator, packaging metadata, documentation, and explicit AI-free .gitignore.
 
-No functional Django/Quasar application or published release yet.
+No published release yet. Not approved for real patient data.

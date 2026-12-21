@@ -1,0 +1,3 @@
+{% extends "notifications/base.txt" %}
+{% block body %}Ihr Termin am {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr ist bestätigt.
+{% endblock %}

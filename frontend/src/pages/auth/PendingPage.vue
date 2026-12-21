@@ -34,6 +34,7 @@ onMounted(async () => {
         <q-banner v-else-if="!apiMode" rounded class="q-mb-lg">
           Dies ist eine Simulation. Es findet keine echte Prüfung statt.
         </q-banner>
+        <p v-else class="muted q-mb-lg">Wir informieren Sie per E-Mail, sobald die Praxis entschieden hat.</p>
         <q-btn color="primary" unelevated no-caps to="/termine" label="Freie Termine ansehen" />
         <q-btn v-if="!apiMode" flat no-caps to="/anmelden?next=/patient/calendar" label="Mit freigegebenem Demoaccount fortfahren" />
         <q-btn flat no-caps label="Abmelden" @click="logout()" />

@@ -1,5 +1,5 @@
 // Local development helper used by .vscode/launch.json: node scripts/dev.mjs <setup|seed|reset>.
-// Development only: works with the Docker PostgreSQL from deployment/compose.dev.yml and fictional data.
+// Development only: works with the Docker services from deployment/compose.dev.yml and fictional data.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -19,6 +19,8 @@ const devEnv = {
   ...process.env,
   DJANGO_DEBUG: "1",
   POSTGRES_PASSWORD: "local-dev-only",
+  EMAIL_HOST: "127.0.0.1",
+  EMAIL_PORT: "1025",
 };
 
 function run(command, args, options = {}) {
