@@ -119,7 +119,7 @@ def cancel_by_patient(appointment: Appointment, patient: Patient) -> Appointment
         raise NotChangeable()
     appointment.status = S.CANCELLED
     appointment.save(update_fields=["status", "updated_at"])
-    _log(appointment, "cancel", patient.user)
+    _log(appointment, "patient_cancel", patient.user)
     return appointment
 
 

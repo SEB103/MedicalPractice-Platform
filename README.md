@@ -56,6 +56,8 @@ entry in the dropdown at the top and press ▶:
 
 **✉ Terminerinnerungen senden** sends the reminders that are due now (a server runs this on a schedule).
 
+**Practice admin notifications:** open `/cms/` → "Neuigkeiten" → "Desktop-Benachrichtigungen aktivieren" to get Windows pop-ups for new requests, cancellations and registrations while the admin is open. In Chrome or Edge, "Als App installieren" on the same page (or the install icon in the address bar) installs the admin as its own window with the number of open tasks on its taskbar icon.
+
 **⚠ Datenbank zurücksetzen** deletes and recreates the **local** test database after typing `JA`.
 The same steps work in a terminal: `node scripts/dev.mjs setup|seed|reset`. Development only — no real
 patient data.
