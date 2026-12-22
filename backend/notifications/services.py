@@ -13,12 +13,15 @@ from django.db import models, transaction
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
 
-from cms.models import PracticeContact
+from cms.models import FirstVisit, PracticeContact
 from patients.models import Patient
 
 from . import ics
 
 logger = logging.getLogger(__name__)
+
+# Confirmations of a new patient's appointment repeat the first-visit hint ("Erstbesuch").
+FIRST_VISIT_KINDS = {"appointment_confirmed", "appointment_booked"}
 
 SUBJECTS = {
     "registration_approved": "Ihre Registrierung ist freigegeben",
@@ -61,6 +64,9 @@ def send_now(patient: Patient, kind: str, *, appointment=None, **context) -> Non
     """
     # Blocked patients cannot sign in and get the practice's phone number instead of a link.
     context["has_account"] = bool(patient.user and patient.user.is_active)
+    if kind in FIRST_VISIT_KINDS and patient.first_visit:
+        first_visit = FirstVisit.load()
+        context["first_visit"] = {"hint": first_visit.hint, "has_form": first_visit.form_document_id is not None}
     # Staff may use another admin language or time zone; patients always get German local time.
     with translation.override(settings.LANGUAGE_CODE), timezone.override(settings.TIME_ZONE):
         body = render_to_string(

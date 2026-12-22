@@ -29,6 +29,7 @@ WEBSITE_PERMISSIONS = [
     ("cms", "change_sitecontent"),
     ("cms", "change_practicecontact"),
     ("cms", "change_appearance"),
+    ("cms", "change_firstvisit"),
 ] + [
     ("cms", f"{action}_{model}")
     for model in ("faqitem", "legalpage")

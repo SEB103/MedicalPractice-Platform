@@ -4,6 +4,7 @@ import { mapWagtailImage } from './content'
 import { practiceContact } from './practice-config'
 import { patientInformation } from '../mocks/patient-information'
 import { legalPages } from '../mocks/legal'
+import { firstVisit } from '../mocks/first-visit'
 import type { ContentDto, ScheduleDto } from './api'
 import type { MediaAsset, PracticeContent, WagtailImageDto } from '../types/content'
 
@@ -53,6 +54,13 @@ export function applySharedContent(api: ContentDto | null, schedule: ScheduleDto
       ...(c.email ? { email: c.email } : {}),
       ...(c.telephone_hours ? { telephoneHours: c.telephone_hours } : {}),
     })
+    if (api.first_visit) {
+      const form = api.first_visit.form
+      Object.assign(firstVisit, {
+        hint: api.first_visit.hint || firstVisit.hint,
+        form: form ? { label: form.label, url: form.url, sizeKb: form.size_kb } : null,
+      })
+    }
     if (api.faq.length) patientInformation.faq.splice(0, patientInformation.faq.length, ...api.faq)
     for (const [slug, page] of Object.entries(api.legal)) {
       const old = legalPages[slug]

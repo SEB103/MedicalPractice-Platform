@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils import timezone
 
 
 class Patient(models.Model):
@@ -63,6 +64,14 @@ class Patient(models.Model):
             ("approve_patient", "Kann Patienten freigeben, ablehnen und verbinden"),
             ("block_patient", "Kann Patienten sperren"),
         ]
+
+    @property
+    def first_visit(self) -> bool:
+        """A website registration that has not yet attended a confirmed appointment: it gets the
+        first-visit hint. Patients the practice entered itself are known to the practice."""
+        if self.source != self.Source.WEBSITE:
+            return False
+        return not self.appointments.filter(status="confirmed", start__lt=timezone.now()).exists()
 
     @property
     def status_tone(self) -> str:

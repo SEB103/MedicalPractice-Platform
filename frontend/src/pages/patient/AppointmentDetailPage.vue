@@ -10,6 +10,7 @@ import { appointmentsApi } from '../../services/api'
 import { apiMode } from '../../config/api'
 import PageHeading from '../../components/PageHeading.vue'
 import StatusChip from '../../components/StatusChip.vue'
+import FirstVisitCard from '../../components/FirstVisitCard.vue'
 const demo = useDemoStore()
 const route = useRoute()
 const $q = useQuasar()
@@ -17,6 +18,12 @@ const api = usePatientService()
 const busy = ref(false)
 const error = ref('')
 const item = computed(() => demo.state.appointments.find((a) => a.id === route.params.id))
+const showFirstVisit = computed(
+  () =>
+    (!apiMode || demo.me?.patient?.first_visit === true) &&
+    !!item.value &&
+    ['pending', 'confirmed'].includes(item.value.status),
+)
 function cancel() {
   if (!item.value) return
   const id = item.value.id
@@ -113,7 +120,8 @@ function cancel() {
           <q-banner v-if="error" role="alert" class="q-mt-lg">{{ error }}</q-banner>
         </q-card-section>
       </q-card>
-      <q-banner v-else>
+      <FirstVisitCard v-if="showFirstVisit" class="q-mt-lg" />
+      <q-banner v-if="!item">
         Dieser Termin wurde nicht gefunden oder die Demo wurde zurückgesetzt.
       </q-banner>
     </div>

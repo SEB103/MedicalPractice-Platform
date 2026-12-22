@@ -36,7 +36,7 @@ export default defineConfig(() => ({
     open: process.env.MEDICALPRACTICE_OPEN === '1',
     // Same-origin API in development: session cookie + CSRF work without CORS.
     proxy: Object.fromEntries(
-      ['/api', '/media'].map((path) => [
+      ['/api', '/media', '/documents'].map((path) => [
         path,
         { target: process.env.MEDICALPRACTICE_API_TARGET || 'http://127.0.0.1:8000' },
       ]),

@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import PageHeading from '../../components/PageHeading.vue'
 import StatusChip from '../../components/StatusChip.vue'
 import LoadState from '../../components/LoadState.vue'
+import FirstVisitCard from '../../components/FirstVisitCard.vue'
+import { apiMode } from '../../config/api'
 import { useClock } from '../../composables/useClock'
 import { useDemoStore } from '../../stores/demo'
 import { useAppointments } from '../../composables/useAppointments'
@@ -17,6 +19,8 @@ const upcoming = computed(() =>
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
 )
 const next = computed(() => upcoming.value[0])
+// New website patients (or the demo) see the first-visit hint and the blank questionnaire.
+const showFirstVisit = computed(() => !apiMode || demo.me?.patient?.first_visit === true)
 const calendarDay = ref(berlinToday())
 watch(
   next,
@@ -38,6 +42,7 @@ const selectedAppointments = computed(() =>
         eyebrow="Mein Dashboard"
         description="Schön, dass Sie da sind. Hier behalten Sie Ihre Termine im Blick."
       />
+      <FirstVisitCard v-if="showFirstVisit" class="q-mb-lg" />
       <LoadState :loading="loading" :error="error" @retry="load">
         <div class="row q-col-gutter-lg">
           <div class="col-12 col-lg-8">

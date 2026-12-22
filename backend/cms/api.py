@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 
 from practice.models import Service
 
-from .models import Appearance, FaqItem, LegalPage, PracticeContact, SiteContent
+from .models import Appearance, FaqItem, FirstVisit, LegalPage, PracticeContact, SiteContent
 
 RENDITIONS = ("width-480", "width-960", "width-1600")
 
@@ -36,6 +36,21 @@ def image_dto(image, caption: str = "") -> dict | None:
         "caption": caption,
         "renditions": sorted(renditions.values(), key=lambda r: r["width"]),
         "focal_point": focal,
+    }
+
+
+def first_visit_dto(first_visit: FirstVisit) -> dict:
+    """Hint for new patients and the blank questionnaire (download only, never uploaded back)."""
+    document = first_visit.form_document
+    return {
+        "hint": first_visit.hint,
+        "form": {
+            "label": first_visit.form_label,
+            "url": document.url,
+            "size_kb": round((document.get_file_size() or 0) / 1024),
+        }
+        if document is not None
+        else None,
     }
 
 
@@ -89,6 +104,7 @@ class ContentView(APIView):
                     "palette": appearance.palette,
                     "custom_primary": appearance.custom_primary,
                 },
+                "first_visit": first_visit_dto(FirstVisit.load(request_or_site=request)),
                 "faq": [{"q": item.question, "a": item.answer} for item in FaqItem.objects.all()],
                 "legal": {
                     page.slug: {

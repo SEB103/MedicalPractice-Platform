@@ -14,6 +14,7 @@ const patient = (status: 'pending' | 'approved' | 'rejected' | 'blocked'): MeDto
     city: '',
     status,
     account_linked: false,
+    first_visit: false,
   },
 })
 
