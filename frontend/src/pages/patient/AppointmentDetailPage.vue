@@ -5,7 +5,8 @@ import { useQuasar } from 'quasar'
 import { practiceContact } from '../../services/practice-config'
 import { useDemoStore } from '../../stores/demo'
 import { usePatientService } from '../../services/patient-service'
-import { canChange, formatDate } from '../../services/appointments'
+import { canAddToCalendar, canChange, formatDate } from '../../services/appointments'
+import { appointmentsApi } from '../../services/api'
 import { apiMode } from '../../config/api'
 import PageHeading from '../../components/PageHeading.vue'
 import StatusChip from '../../components/StatusChip.vue'
@@ -78,6 +79,17 @@ function cancel() {
             Ihre Anfrage wartet auf Bestätigung. Diese Demo enthält keine echte Praxisfreigabe für
             Termine.
           </q-banner>
+          <q-btn
+            v-if="apiMode && canAddToCalendar(item)"
+            outline
+            no-caps
+            color="primary"
+            icon="event"
+            label="In Kalender eintragen"
+            :href="appointmentsApi.calendarUrl(item.id)"
+            download="termin.ics"
+            class="q-mt-md"
+          />
           <q-separator class="q-my-lg" />
           <div v-if="canChange(item)" class="row q-gutter-sm">
             <q-btn

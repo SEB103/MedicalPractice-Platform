@@ -1,3 +1,5 @@
 {% extends "notifications/base.txt" %}
 {% block body %}für Sie ist ein Termin eingetragen: {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr.
+
+Mit der angehängten Datei können Sie den Termin in Ihren Kalender übernehmen.
 {% endblock %}

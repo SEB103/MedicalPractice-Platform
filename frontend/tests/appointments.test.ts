@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import {
   addDays,
   berlinToday,
+  canAddToCalendar,
   canChange,
   cancelBooking,
   createBooking,
@@ -157,5 +158,17 @@ describe('Async patient service', () => {
     demo.reset()
     expect(demo.state.role).toBe('visitor')
     expect(demo.state.appointments).toHaveLength(3)
+  })
+})
+
+describe('calendar file download', () => {
+  const base = { id: '1', time: '09:00', service: 'Termin', durationMinutes: 30 }
+  it('is offered only for confirmed appointments from today on', () => {
+    const today = '2027-03-29'
+    expect(canAddToCalendar({ ...base, date: today, status: 'confirmed' }, today)).toBe(true)
+    expect(canAddToCalendar({ ...base, date: '2027-04-02', status: 'confirmed' }, today)).toBe(true)
+    expect(canAddToCalendar({ ...base, date: '2027-03-28', status: 'confirmed' }, today)).toBe(false)
+    expect(canAddToCalendar({ ...base, date: '2027-04-02', status: 'pending' }, today)).toBe(false)
+    expect(canAddToCalendar({ ...base, date: '2027-04-02', status: 'cancelled' }, today)).toBe(false)
   })
 })

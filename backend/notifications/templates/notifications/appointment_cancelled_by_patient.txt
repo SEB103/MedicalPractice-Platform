@@ -1,0 +1,5 @@
+{% extends "notifications/base.txt" %}
+{% block body %}Ihre Absage für den Termin am {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr ist bei uns eingegangen. Der Termin ist storniert.
+
+Mit der angehängten Datei können Sie den Termin aus Ihrem Kalender entfernen.
+{% endblock %}
