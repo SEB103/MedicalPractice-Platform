@@ -51,6 +51,10 @@ export function isBookableDate(
 export function canChange(item: Appointment, today = berlinToday()): boolean {
   return ['confirmed', 'pending'].includes(item.status) && item.date > today
 }
+/** Confirmed appointments from today on can be downloaded as a calendar file (.ics). */
+export function canAddToCalendar(item: Appointment, today = berlinToday()): boolean {
+  return item.status === 'confirmed' && item.date >= today
+}
 export function slotsFor(
   day: string,
   records: Appointment[],

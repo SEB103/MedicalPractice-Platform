@@ -44,6 +44,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/Appointment'
           description: ''
+  /api/v1/appointments/{id}/calendar/:
+    get:
+      operationId: appointments_calendar_retrieve
+      description: The patient's own confirmed, upcoming appointment as a calendar
+        file (no personal data).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - appointments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+          description: iCalendar file
   /api/v1/appointments/{id}/cancel/:
     post:
       operationId: appointments_cancel_create

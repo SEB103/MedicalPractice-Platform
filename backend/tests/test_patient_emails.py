@@ -112,7 +112,7 @@ def test_patient_without_account_gets_phone_number_instead_of_link(sent, service
     assert contact.phone in mail.body and "/#/" not in mail.body
 
 
-def test_no_email_without_address_for_blocks_past_or_patient_actions(sent, service, day):
+def test_no_email_without_address_for_blocks_past_or_patient_requests(sent, service, day):
     start = local_dt(day, time(9))
     assert sent(booking.book_by_staff, by_practice(), service, start, by=None) == []
     later = local_dt(day, time(11))
@@ -121,7 +121,9 @@ def test_no_email_without_address_for_blocks_past_or_patient_actions(sent, servi
     past = timezone.now() - timedelta(days=2)
     assert sent(booking.book_by_staff, patient, service, past, by=None) == []
     assert sent(booking.request_appointment, patient, service, local_dt(day, time(10))) == []
-    assert sent(booking.cancel_by_patient, patient.appointments.get(status="requested"), patient) == []
+    # A patient's own cancellation is confirmed by e-mail (with a calendar remove file, see test_calendar_files).
+    [confirmation] = sent(booking.cancel_by_patient, patient.appointments.get(status="requested"), patient)
+    assert confirmation.subject == "Ihre Absage ist eingegangen"
 
 
 def test_rolled_back_decision_sends_nothing(sent):

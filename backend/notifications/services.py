@@ -8,13 +8,15 @@ import logging
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.db import models, transaction
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
 
 from cms.models import PracticeContact
 from patients.models import Patient
+
+from . import ics
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +29,7 @@ SUBJECTS = {
     "appointment_rescheduled": "Ihr Termin wurde verschoben",
     "appointment_booked": "Ihr Termin in unserer Praxis",
     "appointment_reminder": "Erinnerung an Ihren Termin",
+    "appointment_cancelled_by_patient": "Ihre Absage ist eingegangen",
 }
 
 
@@ -51,8 +54,11 @@ def recipient(patient: Patient) -> str:
     return patient.email
 
 
-def send_now(patient: Patient, kind: str, **context) -> None:
-    """Render and send one e-mail immediately; raises if sending fails."""
+def send_now(patient: Patient, kind: str, *, appointment=None, **context) -> None:
+    """Render and send one e-mail immediately; raises if sending fails.
+
+    With ``appointment``, e-mails about appointments carry a calendar file (``notifications.ics``).
+    """
     # Blocked patients cannot sign in and get the practice's phone number instead of a link.
     context["has_account"] = bool(patient.user and patient.user.is_active)
     # Staff may use another admin language or time zone; patients always get German local time.
@@ -65,7 +71,12 @@ def send_now(patient: Patient, kind: str, **context) -> None:
                 "practice_phone": PracticeContact.load().phone,
             },
         )
-    send_mail(SUBJECTS[kind], body, settings.DEFAULT_FROM_EMAIL, [recipient(patient)])
+    message = EmailMessage(SUBJECTS[kind], body, settings.DEFAULT_FROM_EMAIL, [recipient(patient)])
+    method = ics.method_for(kind, appointment) if appointment is not None else None
+    if method:
+        content = ics.calendar_file(appointment, method=method, now=timezone.now())
+        message.attach(ics.FILENAME, content, f"text/calendar; method={method}")
+    message.send()
 
 
 def log_failure(kind: str, source: models.Model, error: Exception) -> None:

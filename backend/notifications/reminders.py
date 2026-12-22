@@ -88,6 +88,7 @@ def send_due_reminders(now: datetime | None = None, *, dry_run: bool = False) ->
                 send_now(
                     candidate.patient,
                     "appointment_reminder",
+                    appointment=appointment,
                     start=appointment.start,
                     cancel_until=start_day - timedelta(days=1),
                     can_cancel_online=timezone.localdate(now) < start_day,

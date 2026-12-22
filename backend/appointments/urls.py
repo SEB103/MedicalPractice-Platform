@@ -13,6 +13,11 @@ urlpatterns = [
         name="api-appointment-cancel",
     ),
     path(
+        "appointments/<int:pk>/calendar/",
+        api.AppointmentCalendarView.as_view(),
+        name="api-appointment-calendar",
+    ),
+    path(
         "appointments/<int:pk>/reschedule/",
         api.AppointmentRescheduleView.as_view(),
         name="api-appointment-reschedule",

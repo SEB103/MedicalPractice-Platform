@@ -108,6 +108,8 @@ export const appointmentsApi = {
     toAppointment(
       await api<AppointmentDto>(`appointments/${id}/reschedule/`, { method: 'POST', body: { start } }),
     ),
+  /** Calendar file (.ics) of the patient's own confirmed appointment; used as a download link. */
+  calendarUrl: (id: string) => `/api/v1/appointments/${id}/calendar/`,
   cancel: async (id: string) =>
     toAppointment(await api<AppointmentDto>(`appointments/${id}/cancel/`, { method: 'POST' })),
 }

@@ -3,4 +3,6 @@
 
 Bisher: {{ old_start|date:"l, j. F Y" }} um {{ old_start|date:"H:i" }} Uhr
 Neu: {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr
+
+Mit der angehängten Datei wird der Termin in Ihrem Kalender aktualisiert.
 {% endblock %}

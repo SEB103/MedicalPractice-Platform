@@ -52,7 +52,12 @@ def _notify(appointment: Appointment, kind: str, **context) -> None:
     """Tell the patient about a decision, but only while the appointment is still ahead."""
     if appointment.start > timezone.now():
         notify_patient(
-            appointment.patient, kind, source=appointment, start=appointment.start, **context
+            appointment.patient,
+            kind,
+            source=appointment,
+            appointment=appointment,
+            start=appointment.start,
+            **context,
         )
 
 
@@ -120,6 +125,7 @@ def cancel_by_patient(appointment: Appointment, patient: Patient) -> Appointment
     appointment.status = S.CANCELLED
     appointment.save(update_fields=["status", "updated_at"])
     _log(appointment, "patient_cancel", patient.user)
+    _notify(appointment, "appointment_cancelled_by_patient")
     return appointment
 
 
@@ -152,7 +158,12 @@ def decline(appointment: Appointment, *, by, reason: str = "") -> Appointment:
     _set_status(
         appointment, S.DECLINED, by, "decline", allowed=(S.REQUESTED,), decline_reason=reason[:200]
     )
-    _notify(appointment, "appointment_declined", has_note=bool(appointment.decline_reason))
+    _notify(
+        appointment,
+        "appointment_declined",
+        has_note=bool(appointment.decline_reason),
+        replaced=bool(appointment.replaces_id),
+    )
     return appointment
 
 

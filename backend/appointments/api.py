@@ -2,14 +2,17 @@
 
 from datetime import timedelta
 
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import exceptions, serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from notifications import ics
 from patients.models import Patient
 from practice.models import Closure, ScheduleSettings, Service, SpecialHours, WeeklyWindow
 
@@ -191,6 +194,22 @@ class AppointmentCancelView(ApprovedPatientMixin, APIView):
         except services.BookingError as error:
             raise booking_error(error) from error
         return Response(AppointmentSerializer(appointment).data)
+
+
+class AppointmentCalendarView(ApprovedPatientMixin, APIView):
+    """The patient's own confirmed, upcoming appointment as a calendar file (no personal data)."""
+
+    @extend_schema(
+        responses={(200, "text/calendar"): OpenApiResponse(OpenApiTypes.STR, description="iCalendar file")}
+    )
+    def get(self, request, pk):
+        appointment = self.own_appointment(request, pk)
+        if appointment.status != Appointment.Status.CONFIRMED or appointment.start <= timezone.now():
+            raise Http404
+        content = ics.calendar_file(appointment, method="PUBLISH", now=timezone.now())
+        response = HttpResponse(content, content_type="text/calendar; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="{ics.FILENAME}"'
+        return response
 
 
 class AppointmentRescheduleView(ApprovedPatientMixin, APIView):

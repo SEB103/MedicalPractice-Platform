@@ -1,3 +1,5 @@
 {% extends "notifications/base.txt" %}
 {% block body %}Ihr Termin am {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr wurde von der Praxis abgesagt.
+
+Mit der angehängten Datei können Sie den Termin aus Ihrem Kalender entfernen.
 {% endblock %}
