@@ -1,7 +1,7 @@
 # Direct dependencies (pinned). Local development installs this file on any OS.
 # Docker images and CI install requirements.lock (all packages with hashes, generated on Linux):
 # see backend/README.md "Dependency lock files" to regenerate it after a change here.
-Django==5.2.20
+Django==6.1.4
 djangorestframework==3.18.3
 wagtail==7.4.3
 psycopg[binary]==3.3.6
