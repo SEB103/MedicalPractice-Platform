@@ -1,16 +1,21 @@
-"""Practice admin: report of staff logins (Praxisleitung only)."""
+"""Practice admin: staff login report, two-factor pages and 2FA reset (Praxisleitung only)."""
 
 import ipaddress
 from datetime import timedelta
 
+from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
+from wagtail.admin.widgets.button import Button
+from wagtail.log_actions import log
 
+from . import two_factor
 from .models import LoginAttempt
 
 REPORT_DAYS = 30
@@ -53,9 +58,49 @@ def login_report(request):
     return render(request, "accounts/admin/login_report.html", {"rows": rows, "days": REPORT_DAYS})
 
 
+def can_reset_2fa(request_user, target) -> bool:
+    return (
+        request_user.has_perm("accounts.change_user")
+        and target.pk != request_user.pk
+        and (request_user.is_superuser or not target.is_superuser)
+    )
+
+
+def reset_2fa_view(request, pk):
+    target = get_object_or_404(get_user_model(), pk=pk)
+    if not can_reset_2fa(request.user, target):
+        raise PermissionDenied
+    if request.method == "POST":
+        two_factor.reset_devices(target)
+        log(instance=target, action="accounts.2fa_reset", user=request.user)
+        messages.success(request, f"Zwei-Faktor-Anmeldung von {target.get_full_name()} wurde zurückgesetzt.")
+        return redirect("wagtailusers_users:index")
+    return render(request, "accounts/2fa/reset_confirm.html", {"target": target})
+
+
 @hooks.register("register_admin_urls")
-def register_login_report_url():
-    return [path("reports/logins/", login_report, name="login_report")]
+def register_account_admin_urls():
+    return [
+        path("reports/logins/", login_report, name="login_report"),
+        path("2fa/setup/", two_factor.setup_view, name="staff_2fa_setup"),
+        path("2fa/verify/", two_factor.verify_view, name="staff_2fa_verify"),
+        path("team-security/<int:pk>/2fa-reset/", reset_2fa_view, name="staff_2fa_reset"),
+    ]
+
+
+@hooks.register("register_user_listing_buttons")
+def user_2fa_reset_button(user, request_user):
+    if can_reset_2fa(request_user, user) and two_factor.has_confirmed_device(user):
+        yield Button(
+            "2FA zurücksetzen", reverse("staff_2fa_reset", args=[user.pk]), icon_name="key", priority=60
+        )
+
+
+@hooks.register("register_log_actions")
+def register_account_log_actions(actions):
+    actions.register_action("accounts.2fa_enabled", "Zwei-Faktor-Anmeldung eingerichtet", "Zwei-Faktor-Anmeldung eingerichtet")
+    actions.register_action("accounts.2fa_reset", "Zwei-Faktor-Anmeldung zurückgesetzt", "Zwei-Faktor-Anmeldung zurückgesetzt")
+    actions.register_action("accounts.2fa_backup_code_used", "Backup-Code verwendet", "Backup-Code verwendet")
 
 
 class LoginReportMenuItem(MenuItem):

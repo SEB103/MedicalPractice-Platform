@@ -1,0 +1,15 @@
+{% extends "accounts/2fa/_base.html" %}
+{% block titletag %}Anmeldung bestätigen{% endblock %}
+{% block heading %}Anmeldung bestätigen{% endblock %}
+{% block body %}
+    <form class="login-form" method="post" autocomplete="off" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="w-field__wrapper">
+            <label class="w-field__label" for="id_code">Code aus der Authenticator-App</label>
+            <div class="w-field__input"><input id="id_code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required autofocus></div>
+            <p class="w-field__help">Telefon nicht zur Hand? Geben Sie einen Ihrer Backup-Codes ein. Ohne Telefon und Backup-Codes setzt die Praxisleitung die Zwei-Faktor-Anmeldung für Sie zurück.</p>
+        </div>
+        <footer class="form-actions"><button type="submit" class="button">Bestätigen</button></footer>
+    </form>
+{% endblock %}

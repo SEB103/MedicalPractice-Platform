@@ -1,0 +1,18 @@
+{% extends "wagtailadmin/skeleton.html" %}
+{% load practice_admin wagtailadmin_tags %}
+{# Only the admin styles: the admin scripts (sidebar, live counters) are not loaded before the second factor. #}
+{% block branding_title %}{% practice_admin_name %}{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% versioned_static 'wagtailadmin/css/core.css' %}">{% endblock %}
+{% block bodyclass %}login{% endblock %}
+{% block furniture %}
+    <main class="content-wrapper" id="main">
+        <h1>{% block heading %}{% endblock %}</h1>
+        <div class="messages" role="status">
+            {% if error %}<ul><li class="error">{{ error }}</li></ul>{% endif %}
+        </div>
+        {% block body %}{% endblock %}
+        <form method="post" action="{% url 'wagtailadmin_logout' %}" style="margin-top: 1.5rem; text-align: center;">
+            {% csrf_token %}<button type="submit" class="button button-small button-secondary">Abmelden</button>
+        </form>
+    </main>
+{% endblock %}

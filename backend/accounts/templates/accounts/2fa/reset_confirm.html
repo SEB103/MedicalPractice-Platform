@@ -1,0 +1,13 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Zwei-Faktor-Anmeldung zurücksetzen{% endblock %}
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title="Zwei-Faktor-Anmeldung zurücksetzen" icon="key" %}
+    <div class="nice-padding">
+        <p>Die Authenticator-App und die Backup-Codes von <strong>{{ target.get_full_name }}</strong> werden entfernt. Bei der nächsten Anmeldung richtet {{ target.get_short_name }} die Zwei-Faktor-Anmeldung neu ein. Tun Sie das nur, wenn Sie die Person sicher erkannt haben (z. B. persönlich in der Praxis).</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="button no">Zurücksetzen</button>
+            <a class="button button-secondary" href="{% url 'wagtailusers_users:index' %}">Abbrechen</a>
+        </form>
+    </div>
+{% endblock %}

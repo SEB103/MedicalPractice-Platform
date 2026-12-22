@@ -1,0 +1,11 @@
+{% extends "accounts/2fa/_base.html" %}
+{% block titletag %}Backup-Codes{% endblock %}
+{% block heading %}Zwei-Faktor-Anmeldung ist eingerichtet{% endblock %}
+{% block body %}
+    <p><strong>Bewahren Sie diese Backup-Codes sicher auf</strong> (ausgedruckt, nicht am Bildschirm). Jeder Code funktioniert einmal, falls Ihr Telefon nicht verfügbar ist. Sie werden nur jetzt angezeigt.</p>
+    <ul style="columns: 2; font-family: monospace; font-size: 1.1rem; list-style: none; padding: 0;" aria-label="Backup-Codes">
+        {% for code in codes %}<li>{{ code }}</li>{% endfor %}
+    </ul>
+    <p><button type="button" class="button button-secondary" onclick="window.print()">Drucken</button></p>
+    <p><a class="button" href="{{ next }}">Weiter zur Verwaltung</a></p>
+{% endblock %}

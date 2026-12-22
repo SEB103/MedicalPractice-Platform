@@ -36,8 +36,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: /patient-journey\.spec\.ts/ },
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
+    { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: /patient-journey\.spec\.ts/, dependencies: ['setup'] },
   ],
   webServer: [
     {

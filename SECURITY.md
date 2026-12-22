@@ -9,5 +9,6 @@ Real deployment requires authorization review, web security assessment, GDPR/DSG
 ## Built-in protections
 
 - Failed logins are limited per account and client address (`accounts/login_guard.py`); the practice sees staff logins under "Berichte → Anmeldungen". Set `TRUSTED_PROXY_COUNT` behind a reverse proxy, otherwise every request appears to come from the proxy.
+- Staff log in with password and a code from an authenticator app (`accounts/two_factor.py`, ADR 0004); this cannot be switched off on a server.
 - Staff sessions end after inactivity (`STAFF_IDLE_TIMEOUT_MINUTES`, default 60) and when the browser closes.
 - With `DJANGO_DEBUG=0` cookies are HTTPS-only, HTTP redirects to HTTPS and HSTS is sent; `/django-admin/` is disabled unless `DJANGO_ADMIN_ENABLED=1`. `manage.py check --deploy --fail-level WARNING` must pass before a deployment (deliberate exceptions are listed in `SILENCED_SYSTEM_CHECKS`).
