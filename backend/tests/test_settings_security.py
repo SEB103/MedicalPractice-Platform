@@ -1,5 +1,6 @@
 """Server security settings, checked in a fresh interpreter with production-like variables.
 
+The probe touches no database (the CI database has no tables outside the test run).
 Never change ``settings.DATABASES`` (or reload settings) inside the test process: pytest-django
 drops the database named there at teardown (incident 2026-12-22).
 """
@@ -15,11 +16,15 @@ PROBE = """
 import json, django
 from django.conf import settings
 django.setup()
-from django.test import Client
+from django.urls import Resolver404, resolve
 names = ["SESSION_COOKIE_SECURE", "CSRF_COOKIE_SECURE", "SECURE_SSL_REDIRECT", "SECURE_HSTS_SECONDS",
          "SECURE_PROXY_SSL_HEADER", "DJANGO_ADMIN_ENABLED", "CSRF_TRUSTED_ORIGINS", "X_FRAME_OPTIONS"]
 result = {name: getattr(settings, name, None) for name in names}
-result["admin_status"] = Client().get("/django-admin/", secure=True, HTTP_HOST="praxis.example.invalid").status_code
+try:
+    resolve("/django-admin/")
+    result["admin_routed"] = True
+except Resolver404:
+    result["admin_routed"] = False
 print(json.dumps(result))
 """
 
@@ -54,10 +59,10 @@ def test_production_settings_are_secure():
 def test_django_admin_hidden_on_server_by_default():
     result = probe()
     assert result["DJANGO_ADMIN_ENABLED"] is False
-    assert result["admin_status"] == 404
+    assert result["admin_routed"] is False
 
 
 def test_django_admin_can_be_enabled_explicitly():
     result = probe(DJANGO_ADMIN_ENABLED="1")
     assert result["DJANGO_ADMIN_ENABLED"] is True
-    assert result["admin_status"] == 302
+    assert result["admin_routed"] is True
