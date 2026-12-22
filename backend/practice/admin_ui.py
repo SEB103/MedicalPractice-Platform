@@ -17,6 +17,8 @@ class LocalTimeInspectMixin:
 
     def get_field_display_value(self, field_name, field):
         value = super().get_field_display_value(field_name, field)
+        if value is None or value == "":
+            return "—"  # instead of "None" or an empty line
         return timezone.localtime(value) if isinstance(value, datetime) else value
 
 

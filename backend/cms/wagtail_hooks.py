@@ -1,7 +1,11 @@
+from django.templatetags.static import static
+from django.utils.html import format_html
+from wagtail import hooks
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
-from .models import FaqItem, LegalPage
+from .admin_branding import accent_css, admin_accent
+from .models import Appearance, FaqItem, LegalPage
 
 
 class FaqViewSet(SnippetViewSet):
@@ -26,3 +30,13 @@ class WebsiteGroup(SnippetViewSetGroup):
 
 
 register_snippet(WebsiteGroup)
+
+
+@hooks.register("insert_global_admin_css")
+def practice_branding_css():
+    """Admin accent colour follows the website palette; the favicon is the practice logo."""
+    return format_html(
+        '<style>{}</style><link rel="icon" href="{}">',
+        accent_css(admin_accent(Appearance.load())),
+        static("cms/practice-logo.svg"),
+    )

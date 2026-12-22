@@ -1,0 +1,4 @@
+{% extends "wagtailadmin/login.html" %}
+{% load practice_admin %}
+{% block branding_login %}{% practice_admin_name %}{% endblock %}
+{% block branding_logo %}<div style="width: 6rem; margin: 2rem auto 0; color: #356653;">{% include "wagtailadmin/includes/practice_logo.html" %}</div>{% endblock %}
