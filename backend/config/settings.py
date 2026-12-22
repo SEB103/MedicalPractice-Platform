@@ -57,6 +57,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.middleware.StaffIdleTimeoutMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
@@ -94,6 +95,21 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = ["accounts.backends.ThrottledModelBackend"]
+
+# Failed-login limits (accounts/login_guard.py). Behind a reverse proxy set TRUSTED_PROXY_COUNT
+# to the number of proxies so the client address comes from X-Forwarded-For.
+LOGIN_LOCK_FAILURES = 5
+LOGIN_LOCK_IP_FAILURES = 20
+LOGIN_LOCK_MINUTES = 15
+LOGIN_ATTEMPT_RETENTION_DAYS = 90
+TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "0"))
+
+# Sessions: staff are logged out after inactivity and when the browser closes
+# (accounts/middleware.py); patients stay logged in for DJANGO_SESSION_AGE_HOURS.
+STAFF_IDLE_TIMEOUT_MINUTES = int(os.getenv("STAFF_IDLE_TIMEOUT_MINUTES", "60"))
+STAFF_IDLE_PASSIVE_PATHS = ["/cms/notifications/counts/", "/cms-app/"]
+SESSION_COOKIE_AGE = int(os.getenv("DJANGO_SESSION_AGE_HOURS", "12")) * 3600
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -148,6 +164,31 @@ WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL", "http://localhost:800
 WAGTAILDOCS_EXTENSIONS = ["pdf", "docx", "txt", "odt"]
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000
 
-# This initial backend is not a production deployment configuration.
+# Security headers and cookies. With DJANGO_DEBUG=0 (server) HTTPS is required; local development
+# and the browser tests run over plain HTTP with DJANGO_DEBUG=1.
 SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
 SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+X_FRAME_OPTIONS = "SAMEORIGIN"  # Wagtail shows page previews in an iframe of the admin
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if origin.strip()
+]
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = os.getenv("DJANGO_SSL_REDIRECT", "1") == "1"
+    SECURE_REDIRECT_EXEMPT = [r"^api/v1/health/$"]  # container health check over plain HTTP
+    # Start low on a new server; raise to 31536000 (one year) once HTTPS is verified.
+    SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "3600"))
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    # Subdomains (e.g. mail) of a practice domain are not necessarily HTTPS-only: opt in per domain.
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv("DJANGO_HSTS_INCLUDE_SUBDOMAINS", "0") == "1"
+    SECURE_HSTS_PRELOAD = os.getenv("DJANGO_HSTS_PRELOAD", "0") == "1"
+
+# Deliberate deviations from `check --deploy`: W019 SAMEORIGIN is needed for Wagtail previews;
+# W005/W021 subdomain HSTS and preload are opt-in per domain (see above).
+SILENCED_SYSTEM_CHECKS = ["security.W019", "security.W005", "security.W021"]
+
+# Django's own admin is only for the technical administrator; on a server it is off by default.
+DJANGO_ADMIN_ENABLED = os.getenv("DJANGO_ADMIN_ENABLED", "1" if DEBUG else "0") == "1"

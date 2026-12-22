@@ -9,7 +9,7 @@ class AccountsConfig(AppConfig):
     verbose_name = "Konten"
 
     def ready(self):
-        from . import schema  # noqa: F401  registers the OpenAPI authentication extension
+        from . import backends, middleware, schema  # noqa: F401  login signals; OpenAPI authentication extension
 
 
 class PracticeUsersAppConfig(WagtailUsersAppConfig):
