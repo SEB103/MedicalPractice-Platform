@@ -4,7 +4,7 @@
 Django==5.2.20
 djangorestframework==3.18.3
 wagtail==7.4.3
-psycopg[binary]==3.3.6
+psycopg[binary]==3.3.10
 # OpenAPI schema generation: canonical API contract for frontend types (ADR 0003).
 drf-spectacular==0.30.0
 # Two-factor login for practice staff (TOTP and backup codes) and its QR code (ADR 0004).
