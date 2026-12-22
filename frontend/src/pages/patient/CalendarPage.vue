@@ -356,7 +356,7 @@ async function submit() {
                 </q-banner>
                 <div v-if="dayAppointments.length" class="q-mt-xl">
                   <h3 class="text-subtitle1">Ihre Termine an diesem Tag</h3>
-                  <q-list bordered separator>
+                  <q-list bordered separator role="presentation">
                     <q-item
                       v-for="item in dayAppointments"
                       :key="item.id"

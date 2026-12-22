@@ -66,7 +66,7 @@ const initials = computed(() =>
         <div class="muted text-caption">{{ apiMode ? 'Patientenkonto' : 'Freigegebener Demoaccount' }}</div>
       </div>
       <q-separator />
-      <q-list padding>
+      <q-list padding role="presentation">
         <q-item
           v-for="link in patientLinks"
           :key="link.to"

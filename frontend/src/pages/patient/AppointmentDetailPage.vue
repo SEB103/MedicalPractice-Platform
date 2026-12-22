@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { practiceContact } from '../../services/practice-config'
@@ -18,6 +18,20 @@ const api = usePatientService()
 const busy = ref(false)
 const error = ref('')
 const item = computed(() => demo.state.appointments.find((a) => a.id === route.params.id))
+// Appointments are not kept in the browser in API mode: load them when the page is opened
+// directly (link from an e-mail, reload) instead of reporting the appointment as missing.
+const loading = ref(apiMode)
+const loadError = ref('')
+onMounted(async () => {
+  if (!apiMode) return
+  try {
+    await api.list()
+  } catch (e) {
+    loadError.value = e instanceof Error ? e.message : 'Termine konnten nicht geladen werden.'
+  } finally {
+    loading.value = false
+  }
+})
 const showFirstVisit = computed(
   () =>
     (!apiMode || demo.me?.patient?.first_visit === true) &&
@@ -121,7 +135,9 @@ function cancel() {
         </q-card-section>
       </q-card>
       <FirstVisitCard v-if="showFirstVisit" class="q-mt-lg" />
-      <q-banner v-if="!item">
+      <p v-if="!item && loading" role="status">Termin wird geladen …</p>
+      <q-banner v-else-if="!item && loadError" role="alert">{{ loadError }}</q-banner>
+      <q-banner v-else-if="!item">
         Dieser Termin wurde nicht gefunden oder die Demo wurde zurückgesetzt.
       </q-banner>
     </div>
