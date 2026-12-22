@@ -89,3 +89,7 @@ Desktop.ini
 
 # IMPORTANT: do NOT ignore .github/, package lock files,
 # Python dependency locks, migrations or product/docs.
+
+# Playwright browser-test output
+/e2e/test-results/
+/e2e/playwright-report/

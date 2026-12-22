@@ -42,7 +42,8 @@ Starter template is distributed under MIT for reusability. Reassess license depe
 
 ## Run locally from VS Code (one click)
 
-Requirements: Docker Desktop (running), Python 3.12+, Node.js 24+, VS Code with the recommended extensions
+Requirements: a running Docker engine with `docker compose` (Docker Desktop, or Rancher Desktop with the
+container engine "dockerd (moby)"), Python 3.12+, Node.js 24+, VS Code with the recommended extensions
 (Python/debugpy). Open the repository folder in VS Code and use **Run and Debug** (Ctrl+Shift+D); choose an
 entry in the dropdown at the top and press ▶:
 
@@ -57,6 +58,12 @@ entry in the dropdown at the top and press ▶:
 **✉ Terminerinnerungen senden** sends the reminders that are due now (a server runs this on a schedule).
 
 **Practice admin notifications:** open `/cms/` → "Neuigkeiten" → "Desktop-Benachrichtigungen aktivieren" to get Windows pop-ups for new requests, cancellations and registrations while the admin is open. In Chrome or Edge, "Als App installieren" on the same page (or the install icon in the address bar) installs the admin as its own window with the number of open tasks on its taskbar icon.
+
+**Browser tests (Playwright):** with PostgreSQL and Mailpit running (step 3 or
+`docker compose -f deployment/compose.dev.yml up -d`) run `npx playwright install chromium` once in `e2e/`, then
+`npm run e2e` (`npm run e2e -- --project=desktop` for desktop only, `--headed` to watch). Playwright recreates the
+separate database `medicalpractice_e2e` with fictional data and starts Django on :8100 and the site on :9100, so
+the development database and servers are not touched. CI runs the same suite on every pull request.
 
 **⚠ Datenbank zurücksetzen** deletes and recreates the **local** test database after typing `JA`.
 The same steps work in a terminal: `node scripts/dev.mjs setup|seed|reset`. Development only — no real
