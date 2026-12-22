@@ -32,6 +32,8 @@ jobs:
       DJANGO_SECRET_KEY: ci-test-only-not-for-deployment
       DJANGO_DEBUG: "0"
       DJANGO_ALLOWED_HOSTS: testserver,localhost,127.0.0.1
+      # The test client talks plain HTTP; the HTTPS redirect itself is covered by test_settings_security.
+      DJANGO_SSL_REDIRECT: "0"
       POSTGRES_DB: medicalpractice_ci
       POSTGRES_USER: medicalpractice
       POSTGRES_PASSWORD: ci-local-only
@@ -55,6 +57,13 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: Django system checks
         run: python manage.py check
+      - name: Production security check
+        env:
+          DJANGO_SECRET_KEY: ci-deploy-check-only-not-for-deployment-0123456789abcdefghijklmnop
+          DJANGO_SSL_REDIRECT: "1"
+          DJANGO_ALLOWED_HOSTS: praxis.example.invalid
+          DJANGO_CSRF_TRUSTED_ORIGINS: https://praxis.example.invalid
+        run: python manage.py check --deploy --fail-level WARNING
       - name: Detect missing migrations
         run: python manage.py makemigrations --check --dry-run
       - name: Run Django/DRF/Wagtail tests against PostgreSQL

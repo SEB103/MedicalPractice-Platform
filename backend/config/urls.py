@@ -35,11 +35,13 @@ urlpatterns = [
     path("api/v1/", include("accounts.urls")),
     path("api/v1/", include("appointments.urls")),
     path("api/v1/", include("cms.urls")),
-    path("django-admin/", admin.site.urls),
     path("cms-app/", include("notifications.urls")),
     path("cms/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
 ]
+
+if settings.DJANGO_ADMIN_ENABLED:
+    urlpatterns.insert(0, path("django-admin/", admin.site.urls))
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

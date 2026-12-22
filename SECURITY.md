@@ -1,7 +1,13 @@
 # Security policy (pre-release)
 
-The codebase is an unimplemented demonstration scaffold. Never enter real patient records, health information or credentials into issues, PRs, screenshots or test fixtures.
+The codebase is a working MVP that has not been approved for real patient data. Never enter real patient records, health information or credentials into issues, PRs, screenshots or test fixtures.
 
 Report discovered vulnerabilities privately through GitHub Security Advisories once the repository is registered/configured. Do not assume future production deployment is safe because CI passes.
 
 Real deployment requires authorization review, web security assessment, GDPR/DSGVO evaluation, backup/restore and hosting arrangements.
+
+## Built-in protections
+
+- Failed logins are limited per account and client address (`accounts/login_guard.py`); the practice sees staff logins under "Berichte → Anmeldungen". Set `TRUSTED_PROXY_COUNT` behind a reverse proxy, otherwise every request appears to come from the proxy.
+- Staff sessions end after inactivity (`STAFF_IDLE_TIMEOUT_MINUTES`, default 60) and when the browser closes.
+- With `DJANGO_DEBUG=0` cookies are HTTPS-only, HTTP redirects to HTTPS and HSTS is sent; `/django-admin/` is disabled unless `DJANGO_ADMIN_ENABLED=1`. `manage.py check --deploy --fail-level WARNING` must pass before a deployment (deliberate exceptions are listed in `SILENCED_SYSTEM_CHECKS`).

@@ -196,7 +196,7 @@ class InvitationAcceptView(AnonymousCsrfView):
             raise _invitation_error(error) from error
         except DjangoValidationError as error:
             raise ValidationError({"password": list(error.messages)}) from error
-        login(request._request, user, backend="django.contrib.auth.backends.ModelBackend")
+        login(request._request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
         return Response(MeSerializer(user).data)
 
 

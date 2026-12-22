@@ -63,7 +63,8 @@ def test_practice_owner_can_open_wagtail_but_not_django_admin(client, owner):
     assert not owner.is_staff and not owner.has_usable_password()
     client.force_login(owner)
     assert client.get("/cms/").status_code == 200
-    assert client.get("/django-admin/").status_code == 302
+    # Django's admin redirects to its own login (not staff) or is switched off on servers.
+    assert client.get("/django-admin/").status_code in (302, 404)
 
 
 @pytest.mark.django_db

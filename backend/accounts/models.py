@@ -42,3 +42,26 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
+
+
+class LoginAttempt(models.Model):
+    """One login attempt (website or admin). Stores a keyed hash instead of the typed e-mail."""
+
+    class Channel(models.TextChoices):
+        ADMIN = "admin", "Verwaltung"
+        API = "api", "Website"
+
+    created_at = models.DateTimeField("Zeitpunkt", default=timezone.now, db_index=True)
+    identifier_hash = models.CharField(max_length=64, db_index=True)
+    ip = models.GenericIPAddressField("IP-Adresse", null=True, blank=True)
+    user = models.ForeignKey(
+        "accounts.User", verbose_name="Benutzer", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    succeeded = models.BooleanField("Erfolgreich", default=False)
+    channel = models.CharField("Zugang", max_length=10, choices=Channel.choices)
+
+    class Meta:
+        verbose_name = "Anmeldeversuch"
+        verbose_name_plural = "Anmeldeversuche"
+        ordering = ["-created_at"]
