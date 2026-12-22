@@ -164,9 +164,20 @@ TIME_ZONE = "Europe/Berlin"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = Path(os.getenv("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
+
+# Logs go to stdout (Docker collects and rotates them). No request bodies are logged; error
+# messages must never contain patient data.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "root": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
+    "loggers": {"django.request": {"level": "WARNING", "propagate": True}},
+}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Shown in the admin title, sidebar and login page.
@@ -174,6 +185,10 @@ PRACTICE_NAME = os.getenv("PRACTICE_NAME", "Praxis Linden")
 WAGTAIL_SITE_NAME = f"{PRACTICE_NAME} · Verwaltung"
 WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 WAGTAILDOCS_EXTENSIONS = ["pdf", "docx", "txt", "odt"]
+# Privacy: the admin must not contact third parties. Without these, every admin page sends a hash of
+# the staff e-mail to gravatar.com and the dashboard asks releases.wagtail.org for new versions.
+WAGTAIL_GRAVATAR_PROVIDER_URL = None
+WAGTAIL_ENABLE_UPDATE_CHECK = False
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000
 
 # Security headers and cookies. With DJANGO_DEBUG=0 (server) HTTPS is required; local development

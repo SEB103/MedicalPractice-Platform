@@ -1,0 +1,60 @@
+# One domain for everything: website /, API /api/, admin /cms/, files /static/ and /media/.
+# SITE_DOMAIN: the public host name (e.g. praxis.example.invalid); "localhost" uses Caddy's local CA.
+{
+	email {$ACME_EMAIL:admin@example.invalid}
+}
+
+{$SITE_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Access log without request headers and without tokens in query strings (invitation links).
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>headers delete
+			resp_headers delete
+			request>uri query {
+				delete token
+				delete uid
+			}
+		}
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		# Django sends HSTS on its own responses; this covers the static website and files.
+		?Strict-Transport-Security "max-age={$HSTS_SECONDS:3600}"
+	}
+
+	@django path /api/* /cms /cms/* /cms-app/* /documents/* /django-admin/*
+	handle @django {
+		# The admin (Wagtail) uses inline scripts and shows page previews in a frame of itself.
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+		reverse_proxy django:8000
+	}
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	# Documents may sit in private collections: only Django's /documents/ view serves them.
+	handle /media/documents/* {
+		respond 404
+	}
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+
+	handle {
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+		root * /srv/site
+		try_files {path} /index.html
+		file_server
+	}
+}

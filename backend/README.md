@@ -52,7 +52,7 @@ After API changes regenerate the schema: `python manage.py spectacular --validat
 
 ## Start locally on Windows (PowerShell)
 
-Prerequisites: Docker Desktop with Compose; Python 3.12.
+Prerequisites: a Docker engine with Compose (Rancher Desktop with the moby engine, or Docker Desktop); Python 3.12.
 
 From the product repository root:
 
@@ -81,6 +81,19 @@ python manage.py makemigrations --check --dry-run
 ```
 
 Django makes a temporary test database for pytest. In CI all credentials and database data are disposable. `DJANGO_DEBUG=1` enables a **development-only** fallback signing secret. In all other modes, `DJANGO_SECRET_KEY` must be supplied from a secret store. Never expose the development PostgreSQL port beyond localhost or reuse development credentials for a public deployment.
+
+## Dependency lock files
+
+`requirements.txt` and `requirements-dev.txt` hold the pinned direct dependencies; local development
+installs them on any OS. Docker images and CI install `requirements.lock` / `requirements-dev.lock`:
+every package with its hashes, generated on Linux. After changing a pin, regenerate both (PowerShell,
+from `backend/`, with Rancher Desktop or another Docker engine running):
+
+```powershell
+docker run --rm -v "${PWD}:/src" -w /src python:3.12.16-slim sh -c "pip install -q pip-tools==7.7.0 && pip-compile -q --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url -o requirements.lock requirements.txt && pip-compile -q --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url -o requirements-dev.lock requirements-dev.txt"
+```
+
+CI fails while a pin in `requirements*.txt` and its lock file disagree (`scripts/check_requirements_lock.py`).
 
 ## Next steps
 

@@ -1,7 +1,8 @@
-# Pinned, verified compatible direct dependencies for the initial Django baseline.
-# Transitive dependency locking will be added before any deployment.
-Django==5.2.18
-djangorestframework==3.16.1
+# Direct dependencies (pinned). Local development installs this file on any OS.
+# Docker images and CI install requirements.lock (all packages with hashes, generated on Linux):
+# see backend/README.md "Dependency lock files" to regenerate it after a change here.
+Django==5.2.20
+djangorestframework==3.18.3
 wagtail==7.4.3
 psycopg[binary]==3.3.6
 # OpenAPI schema generation: canonical API contract for frontend types (ADR 0003).
@@ -9,3 +10,5 @@ drf-spectacular==0.30.0
 # Two-factor login for practice staff (TOTP and backup codes) and its QR code (ADR 0004).
 django-otp==1.8.1
 segno==1.6.6
+# WSGI server in the Docker image (deployment/compose.prod.yml).
+gunicorn==27.0.1

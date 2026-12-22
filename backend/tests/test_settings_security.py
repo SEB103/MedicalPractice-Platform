@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 BACKEND = Path(__file__).resolve().parent.parent
 PROBE = """
 import json, django
@@ -66,3 +68,15 @@ def test_django_admin_can_be_enabled_explicitly():
     result = probe(DJANGO_ADMIN_ENABLED="1")
     assert result["DJANGO_ADMIN_ENABLED"] is True
     assert result["admin_routed"] is True
+
+
+@pytest.mark.django_db
+def test_admin_pages_contact_no_third_parties(client):
+    """No Gravatar images and no Wagtail update check: staff data stays on our server."""
+    from django.contrib.auth import get_user_model
+
+    admin = get_user_model().objects.create_superuser(email="drittanbieter@example.invalid", password="x-local-only-9")
+    client.force_login(admin)
+    html = client.get("/cms/").content.decode()
+    assert "gravatar.com" not in html
+    assert "releases.wagtail.org" not in html

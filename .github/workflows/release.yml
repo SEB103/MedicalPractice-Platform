@@ -1,0 +1,64 @@
+name: Release images
+
+# workflow_dispatch: dry run - builds both images, publishes nothing.
+# Tag vX.Y.Z (set only on an explicit decision): checks the tag against packaging/product.json,
+# requires "releaseEnabled": true there, then pushes both images to GHCR and prints their digests.
+# Deploy servers by digest (deployment/README.md); no automatic deployment happens here.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    if: github.event_name == 'workflow_dispatch'
+    name: Build images (dry run, nothing published)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Build
+        run: |
+          docker build -f backend/Dockerfile -t medicalpractice-django:dry-run .
+          docker build -f deployment/caddy/Dockerfile -t medicalpractice-caddy:dry-run .
+          docker image ls --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}' | grep dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    name: Publish images to GHCR
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Tag matches product version and release is enabled
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open("packaging/product.json"))["version"])')"
+          enabled="$(python3 -c 'import json; print(json.load(open("packaging/product.json"))["releaseEnabled"])')"
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+          for f in package.json frontend/package.json e2e/package.json; do
+            v="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['version'])" "$f")"
+            [ "$v" = "$version" ] || { echo "$f has version $v, product.json $version"; exit 1; }
+          done
+          [ "$enabled" = "True" ] || { echo "releaseEnabled is false in packaging/product.json"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build, push and print digests
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          owner="$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for part in django caddy; do
+            file=backend/Dockerfile; [ "$part" = caddy ] && file=deployment/caddy/Dockerfile
+            image="ghcr.io/$owner/medicalpractice-$part"
+            docker build -f "$file" --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.version=$VERSION" -t "$image:$VERSION" .
+            docker push "$image:$VERSION"
+            echo "$(docker inspect --format '{{index .RepoDigests 0}}' "$image:$VERSION")" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          docker logout ghcr.io

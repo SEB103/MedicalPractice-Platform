@@ -28,6 +28,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Audit runtime npm dependencies for known vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
       - name: Verify generated API types match docs/api/openapi.yaml
         run: |
           npm run api:types --workspace frontend

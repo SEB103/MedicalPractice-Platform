@@ -21,10 +21,10 @@ files before committing. See `docs/REPOSITORY_POLICY.md`.
 ## Starting from this scaffold
 
 1. Establish your two GitHub repositories independently; do not use Git submodules.
-2. Extend the initial Django/DRF/Wagtail backend under `backend/`; see `backend/README.md`. Add a transitive dependency lock before deployment.
+2. Extend the initial Django/DRF/Wagtail backend under `backend/`; see `backend/README.md`. Docker images install the hashed lock file `backend/requirements.lock`.
 3. Develop the existing Quasar frontend under `frontend/` using Quasar CLI and TypeScript; keep its package lockfile.
 4. Use the existing local PostgreSQL Compose service and backend tests; extend the API contract and test fixtures as features are implemented.
-5. Do not enable production deployment until security, DSGVO, backup and authorization reviews have passed.
+5. Do not enable production deployment until security, DSGVO, backup and authorization reviews have passed. The server stack (Docker Compose with Caddy, backups, release workflow) is described in `deployment/README.md`.
 
 CI validates the scaffold, builds and tests Quasar, and runs Django/DRF/Wagtail tests against PostgreSQL. See `backend/README.md` and `docs/GITHUB_PAGES.md`.
 
