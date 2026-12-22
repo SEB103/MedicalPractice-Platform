@@ -76,11 +76,10 @@ async function accept() {
             hint="Mindestens 8 Zeichen, nicht nur Ziffern."
             :rules="[(v) => !!v || 'Bitte Passwort eingeben.']"
           />
-          <q-checkbox v-model="agreed">
-            Ich habe die
-            <router-link to="/datenschutz">Datenschutzhinweise</router-link>
-            zur Kenntnis genommen. *
-          </q-checkbox>
+          <div>
+            <q-checkbox v-model="agreed" label="Ich habe die Datenschutzhinweise zur Kenntnis genommen. *" />
+            <router-link to="/datenschutz" class="q-ml-sm">Datenschutzhinweise lesen</router-link>
+          </div>
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn
             color="primary"

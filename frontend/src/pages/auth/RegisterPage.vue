@@ -80,10 +80,10 @@ async function register() {
           <q-input v-model="form.password" outlined type="password" label="Passwort *" autocomplete="new-password"
             hint="Mindestens 8 Zeichen, nicht nur Ziffern."
             :rules="[required]" :error="!!errors.password" :error-message="errors.password" />
-          <q-checkbox v-model="agreed">
-            Ich habe die <router-link to="/datenschutz">Datenschutzhinweise</router-link> zur Kenntnis
-            genommen. *
-          </q-checkbox>
+          <div>
+            <q-checkbox v-model="agreed" label="Ich habe die Datenschutzhinweise zur Kenntnis genommen. *" />
+            <router-link to="/datenschutz" class="q-ml-sm">Datenschutzhinweise lesen</router-link>
+          </div>
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn color="primary" unelevated no-caps type="submit" class="full-width"
             label="Registrieren" :loading="busy" :disable="!agreed" />

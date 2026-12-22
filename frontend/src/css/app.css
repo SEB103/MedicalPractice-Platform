@@ -513,3 +513,13 @@ h1[tabindex='-1']:focus,
     padding-right: 8px;
   }
 }
+
+/* Contrast (WCAG 1.4.3): Quasar draws inactive step titles in light grey and weekday names at
+   38 % opacity; both stay readable text here. Non-selectable days remain faint on purpose
+   (inactive controls are exempt). */
+.q-stepper__tab:not(.q-stepper__tab--active):not(.q-stepper__tab--done) {
+  color: var(--muted);
+}
+.q-date__calendar-weekdays > div {
+  opacity: 0.75;
+}

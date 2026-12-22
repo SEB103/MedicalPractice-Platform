@@ -28,7 +28,7 @@ const faq = patientInformation.faq
         />
         <q-btn flat no-caps to="/barrierefreiheit" label="Barrierefreiheit" />
       </q-card>
-      <q-list bordered separator class="rounded-borders">
+      <q-list bordered separator class="rounded-borders" role="presentation">
         <q-expansion-item v-for="item in faq" :key="item.q" :label="item.q" header-class="q-py-md">
           <q-card>
             <q-card-section class="muted">{{ item.a }}</q-card-section>
