@@ -3,7 +3,7 @@
 # see backend/README.md "Dependency lock files" to regenerate it after a change here.
 Django==5.2.20
 djangorestframework==3.18.3
-wagtail==7.4.3
+wagtail==8.1.1
 psycopg[binary]==3.3.6
 # OpenAPI schema generation: canonical API contract for frontend types (ADR 0003).
 drf-spectacular==0.30.0
