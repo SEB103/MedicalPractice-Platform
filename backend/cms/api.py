@@ -95,6 +95,7 @@ class ContentView(APIView):
                         "title": page.title,
                         "intro": page.intro,
                         "sections": [dict(block.value) for block in page.sections],
+                        "reviewed_at": page.reviewed_at.isoformat() if page.reviewed_at else None,
                     }
                     for page in LegalPage.objects.all()
                 },

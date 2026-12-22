@@ -1,4 +1,5 @@
 import { defineConfig } from '#q-app'
+import { thirdPartyLicenses } from './build/third-party-licenses'
 export default defineConfig(() => ({
   boot: ['api', 'theme'],
   css: ['app.css'],
@@ -24,6 +25,8 @@ export default defineConfig(() => ({
     publicPath: process.env.MEDICALPRACTICE_BASE_PATH || '/',
     target: { browser: ['es2022'], node: 'node24' },
     // 'mock' (default, static GitHub Pages demo) or 'http' (real Django API under /api/v1/).
+    // Licence notices of all bundled npm packages for the page /lizenzen.
+    vitePlugins: [thirdPartyLicenses()],
     define: {
       'process.env.MEDICALPRACTICE_API': JSON.stringify(process.env.MEDICALPRACTICE_API || 'mock'),
     },

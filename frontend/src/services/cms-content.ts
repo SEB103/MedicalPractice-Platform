@@ -61,6 +61,7 @@ export function applySharedContent(api: ContentDto | null, schedule: ScheduleDto
         intro: page.intro || old?.intro || '',
         sections: page.sections.length ? page.sections : (old?.sections ?? []),
         sources: old?.sources ?? [],
+        reviewedAt: page.reviewed_at ?? null,
       }
     }
   }

@@ -41,7 +41,7 @@ def test_edited_content_and_images_are_published():
     site.hero_image = image
     site.save()
     FaqItem.objects.create(question="Wie vereinbare ich einen Termin?", answer="Online.")
-    LegalPage.objects.create(slug="impressum", title="Impressum")
+    LegalPage.objects.filter(slug="impressum").update(title="Impressum der Praxis")
     service = Service.objects.create(title="Beratung", introduction="Zeit für Ihre Fragen.",
                                      preparation="Versichertenkarte\n\nMedikamentenliste")
 
@@ -52,7 +52,7 @@ def test_edited_content_and_images_are_published():
     assert hero["alt"] and hero["renditions"][0]["url"].startswith("/media/")
     assert hero["focal_point"] == {"x_percent": 50.0, "y_percent": 25.0}
     assert body["faq"] == [{"q": "Wie vereinbare ich einen Termin?", "a": "Online."}]
-    assert body["legal"]["impressum"]["title"] == "Impressum"
+    assert body["legal"]["impressum"]["title"] == "Impressum der Praxis"
     detail = next(s for s in body["services"] if s["id"] == str(service.pk))
     assert detail["preparation"] == ["Versichertenkarte", "Medikamentenliste"]
 

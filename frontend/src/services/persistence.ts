@@ -46,3 +46,11 @@ export function parseState(raw: string | null): DemoState {
     return initialState()
   }
 }
+
+/**
+ * What may be written to localStorage. With the real API only the display choices are kept:
+ * appointments and the patient role are health-related data and stay in memory (§ 25 TDDDG).
+ */
+export function storedState(state: DemoState, api: boolean): DemoState {
+  return api ? { ...state, role: 'visitor', appointments: [] } : state
+}

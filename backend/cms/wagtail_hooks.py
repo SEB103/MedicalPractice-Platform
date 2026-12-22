@@ -1,6 +1,8 @@
+from django.conf import settings
 from django.templatetags.static import static
 from django.utils.html import format_html
 from wagtail import hooks
+from wagtail.admin.menu import MenuItem
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
@@ -19,7 +21,7 @@ class LegalPageViewSet(SnippetViewSet):
     model = LegalPage
     icon = "doc-full"
     menu_label = "Rechtliche Seiten"
-    list_display = ["__str__", "title"]
+    list_display = ["__str__", "title", "reviewed_at"]
 
 
 class WebsiteGroup(SnippetViewSetGroup):
@@ -39,4 +41,16 @@ def practice_branding_css():
         '<style>{}</style><link rel="icon" href="{}">',
         accent_css(admin_accent(Appearance.load())),
         static("cms/practice-logo.svg"),
+    )
+
+
+@hooks.register("register_admin_menu_item")
+def legal_menu_item():
+    """Impressum, Datenschutz and licences of the website stay one click away for the team, too."""
+    return MenuItem(
+        "Rechtliches (Website)",
+        settings.FRONTEND_BASE_URL + "/rechtliches",
+        icon_name="doc-full",
+        order=10000,
+        attrs={"target": "_blank", "rel": "noopener"},
     )

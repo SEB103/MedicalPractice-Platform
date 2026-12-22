@@ -79,8 +79,7 @@ async function accept() {
           <q-checkbox v-model="agreed">
             Ich habe die
             <router-link to="/datenschutz">Datenschutzhinweise</router-link>
-            gelesen und bin mit der Verarbeitung meiner Angaben zur Terminvereinbarung
-            einverstanden. *
+            zur Kenntnis genommen. *
           </q-checkbox>
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn

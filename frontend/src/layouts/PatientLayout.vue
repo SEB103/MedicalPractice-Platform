@@ -7,6 +7,7 @@ import { useSession } from '../composables/useSession'
 import { patientLinks } from '../mocks/practice'
 import BrandLogo from '../components/BrandLogo.vue'
 import ThemeControls from '../components/ThemeControls.vue'
+import LegalLinks from '../components/LegalLinks.vue'
 const drawer = ref(false)
 const { logout } = useSession()
 const demo = useDemoStore()
@@ -87,6 +88,7 @@ const initials = computed(() =>
     </q-drawer>
     <q-page-container>
       <div id="patient-content" ref="main" tabindex="-1"><router-view /></div>
+      <footer class="q-px-md q-pb-lg row justify-center"><LegalLinks /></footer>
     </q-page-container>
     <q-footer bordered class="patient-bottom-nav lt-md">
       <q-tabs no-caps active-color="primary" indicator-color="primary" align="justify" dense>
