@@ -28,6 +28,9 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
     "django.contrib.postgres",
     "accounts",
     "patients",
@@ -57,7 +60,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "accounts.middleware.StaffIdleTimeoutMiddleware",
+    "accounts.two_factor.StaffTwoFactorMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
@@ -110,6 +115,13 @@ TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "0"))
 STAFF_IDLE_TIMEOUT_MINUTES = int(os.getenv("STAFF_IDLE_TIMEOUT_MINUTES", "60"))
 STAFF_IDLE_PASSIVE_PATHS = ["/cms/notifications/counts/", "/cms-app/"]
 SESSION_COOKIE_AGE = int(os.getenv("DJANGO_SESSION_AGE_HOURS", "12")) * 3600
+
+# Two-factor login for all practice staff (accounts/two_factor.py, ADR 0004). It can only be switched
+# off for local development; a server (DJANGO_DEBUG=0) refuses to start without it.
+STAFF_2FA_REQUIRED = os.getenv("STAFF_2FA_REQUIRED", "1") == "1"
+if not STAFF_2FA_REQUIRED and not DEBUG:
+    raise ImproperlyConfigured("STAFF_2FA_REQUIRED=0 is only allowed with DJANGO_DEBUG=1.")
+OTP_TOTP_ISSUER = os.getenv("PRACTICE_NAME", "Praxis Linden")
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

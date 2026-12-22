@@ -15,6 +15,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.utils import timezone
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from accounts.roles import EMPFANG, PRAXISLEITUNG
 from appointments import services as appointments
@@ -25,6 +26,8 @@ from practice.models import ScheduleSettings, Service, WeeklyWindow
 
 # Test-only credentials for the fictional staff of the e2e practice (see e2e/support/users.ts).
 STAFF_PASSWORD = "E2E-nur-lokal-2026!"
+# Test-only authenticator key (hex) of both e2e staff accounts; e2e/support/totp.ts derives the codes.
+STAFF_TOTP_KEY_HEX = "4532452d6e75722d6c6f6b616c2d323032362121"
 STAFF = [
     ("praxis.e2e@example.invalid", "Anna", "Linden", PRAXISLEITUNG),
     ("empfang.e2e@example.invalid", "Paula", "Empfang", EMPFANG),
@@ -77,6 +80,7 @@ def seed_practice() -> None:
     for email, first, last, role in STAFF:
         user = User.objects.create_user(email, STAFF_PASSWORD, first_name=first, last_name=last)
         user.groups.add(Group.objects.get(name=role))
+        TOTPDevice.objects.create(user=user, name="E2E", key=STAFF_TOTP_KEY_HEX, confirmed=True)
     from django.core.files.base import ContentFile
     from wagtail.documents.models import Document
 

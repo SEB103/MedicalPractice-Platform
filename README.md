@@ -59,6 +59,8 @@ entry in the dropdown at the top and press ▶:
 
 **Practice admin notifications:** open `/cms/` → "Neuigkeiten" → "Desktop-Benachrichtigungen aktivieren" to get Windows pop-ups for new requests, cancellations and registrations while the admin is open. In Chrome or Edge, "Als App installieren" on the same page (or the install icon in the address bar) installs the admin as its own window with the number of open tasks on its taskbar icon.
 
+**Staff two-factor login:** the first admin login asks to scan a QR code with an authenticator app and shows ten backup codes; later logins ask for the 6-digit code. For local development only you may start Django with `STAFF_2FA_REQUIRED=0` (together with `DJANGO_DEBUG=1`) to skip it.
+
 **Browser tests (Playwright):** with PostgreSQL and Mailpit running (step 3 or
 `docker compose -f deployment/compose.dev.yml up -d`) run `npx playwright install chromium` once in `e2e/`, then
 `npm run e2e` (`npm run e2e -- --project=desktop` for desktop only, `--headed` to watch). Playwright recreates the
