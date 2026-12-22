@@ -4,4 +4,19 @@ updates:
     directory: /
     schedule:
       interval: weekly
-# Add pip/uv and npm package ecosystems when their manifests/lockfiles exist.
+  # Python: Dependabot updates the pins in requirements*.txt; regenerate the .lock files on Linux
+  # (backend/README.md) before merging - CI fails while they disagree.
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directories: [/backend, /deployment/caddy]
+    schedule:
+      interval: weekly

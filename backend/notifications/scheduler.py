@@ -1,0 +1,62 @@
+"""Periodic jobs for the server (container "scheduler" in deployment/compose.prod.yml).
+
+A small loop instead of cron: one process, logs to stdout, no extra packages. Jobs are idempotent,
+so running a daily job again after a restart on the same day does no harm.
+"""
+
+import logging
+import time as clock
+from dataclasses import dataclass
+from datetime import datetime, time, timedelta
+
+from django.core.management import call_command
+from django.utils import timezone
+
+logger = logging.getLogger("scheduler")
+
+
+@dataclass(frozen=True)
+class Job:
+    name: str
+    command: str
+    every: timedelta | None = None
+    daily_at: time | None = None  # local time (Europe/Berlin)
+
+
+JOBS: list[Job] = [
+    Job("reminders", "send_appointment_reminders", every=timedelta(minutes=15)),
+    Job("stale-registrations", "purge_stale_registrations", daily_at=time(3, 0)),
+    Job("login-attempts", "purge_login_attempts", daily_at=time(3, 10)),
+]
+
+
+def is_due(job: Job, now: datetime, last_run: datetime | None) -> bool:
+    if job.every is not None:
+        return last_run is None or now - last_run >= job.every
+    local_now = timezone.localtime(now)
+    if local_now.time() < job.daily_at:
+        return False
+    return last_run is None or timezone.localtime(last_run).date() < local_now.date()
+
+
+def due_jobs(now: datetime, last_runs: dict[str, datetime], jobs: list[Job] = JOBS) -> list[Job]:
+    return [job for job in jobs if is_due(job, now, last_runs.get(job.name))]
+
+
+def run_due(now: datetime, last_runs: dict[str, datetime], jobs: list[Job] = JOBS) -> None:
+    """Run every due job; a failing job is logged and does not stop the others."""
+    for job in due_jobs(now, last_runs, jobs):
+        last_runs[job.name] = now
+        try:
+            call_command(job.command)
+            logger.info("job %s done", job.name)
+        except Exception:
+            logger.exception("job %s failed", job.name)
+
+
+def run_forever(interval_seconds: int = 60) -> None:
+    last_runs: dict[str, datetime] = {}
+    logger.info("scheduler started with %d jobs", len(JOBS))
+    while True:
+        run_due(timezone.now(), last_runs)
+        clock.sleep(interval_seconds)

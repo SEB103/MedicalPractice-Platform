@@ -50,11 +50,17 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements-dev.txt
-      - name: Install Python dependencies
+          cache-dependency-path: backend/requirements-dev.lock
+      - name: Lock files match the pinned direct dependencies
+        run: python ../scripts/check_requirements_lock.py
+      - name: Install locked Python dependencies (with hashes)
+        run: python -m pip install --require-hashes -r requirements-dev.lock
+      - name: Audit Python dependencies for known vulnerabilities
+        # CVE-2026-137940 (Pillow ImageMath integer overflow): no fixed release yet; neither our code
+        # nor Wagtail/Willow uses ImageMath. Remove the ignore once Pillow publishes a fix.
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements-dev.txt
+          python -m pip install pip-audit==2.10.0
+          pip-audit --require-hashes --disable-pip -r requirements.lock --ignore-vuln CVE-2026-137940
       - name: Django system checks
         run: python manage.py check
       - name: Production security check

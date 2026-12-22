@@ -35,8 +35,10 @@ def validate():
         else:
             if meta.get('releaseEnabled'):
                 errors.append('releaseEnabled must remain false until real app CI/release validation exists')
-            if meta.get('version') != '0.0.1':
-                print('INFO: version differs from initial scaffold; review tag/release policies.')
+            for npm_file in ('package.json', 'frontend/package.json', 'e2e/package.json'):
+                npm_version = json.loads((ROOT / npm_file).read_text(encoding='utf-8')).get('version')
+                if npm_version != meta.get('version'):
+                    errors.append(f'{npm_file} version {npm_version} differs from product.json {meta.get("version")}')
     ignore_file = ROOT / '.gitignore'
     if ignore_file.exists():
         lines = ignore_file.read_text(encoding='utf-8').splitlines()

@@ -1,0 +1,19 @@
+# Build context of backend/Dockerfile and deployment/caddy/Dockerfile is the repository root.
+**/.git
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+backend/media
+backend/staticfiles
+backend/.env*
+frontend/dist
+frontend/.quasar
+e2e/*
+!e2e/package.json
+.github
+docs
+deployment/.env*
+deployment/backups
+*.log

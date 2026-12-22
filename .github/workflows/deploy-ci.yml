@@ -1,0 +1,61 @@
+name: Deployment images
+
+# Builds the Django and Caddy images, starts the production-like stack with throw-away settings and
+# runs the smoke test. Nothing is published and no real server is contacted.
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stack:
+    name: Build images and smoke-test the production-like stack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE: docker compose --env-file deployment/.env.prod.ci -f deployment/compose.prod.yml
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Throw-away settings (CI only)
+        run: |
+          secret="$(openssl rand -hex 32)"
+          dbpass="$(openssl rand -hex 16)"
+          sed -e "s|^SITE_DOMAIN=.*|SITE_DOMAIN=localhost|" \
+              -e "s|^DJANGO_SECRET_KEY=.*|DJANGO_SECRET_KEY=$secret|" \
+              -e "s|^DJANGO_ALLOWED_HOSTS=.*|DJANGO_ALLOWED_HOSTS=localhost|" \
+              -e "s|^DJANGO_CSRF_TRUSTED_ORIGINS=.*|DJANGO_CSRF_TRUSTED_ORIGINS=https://localhost:8443|" \
+              -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$dbpass|" \
+              -e "s|^BACKUP_DIR=.*|BACKUP_DIR=./backups-ci|" \
+              deployment/.env.prod.example > deployment/.env.prod.ci
+          printf 'HTTP_PORT=8080\nHTTPS_PORT=8443\nMP_ENV_FILE=.env.prod.ci\n' >> deployment/.env.prod.ci
+      - name: Build images
+        run: $COMPOSE build
+      - name: Migrate (explicit step, as on the server)
+        run: $COMPOSE run --rm django python manage.py migrate --noinput
+      - name: Start the stack
+        run: |
+          $COMPOSE up -d
+          for i in $(seq 1 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' medicalpractice-django-1)" = healthy ] && break
+            sleep 4
+          done
+          $COMPOSE ps
+      - name: Smoke test
+        run: sh deployment/smoke.sh https://localhost:8443 -k
+      - name: Backup and restore into a new database
+        run: |
+          $COMPOSE exec -T backup sh /scripts/backup.sh once
+          day="$(date +%F)"
+          $COMPOSE exec -T backup sh /scripts/restore.sh "/backups/$day" restore_check
+      - name: Logs on failure
+        if: failure()
+        run: $COMPOSE logs --tail 80
+      - name: Stop the stack
+        if: always()
+        run: $COMPOSE down --volumes
