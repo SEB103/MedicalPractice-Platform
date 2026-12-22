@@ -36,6 +36,19 @@
         </form>
     {% endif %}
 
+    {% if can_invite and not object.user and object.status == "approved" %}
+        <h2 class="w-mt-8">Website-Zugang</h2>
+        {% if object.invited_at %}<p>Eingeladen am {{ object.invited_at|date:"d.m.Y H:i" }} · der Link ist 7 Tage gültig.</p>{% endif %}
+        {% if invite_blocked %}
+            <p>{{ invite_blocked }}</p>
+        {% else %}
+            <form method="post" action="{% url 'patients_invite' object.pk %}">
+                {% csrf_token %}<button type="submit" class="button button-secondary">{% if object.invited_at %}Einladung erneut senden{% else %}Zur Website einladen{% endif %}</button>
+            </form>
+            <p class="help">Der Patient erhält einen Link an {{ object.email }} und legt dort sein Passwort fest.</p>
+        {% endif %}
+    {% endif %}
+
     {% if can_block and object.status != "blocked" %}
         <form method="post" action="{% url 'patients_action' object.pk 'block' %}" class="w-mt-4">
             {% csrf_token %}<button type="submit" class="button button-secondary no">Patient sperren</button>

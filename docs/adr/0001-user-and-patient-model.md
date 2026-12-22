@@ -28,5 +28,10 @@ person who later registers must not create a duplicate. No medical data is store
 
 ## Consequences
 Switching `AUTH_USER_MODEL` requires fresh development databases. Appointments (phase 2) reference
-`Patient`, and linking must reassign them. Account invitations for practice-created patients need e-mail
-delivery and are deferred.
+`Patient`, and linking must reassign them.
+
+## Addendum 2026-12-22: invitations
+Practice-created patients are invited from their record: a signed link (7 days, single use, bound to the
+record, the last invitation and the e-mail address) lets the patient set a password; the new account is
+linked to the existing record, so no duplicate registration and no manual linking are needed. If the address
+already has a website account, staff link manually as before.

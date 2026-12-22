@@ -134,6 +134,66 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/auth/invitation/:
+    post:
+      operationId: auth_invitation_create
+      description: |-
+        Which address an invitation link is for (nothing else about the patient).
+
+        A POST keeps the token out of web server access logs.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationToken'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvitationToken'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvitationToken'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+  /api/v1/auth/invitation/accept/:
+    post:
+      operationId: auth_invitation_accept_create
+      description: Public POST endpoint that still enforces CSRF (DRF skips it for
+        anonymous users).
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InvitationAccept'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
   /api/v1/auth/login/:
     post:
       operationId: auth_login_create
@@ -592,6 +652,36 @@ components:
       required:
       - token
       - uid
+    Invitation:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          readOnly: true
+      required:
+      - email
+    InvitationAccept:
+      type: object
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        privacy_accepted:
+          type: boolean
+      required:
+      - password
+      - privacy_accepted
+      - token
+    InvitationToken:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+      - token
     Login:
       type: object
       properties:

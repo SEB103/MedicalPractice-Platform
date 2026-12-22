@@ -13,7 +13,7 @@ from notifications.services import warn_if_email_failed
 from notifications.live import pending_registrations
 from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
 
-from . import services
+from . import invitations, services
 from .models import Patient
 
 FORM_FIELDS = [
@@ -31,6 +31,11 @@ def register_patient_log_actions(actions):
     actions.register_action(
         "patients.register", "Registrierung über die Website", "Registrierung über die Website"
     )
+    for key, label in (
+        ("patients.invite", "Zur Website eingeladen"),
+        ("patients.invitation_accepted", "Einladung angenommen"),
+    ):
+        actions.register_action(key, label, label)
     actions.register_action(
         "patients.account_deleted", "Website-Konto vom Patienten gelöscht", "Website-Konto vom Patienten gelöscht"
     )
@@ -88,6 +93,8 @@ class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
             appointments=patient.appointments.select_related("service").order_by("-start"),
             can_approve=user.has_perm("patients.approve_patient"),
             can_block=user.has_perm("patients.block_patient"),
+            can_invite=user.has_perm("patients.change_patient"),
+            invite_blocked=invitations.can_invite(patient) if not patient.user_id else None,
             pending_registration=pending_registration,
             linkable_fields=[(f, Patient._meta.get_field(f).verbose_name) for f in sorted(services.LINKABLE_FIELDS)],
         )
@@ -184,9 +191,25 @@ def patient_link(request, pk):
     return redirect(record_url(target))
 
 
+@require_POST
+def patient_invite(request, pk):
+    if not request.user.has_perm("patients.change_patient"):
+        raise PermissionDenied
+    patient = get_object_or_404(Patient, pk=pk)
+    try:
+        invitations.send_invitation(patient, by=request.user)
+    except invitations.InvitationError as error:
+        messages.error(request, str(error))
+        return redirect(record_url(patient))
+    messages.success(request, "Einladung gesendet.")
+    warn_if_email_failed(request, patient)
+    return redirect(record_url(patient))
+
+
 @hooks.register("register_admin_urls")
 def register_patient_action_urls():
     return [
+        path("patients/<int:pk>/invite/", patient_invite, name="patients_invite"),
         path("patients/<int:pk>/link/", patient_link, name="patients_link"),
         path("patients/<int:pk>/<str:action>/", patient_action, name="patients_action"),
     ]

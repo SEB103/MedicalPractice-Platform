@@ -90,6 +90,11 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Neues Passwort' },
       },
       {
+        path: 'einladung',
+        component: () => import('../pages/auth/InvitationPage.vue'),
+        meta: { title: 'Einladung' },
+      },
+      {
         path: 'email-bestaetigen',
         component: () => import('../pages/auth/EmailConfirmPage.vue'),
         meta: { title: 'E-Mail bestätigen' },

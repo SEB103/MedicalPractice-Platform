@@ -29,6 +29,7 @@ Stack: **Python 3.12, Django 5.2 LTS, Django REST Framework, Wagtail 7.4 LTS, Po
 - Admin week calendar (`appointments/calendar.py`, `/cms/calendar/?week=YYYY-MM-DD`): positions blocks by local clock time (DST-safe); free time = consultation windows minus active appointments including the pause, from now on, only gaps that fit the shortest active service; "frei" links open the booking form with `?start=`. View only: no drag and drop.
 - Admin branding: `PRACTICE_NAME` (env) sets `WAGTAIL_SITE_NAME`; logo and title via template overrides in `cms/templates/wagtailadmin/`; the accent colour comes from `cms.Appearance` (`cms/admin_branding.py`).
 - Calendar files (`notifications/ics.py`, RFC 5545 without extra dependency): `METHOD:PUBLISH` for confirmed/booked/rescheduled/reminder e-mails, `METHOD:CANCEL` for cancellations and declined moves; UID `appointment-<first pk of the replaces chain>@<frontend host>`, `SEQUENCE` = send time, times in UTC, location and phone from CMS "Kontakt". Same file via `GET /api/v1/appointments/{id}/calendar/`.
+- Invitations (`patients/invitations.py`): signed `TimestampSigner` token bound to patient, `invited_at` and e-mail (7 days); valid only for approved, practice-created records without an account; accepting creates the user with `email_verified_at`, links it (`account_linked_at`) and logs `patients.invitation_accepted`.
 
 Not implemented yet: production infrastructure (including a real mail provider and the reminder scheduler). The static Quasar demo still uses synthetic local data.
 
