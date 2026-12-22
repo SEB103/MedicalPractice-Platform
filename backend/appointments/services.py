@@ -123,6 +123,14 @@ def cancel_by_patient(appointment: Appointment, patient: Patient) -> Appointment
     return appointment
 
 
+def cancel_for_deleted_account(appointment: Appointment, *, by) -> Appointment:
+    """Cancellation when the patient deletes their account: logged like a patient's cancellation."""
+    appointment.status = S.CANCELLED
+    appointment.save(update_fields=["status", "updated_at"])
+    _log(appointment, "patient_cancel", by)
+    return appointment
+
+
 def _set_status(appointment: Appointment, status: str, by, action: str, *, allowed, **extra):
     if appointment.status not in allowed:
         raise NotChangeable()

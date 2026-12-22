@@ -46,10 +46,14 @@ def day():
 
 
 def register():
-    return patients.register_from_website(
+    """A website registration whose address is already confirmed (confirmation: test_self_service)."""
+    patient = patients.register_from_website(
         email=ACCOUNT, password="Demo-Passwort-2026!", first_name="Max",
         last_name="Mustermann", birth_date=date(1980, 5, 17),
     )
+    patient.user.email_verified_at = timezone.now()
+    patient.user.save()
+    return patient
 
 
 def by_practice(email=""):

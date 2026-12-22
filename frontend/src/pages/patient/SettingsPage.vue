@@ -6,6 +6,7 @@ import { authApi } from '../../services/api'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
 import ThemeControls from '../../components/ThemeControls.vue'
+import AccountCard from '../../components/AccountCard.vue'
 const demo = useDemoStore()
 const $q = useQuasar()
 const saving = ref(false)
@@ -27,7 +28,11 @@ async function setReminders(enabled: boolean) {
     <div class="content-width">
       <PageHeading
         title="Einstellungen"
-        description="Passen Sie die Darstellung an. Änderungen werden automatisch lokal gespeichert."
+        :description="
+          apiMode
+            ? 'Darstellung, Benachrichtigungen und Ihr Konto.'
+            : 'Passen Sie die Darstellung an. Änderungen werden automatisch lokal gespeichert.'
+        "
       />
       <div class="row q-col-gutter-lg">
         <div class="col-12 col-md-6">
@@ -72,6 +77,9 @@ async function setReminders(enabled: boolean) {
               />
             </q-card-section>
           </q-card>
+        </div>
+        <div v-if="apiMode && demo.me" class="col-12 col-md-6">
+          <AccountCard />
         </div>
       </div>
     </div>

@@ -28,6 +28,8 @@ def patient():
         email="max@example.invalid", password="Demo-Passwort-2026!", first_name="Max",
         last_name="Mustermann", birth_date=date(1980, 5, 17),
     )
+    patient.user.email_verified_at = timezone.now()  # only confirmed addresses get reminders
+    patient.user.save()
     return patients.approve(patient, by=None)
 
 

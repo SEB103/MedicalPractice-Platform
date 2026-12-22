@@ -1,0 +1,11 @@
+Guten Tag,
+
+bitte bestätigen Sie Ihre E-Mail-Adresse für Ihr Patientenkonto über den folgenden Link:
+
+{{ frontend_base_url }}/#/email-bestaetigen?uid={{ uid }}&token={{ token }}
+
+Der Link ist 3 Tage gültig. Erst nach der Bestätigung senden wir Ihnen Nachrichten zu Ihrer Registrierung und Ihren Terminen.
+
+Falls Sie sich nicht registriert haben, können Sie diese E-Mail ignorieren.
+
+Ihr Praxisteam

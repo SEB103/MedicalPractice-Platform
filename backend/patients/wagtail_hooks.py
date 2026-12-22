@@ -32,6 +32,9 @@ def register_patient_log_actions(actions):
         "patients.register", "Registrierung über die Website", "Registrierung über die Website"
     )
     actions.register_action(
+        "patients.account_deleted", "Website-Konto vom Patienten gelöscht", "Website-Konto vom Patienten gelöscht"
+    )
+    actions.register_action(
         "patients.link", "Konto mit Patient verbunden", "Konto mit Patient verbunden"
     )
 

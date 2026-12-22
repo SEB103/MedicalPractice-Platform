@@ -10,6 +10,7 @@ from django.db.models import Q, QuerySet
 from django.utils import timezone
 from wagtail.log_actions import log
 
+from accounts.mail import send_account_mail, send_verification
 from notifications.services import notify_patient
 
 from .models import Patient
@@ -54,6 +55,7 @@ def register_from_website(
         source=Patient.Source.WEBSITE,
     )
     _log(patient, "register", user)
+    send_verification(user)
     return patient
 
 
@@ -153,3 +155,35 @@ def link_registration(
     _log(target, "link", by)
     notify_patient(target, "registration_approved", source=target)
     return target
+
+
+@transaction.atomic
+def delete_own_account(user) -> None:
+    """Delete a patient's website account at their request (password checked by the caller).
+
+    Open requests and future appointments are cancelled. A registration the practice never
+    approved is deleted completely; an approved patient's record and history stay with the
+    practice (documentation duties), only the login is removed.
+    """
+    from appointments.models import Appointment
+    from appointments.services import cancel_for_deleted_account
+
+    address = user.email
+    patient = Patient.objects.select_for_update().filter(user=user).first()
+    record_kept = False
+    if patient is not None:
+        for appointment in Appointment.objects.select_for_update().filter(
+            patient=patient,
+            status__in=(Appointment.Status.REQUESTED, Appointment.Status.CONFIRMED),
+            start__gt=timezone.now(),
+        ):
+            cancel_for_deleted_account(appointment, by=user)
+        record_kept = patient.approved_at is not None
+        if record_kept:
+            patient.user = None
+            patient.save(update_fields=["user"])
+            _log(patient, "account_deleted", user)
+        else:
+            patient.delete()
+    user.delete()
+    send_account_mail(address, "account_deleted", record_kept=record_kept)

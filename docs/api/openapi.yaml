@@ -236,6 +236,31 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/auth/verify-email/:
+    post:
+      operationId: auth_verify_email_create
+      description: Confirm the account address with the one-time link from the registration
+        e-mail.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailVerification'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailVerification'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailVerification'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/availability/:
     get:
       operationId: availability_retrieve
@@ -337,6 +362,67 @@ paths:
               schema:
                 $ref: '#/components/schemas/Me'
           description: ''
+  /api/v1/me/delete/:
+    post:
+      operationId: me_delete_create
+      description: Delete the patient's own website account (the practice keeps an
+        approved patient's record).
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountDelete'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AccountDelete'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AccountDelete'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/password/:
+    post:
+      operationId: me_password_create
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/verify-email/resend/:
+    post:
+      operationId: me_verify_email_resend_create
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/practice/schedule/:
     get:
       operationId: practice_schedule_retrieve
@@ -371,6 +457,13 @@ paths:
           description: ''
 components:
   schemas:
+    AccountDelete:
+      type: object
+      properties:
+        password:
+          type: string
+      required:
+      - password
     Appointment:
       type: object
       properties:
@@ -467,6 +560,16 @@ components:
       required:
       - end_date
       - start_date
+    EmailVerification:
+      type: object
+      properties:
+        uid:
+          type: string
+        token:
+          type: string
+      required:
+      - token
+      - uid
     Login:
       type: object
       properties:
@@ -485,6 +588,9 @@ components:
           type: string
           format: email
           readOnly: true
+        email_verified:
+          type: boolean
+          readOnly: true
         patient:
           allOf:
           - $ref: '#/components/schemas/PatientMe'
@@ -492,7 +598,18 @@ components:
           nullable: true
       required:
       - email
+      - email_verified
       - patient
+    PasswordChange:
+      type: object
+      properties:
+        current_password:
+          type: string
+        new_password:
+          type: string
+      required:
+      - current_password
+      - new_password
     PasswordReset:
       type: object
       properties:

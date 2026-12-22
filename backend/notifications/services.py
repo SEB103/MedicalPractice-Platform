@@ -35,14 +35,20 @@ def notify_patient(patient: Patient | None, kind: str, *, source: models.Model, 
 
     ``source`` is the changed record: on failure it gets ``email_failed = True`` for the admin.
     """
-    if patient is None or not recipient(patient):
+    if patient is None:
+        return
+    if not recipient(patient):
+        # An unconfirmed account address gets nothing: staff should phone the patient instead.
+        source.email_unconfirmed = bool(patient.user)
         return
     transaction.on_commit(lambda: _send_safely(patient, kind, source, context))
 
 
 def recipient(patient: Patient) -> str:
-    """The account address if there is one, otherwise the address the practice entered."""
-    return patient.user.email if patient.user else patient.email
+    """The confirmed account address, or the address the practice entered; ``""`` if none."""
+    if patient.user:
+        return patient.user.email if patient.user.email_verified_at else ""
+    return patient.email
 
 
 def send_now(patient: Patient, kind: str, **context) -> None:
@@ -81,4 +87,10 @@ def warn_if_email_failed(request, source: models.Model) -> None:
             request,
             "Die Änderung ist gespeichert, aber die E-Mail konnte nicht gesendet werden. "
             "Bitte informieren Sie den Patienten telefonisch.",
+        )
+    elif getattr(source, "email_unconfirmed", False):
+        messages.warning(
+            request,
+            "Die Änderung ist gespeichert. Der Patient hat seine E-Mail-Adresse noch nicht bestätigt "
+            "und erhält keine E-Mail. Bitte informieren Sie ihn telefonisch.",
         )
