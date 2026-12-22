@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { initialState, parseState, STORAGE_KEY } from '../services/persistence'
+import { initialState, parseState, STORAGE_KEY, storedState } from '../services/persistence'
 import { contentProvider } from '../services/content'
 import type { PracticeTheme } from '../types/domain'
 import { contentByTheme } from '../mocks/content'
@@ -118,7 +118,7 @@ export const useDemoStore = defineStore('demo', () => {
   }))
   function persist() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.value))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(storedState(state.value, apiMode)))
       storageAvailable.value = true
     } catch {
       storageAvailable.value = false
@@ -131,6 +131,8 @@ export const useDemoStore = defineStore('demo', () => {
     conflictNext.value = false
     persist()
   }
+  // Overwrite data an older version left in the browser.
+  if (apiMode) persist()
   return {
     state,
     bookingDraft,

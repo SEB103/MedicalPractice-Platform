@@ -70,6 +70,21 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Barrierefreiheit' },
       },
       {
+        path: 'rechtliches',
+        component: () => import('../pages/public/LegalHubPage.vue'),
+        meta: { title: 'Rechtliches' },
+      },
+      {
+        path: 'cookies',
+        component: () => import('../pages/public/StoragePage.vue'),
+        meta: { title: 'Cookies & Speicher' },
+      },
+      {
+        path: 'lizenzen',
+        component: () => import('../pages/public/LicensesPage.vue'),
+        meta: { title: 'Lizenzen & Technologien' },
+      },
+      {
         path: 'anmelden',
         component: () => import('../pages/auth/LoginPage.vue'),
         meta: { title: 'Anmelden' },

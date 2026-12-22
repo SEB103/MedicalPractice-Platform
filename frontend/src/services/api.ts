@@ -148,7 +148,10 @@ export interface ContentDto {
   }
   appearance: { palette: string; custom_primary: string }
   faq: { q: string; a: string }[]
-  legal: Record<string, { title: string; intro: string; sections: { heading: string; text: string }[] }>
+  legal: Record<
+    string,
+    { title: string; intro: string; sections: { heading: string; text: string }[]; reviewed_at?: string | null }
+  >
   services: { id: string; introduction: string; sections: ContentSectionDto[]; preparation: string[] }[]
 }
 

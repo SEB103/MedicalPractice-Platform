@@ -2,9 +2,15 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import PageHeading from '../../components/PageHeading.vue'
+import LegalLinks from '../../components/LegalLinks.vue'
 import { legalPages } from '../../mocks/legal'
 const route = useRoute()
 const page = computed(() => legalPages[route.path.slice(1)] ?? legalPages.datenschutz!)
+const reviewed = computed(() =>
+  page.value.reviewedAt
+    ? new Date(page.value.reviewedAt + 'T12:00:00').toLocaleDateString('de-DE', { dateStyle: 'long' })
+    : '',
+)
 function scrollToSection(index: number) {
   const el = document.getElementById('legal-' + index)
   el?.scrollIntoView({ block: 'start' })
@@ -19,10 +25,11 @@ function scrollToSection(index: number) {
         :description="page.intro"
         eyebrow="Rechtliche Informationen"
       />
-      <q-banner rounded class="q-mb-xl">
+      <p v-if="reviewed" class="text-caption muted q-mb-xl">Von der Praxis geprüft am {{ reviewed }}.</p>
+      <q-banner v-else rounded class="q-mb-xl" role="note">
         <template #avatar><q-icon name="info_outline" color="primary" /></template>
-        Demonstrationsentwurf · nicht rechtlich freigegeben. Platzhalter müssen für die konkrete
-        Praxis ausgefüllt und die gesamte Information vor Veröffentlichung geprüft werden.
+        Entwurf · von der Praxis noch nicht geprüft. Angaben in eckigen Klammern werden vor der
+        Veröffentlichung ergänzt und der gesamte Text rechtlich geprüft.
       </q-banner>
       <div class="row q-col-gutter-xl">
         <aside class="col-12 col-md-4">
@@ -51,7 +58,7 @@ function scrollToSection(index: number) {
             <h2 :id="'legal-' + i" tabindex="-1">{{ section.heading }}</h2>
             <p class="muted">{{ section.text }}</p>
           </section>
-          <section class="q-mt-xl">
+          <section v-if="!reviewed && page.sources.length" class="q-mt-xl">
             <h2>Quellen zur redaktionellen Prüfung</h2>
             <ul>
               <li v-for="source in page.sources" :key="source.url">
@@ -68,12 +75,7 @@ function scrollToSection(index: number) {
         </article>
       </div>
       <q-separator class="q-my-xl" />
-      <div class="row q-gutter-sm">
-        <q-btn flat no-caps to="/impressum" label="Impressum" />
-        <q-btn flat no-caps to="/datenschutz" label="Website-Datenschutz" />
-        <q-btn flat no-caps to="/patientendatenschutz" label="Patientendatenschutz" />
-        <q-btn flat no-caps to="/barrierefreiheit" label="Barrierefreiheit" />
-      </div>
+      <LegalLinks />
     </div>
   </q-page>
 </template>

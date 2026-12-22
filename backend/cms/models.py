@@ -4,12 +4,14 @@ import re
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
 
 from .blocks import GalleryImageBlock, LegalSectionBlock, SectionBlock, ValueBlock
 
+PLACEHOLDER = re.compile(r"\[[^\]]*(ergänzen|eintragen|prüfen)[^\]]*\]", re.IGNORECASE)
 IMAGE_FK = dict(null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
 
@@ -113,6 +115,41 @@ class LegalPage(models.Model):
     title = models.CharField("Titel", max_length=160)
     intro = models.TextField("Einleitung", blank=True)
     sections = StreamField([("section", LegalSectionBlock())], blank=True, verbose_name="Abschnitte")
+    reviewed_at = models.DateField(
+        "Von der Praxis geprüft am",
+        null=True,
+        blank=True,
+        help_text="Erst eintragen, wenn alle Platzhalter ersetzt und der Text (z. B. mit Rechtsberatung "
+        "oder Ärztekammer) geprüft ist. Ohne Datum zeigt die Website „Entwurf“ und der "
+        "Produktionsstart wird blockiert.",
+    )
+    reviewed_by = models.CharField("Geprüft von", max_length=160, blank=True)
+    updated_at = models.DateTimeField("Geändert am", auto_now=True)
+
+    panels = [
+        FieldPanel("slug"),
+        FieldPanel("title"),
+        FieldPanel("intro"),
+        FieldPanel("sections"),
+        MultiFieldPanel([FieldPanel("reviewed_at"), FieldPanel("reviewed_by")], "Freigabe"),
+    ]
+
+    @property
+    def placeholders_left(self) -> bool:
+        """True while a template placeholder like "[ergänzen …]" is still in the text."""
+        texts = [self.title, self.intro] + [
+            f"{block.value['heading']} {block.value['text']}" for block in self.sections
+        ]
+        return any(PLACEHOLDER.search(text) for text in texts)
+
+    @classmethod
+    def notice_version(cls) -> str:
+        """Identifies the Datenschutzerklärung a patient was shown (last change), e.g.
+        "datenschutz@2026-12-22T10:15"; "vorlage" while only the built-in draft exists."""
+        page = cls.objects.filter(slug=cls.Slug.DATENSCHUTZ).only("updated_at").first()
+        if page is None:
+            return "vorlage"
+        return f"datenschutz@{timezone.localtime(page.updated_at):%Y-%m-%dT%H:%M}"
 
     class Meta:
         verbose_name = "Rechtliche Seite"

@@ -18,6 +18,7 @@ from wagtail.log_actions import log
 from accounts.mail import send_account_mail
 
 from .models import Patient
+from .services import privacy_notice
 
 SALT = "patients.invitation"
 VALID_FOR = timedelta(days=7)
@@ -116,6 +117,9 @@ def accept_invitation(token: str, password: str):
     user = User.objects.create_user(email=patient.email, password=password, email_verified_at=now)
     patient.user = user
     patient.account_linked_at = now
-    patient.save(update_fields=["user", "account_linked_at"])
+    notice = privacy_notice(now)
+    for field, value in notice.items():
+        setattr(patient, field, value)
+    patient.save(update_fields=["user", "account_linked_at", *notice])
     _log(patient, "invitation_accepted", user)
     return user

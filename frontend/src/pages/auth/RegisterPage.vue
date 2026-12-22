@@ -81,8 +81,8 @@ async function register() {
             hint="Mindestens 8 Zeichen, nicht nur Ziffern."
             :rules="[required]" :error="!!errors.password" :error-message="errors.password" />
           <q-checkbox v-model="agreed">
-            Ich habe die <router-link to="/datenschutz">Datenschutzhinweise</router-link> gelesen und bin
-            mit der Verarbeitung meiner Angaben zur Terminvereinbarung einverstanden. *
+            Ich habe die <router-link to="/datenschutz">Datenschutzhinweise</router-link> zur Kenntnis
+            genommen. *
           </q-checkbox>
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn color="primary" unelevated no-caps type="submit" class="full-width"

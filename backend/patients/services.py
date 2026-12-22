@@ -19,6 +19,17 @@ LINKABLE_FIELDS = {"email", "phone", "street", "postal_code", "city"}
 STAFF_CREATE_FIELDS = LINKABLE_FIELDS | {"reminders_enabled"}
 
 
+def privacy_notice(now=None) -> dict:
+    """Proof that the patient took note of the Datenschutzhinweise (Art. 5 Abs. 2 DSGVO). Not a
+    consent: booking is based on the treatment contract (Art. 6 Abs. 1 b, Art. 9 Abs. 2 h DSGVO)."""
+    from cms.models import LegalPage
+
+    return {
+        "privacy_noticed_at": now or timezone.now(),
+        "privacy_notice_version": LegalPage.notice_version(),
+    }
+
+
 def _log(patient: Patient, action: str, by) -> None:
     log(instance=patient, action=f"patients.{action}", user=by, title=f"Patient #{patient.pk}")
 
@@ -53,6 +64,7 @@ def register_from_website(
         city=city,
         status=Patient.Status.PENDING,
         source=Patient.Source.WEBSITE,
+        **privacy_notice(),
     )
     _log(patient, "register", user)
     send_verification(user)

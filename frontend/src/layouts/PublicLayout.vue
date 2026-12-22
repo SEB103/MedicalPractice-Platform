@@ -5,6 +5,7 @@ import { useDemoStore } from '../stores/demo'
 import { publicLinks } from '../mocks/practice'
 import BrandLogo from '../components/BrandLogo.vue'
 import ThemeControls from '../components/ThemeControls.vue'
+import LegalLinks from '../components/LegalLinks.vue'
 const menu = ref(false)
 const demo = useDemoStore()
 </script>
@@ -96,10 +97,7 @@ const demo = useDemoStore()
         <div class="col-12 col-md-7 row q-gutter-sm items-start justify-end">
           <q-btn flat no-caps to="/patienteninformationen" label="Patienteninformationen" />
           <q-btn flat no-caps to="/kontakt" label="Kontakt" />
-          <q-btn flat no-caps to="/impressum" label="Impressum" />
-          <q-btn flat no-caps to="/datenschutz" label="Datenschutz" />
-          <q-btn flat no-caps to="/patientendatenschutz" label="Patientendatenschutz" />
-          <q-btn flat no-caps to="/barrierefreiheit" label="Barrierefreiheit" />
+          <LegalLinks />
         </div>
       </div>
     </q-footer>

@@ -4,6 +4,8 @@ export interface LegalContent {
   intro: string
   sections: { heading: string; text: string }[]
   sources: { label: string; url: string }[]
+  /** Date the practice checked the text (CMS); drafts show a notice instead. */
+  reviewedAt?: string | null
 }
 // Reactive so that legal pages loaded from the CMS (real API mode) replace these drafts.
 export const legalPages = reactive<Record<string, LegalContent>>({
@@ -61,7 +63,7 @@ export const legalPages = reactive<Record<string, LegalContent>>({
       },
       {
         heading: 'Browserspeicher & Einbindungen',
-        text: 'Diese Demo speichert Rolle, Darstellung und synthetische Termine lokal unter medicalpractice-quasar-v1. Demo zurücksetzen stellt die Ausgangsdaten wieder her; die Browserfunktion zum Löschen von Websitedaten entfernt den Eintrag. Es sind keine Analysewerkzeuge oder externen Karten in der Anwendung eingebunden. Die tatsächliche Hosting-Umgebung ist gesondert zu prüfen.',
+        text: 'Nur technisch notwendige Cookies und Speichereinträge (§ 25 Abs. 2 Nr. 2 TDDDG), daher kein Cookie-Banner. Diese Demo speichert zusätzlich Darstellung und synthetische Termine lokal unter medicalpractice-quasar-v1; mit echtem Server bleiben Termine nicht im Browser. Keine Analysewerkzeuge, keine externen Schriftarten oder eingebetteten Karten. Details unter „Cookies & Speicher“.',
       },
       {
         heading: 'Kontakt, Registrierung & Terminverwaltung',

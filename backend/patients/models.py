@@ -50,6 +50,10 @@ class Patient(models.Model):
     account_linked_at = models.DateTimeField("Konto verbunden am", null=True, blank=True)
     invited_at = models.DateTimeField("Zur Website eingeladen am", null=True, blank=True)
     reminders_enabled = models.BooleanField("Terminerinnerungen per E-Mail", default=True)
+    privacy_noticed_at = models.DateTimeField(
+        "Datenschutzhinweise zur Kenntnis genommen am", null=True, blank=True
+    )
+    privacy_notice_version = models.CharField("Fassung der Datenschutzhinweise", max_length=40, blank=True)
 
     class Meta:
         verbose_name = "Patient"
