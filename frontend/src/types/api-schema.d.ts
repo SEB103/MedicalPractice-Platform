@@ -487,6 +487,7 @@ export interface components {
             reminders_enabled?: boolean;
             readonly status?: components["schemas"]["StatusEnum"];
             readonly account_linked?: boolean;
+            readonly first_visit?: boolean;
         };
         PatientMe: {
             /** Vorname */
@@ -510,6 +511,7 @@ export interface components {
             reminders_enabled?: boolean;
             readonly status: components["schemas"]["StatusEnum"];
             readonly account_linked: boolean;
+            readonly first_visit: boolean;
         };
         Register: {
             /** Format: email */

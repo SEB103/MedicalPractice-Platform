@@ -69,6 +69,47 @@ class PracticeContact(BaseGenericSetting):
         verbose_name = "Kontakt"
 
 
+FIRST_VISIT_HINT = (
+    "Bitte kommen Sie zu Ihrem ersten Termin 15 Minuten früher. Bringen Sie Ihre Versichertenkarte, "
+    "einen aktuellen Medikamentenplan und vorhandene Befunde mit. Den Anamnesebogen können Sie vorab "
+    "herunterladen, ausdrucken und ausgefüllt mitbringen oder in der Praxis ausfüllen. Bitte senden "
+    "Sie den ausgefüllten Bogen nicht per E-Mail."
+)
+FORM_MAX_BYTES = 5 * 1024 * 1024
+
+
+@register_setting(icon="clipboard-list")
+class FirstVisit(BaseGenericSetting):
+    """Hint and blank questionnaire for new patients. The website never receives filled-in forms."""
+
+    hint = models.TextField("Hinweis für den ersten Besuch", default=FIRST_VISIT_HINT)
+    form_document = models.ForeignKey(
+        "wagtaildocs.Document",
+        verbose_name="Leerer Anamnesebogen (PDF)",
+        help_text="Nur ein leeres Formular ohne Patientendaten, PDF bis 5 MB. Patienten drucken es aus "
+        "und bringen es ausgefüllt mit.",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    form_label = models.CharField("Bezeichnung des Formulars", max_length=80, default="Anamnesebogen (PDF)")
+
+    panels = [FieldPanel("hint"), FieldPanel("form_document"), FieldPanel("form_label")]
+
+    def clean(self):
+        document = self.form_document
+        if document is None:
+            return
+        if document.file_extension.lower() != "pdf":
+            raise ValidationError({"form_document": "Bitte ein PDF-Dokument auswählen."})
+        if (document.get_file_size() or 0) > FORM_MAX_BYTES:
+            raise ValidationError({"form_document": "Das PDF darf höchstens 5 MB groß sein."})
+
+    class Meta:
+        verbose_name = "Erstbesuch"
+
+
 @register_setting(icon="view")
 class Appearance(BaseGenericSetting):
     class Palette(models.TextChoices):

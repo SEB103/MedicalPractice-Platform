@@ -2,4 +2,9 @@
 {% block body %}für Sie ist ein Termin eingetragen: {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr.
 
 Mit der angehängten Datei können Sie den Termin in Ihren Kalender übernehmen.
+{% if first_visit %}
+Ihr erster Besuch bei uns: {{ first_visit.hint }}{% if first_visit.has_form %}
+Den Anamnesebogen zum Ausdrucken finden Sie hier:
+{{ frontend_base_url }}/#/patienteninformationen{% endif %}
+{% endif %}
 {% endblock %}

@@ -48,6 +48,7 @@ function mountCard(emailVerified: boolean, status: 'approved' | 'pending') {
       birth_date: '1980-05-17',
       status,
       account_linked: false,
+      first_visit: false,
     },
   }
   return shallowMount(AccountCard, {

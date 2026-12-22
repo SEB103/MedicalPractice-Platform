@@ -785,6 +785,9 @@ components:
         account_linked:
           type: boolean
           readOnly: true
+        first_visit:
+          type: boolean
+          readOnly: true
     PatientMe:
       type: object
       properties:
@@ -827,10 +830,14 @@ components:
         account_linked:
           type: boolean
           readOnly: true
+        first_visit:
+          type: boolean
+          readOnly: true
       required:
       - account_linked
       - birth_date
       - first_name
+      - first_visit
       - last_name
       - status
     Register:

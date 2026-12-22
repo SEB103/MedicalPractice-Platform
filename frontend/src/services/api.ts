@@ -148,6 +148,7 @@ export interface ContentDto {
   }
   appearance: { palette: string; custom_primary: string }
   faq: { q: string; a: string }[]
+  first_visit?: { hint: string; form: { label: string; url: string; size_kb: number } | null }
   legal: Record<
     string,
     { title: string; intro: string; sections: { heading: string; text: string }[]; reviewed_at?: string | null }

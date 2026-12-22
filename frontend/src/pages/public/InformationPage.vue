@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PageHeading from '../../components/PageHeading.vue'
+import FirstVisitCard from '../../components/FirstVisitCard.vue'
 import { patientInformation } from '../../mocks/patient-information'
 const faq = patientInformation.faq
 </script>
@@ -11,6 +12,7 @@ const faq = patientInformation.faq
         eyebrow="Patienteninformationen"
         description="Antworten auf organisatorische Fragen rund um Ihren Besuch."
       />
+      <FirstVisitCard class="q-mb-xl" />
       <q-card flat class="soft-panel q-pa-lg q-mb-xl">
         <h2 class="section-title">Ihre Fragen. Ihre Rechte.</h2>
         <p class="muted">

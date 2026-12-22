@@ -65,8 +65,11 @@ class PatientMeSerializer(serializers.ModelSerializer):
             "reminders_enabled",
             "status",
             "account_linked",
+            "first_visit",
         ]
-        read_only_fields = ["first_name", "last_name", "birth_date", "status"]
+        read_only_fields = ["first_name", "last_name", "birth_date", "status", "first_visit"]
+
+    first_visit = serializers.BooleanField(read_only=True)
 
     def get_account_linked(self, patient) -> bool:
         return patient.account_linked_at is not None
