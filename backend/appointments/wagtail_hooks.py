@@ -1,16 +1,17 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import django_filters
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from wagtail import hooks
 from wagtail.admin.filters import DateRangePickerWidget, WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
+from wagtail.admin.menu import MenuItem
 from wagtail.admin.ui.components import Component
 from wagtail.admin.ui.tables import Column, TitleColumn
 from wagtail.admin.views.generic import CreateView, EditView, InspectView
@@ -23,6 +24,7 @@ from notifications.live import open_requests, pending_registrations
 from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import services
+from .calendar import build_week, week_start
 from .models import ACTIVE_STATUSES, Appointment
 
 ACTIONS_LOG = {
@@ -107,6 +109,15 @@ class AppointmentEditView(AppointmentTitleMixin, EditView):
 
 
 class AppointmentCreateView(CreateView):
+    def get_initial(self):
+        """``?start=YYYY-MM-DDTHH:MM`` (local time) from a free slot in the calendar."""
+        initial = super().get_initial()
+        try:
+            start = datetime.strptime(self.request.GET.get("start", ""), "%Y-%m-%dT%H:%M")
+        except ValueError:
+            return initial
+        return {**initial, "start": timezone.make_aware(start)}
+
     def save_instance(self):
         data = self.form.cleaned_data
         if data.get("patient"):
@@ -139,7 +150,7 @@ class AppointmentViewSet(ModelViewSet):
     name = "appointments"
     icon = "date"
     menu_label = "Termine"
-    menu_order = 100
+    menu_order = 101
     add_to_admin_menu = True
     add_view_class = AppointmentCreateView
     edit_view_class = AppointmentEditView
@@ -215,9 +226,41 @@ def appointment_action(request, pk, action):
     return redirect(detail_url(appointment))
 
 
+def calendar_view(request):
+    if not request.user.has_perm("appointments.view_appointment"):
+        raise PermissionDenied
+    today = timezone.localdate()
+    monday = week_start(request.GET.get("week"), today)
+    week = build_week(monday, can_add=request.user.has_perm("appointments.add_appointment"))
+    return render(
+        request,
+        "appointments/admin/calendar.html",
+        {
+            "week": week,
+            "today": today,
+            "previous": (monday - timedelta(days=7)).isoformat(),
+            "next": (monday + timedelta(days=7)).isoformat(),
+            "this_week": week_start(None, today) == monday,
+        },
+    )
+
+
 @hooks.register("register_admin_urls")
 def register_appointment_action_urls():
-    return [path("appointments/<int:pk>/action/<str:action>/", appointment_action, name="appointments_action")]
+    return [
+        path("appointments/<int:pk>/action/<str:action>/", appointment_action, name="appointments_action"),
+        path("calendar/", calendar_view, name="appointments_calendar"),
+    ]
+
+
+class CalendarMenuItem(MenuItem):
+    def is_shown(self, request):
+        return request.user.has_perm("appointments.view_appointment")
+
+
+@hooks.register("register_admin_menu_item")
+def register_calendar_menu_item():
+    return CalendarMenuItem("Kalender", reverse("appointments_calendar"), icon_name="calendar", order=100)
 
 
 class TodayPanel(Component):

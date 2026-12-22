@@ -141,7 +141,9 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-WAGTAIL_SITE_NAME = "MedicalPractice (Development)"
+# Shown in the admin title, sidebar and login page.
+PRACTICE_NAME = os.getenv("PRACTICE_NAME", "Praxis Linden")
+WAGTAIL_SITE_NAME = f"{PRACTICE_NAME} · Verwaltung"
 WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 WAGTAILDOCS_EXTENSIONS = ["pdf", "docx", "txt", "odt"]
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000

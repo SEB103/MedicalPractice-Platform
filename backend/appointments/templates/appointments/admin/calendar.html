@@ -1,0 +1,57 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static %}
+{% block titletag %}Kalender{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'appointments/admin-calendar.css' %}">{% endblock %}
+
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title="Kalender" icon="calendar" %}
+    <div class="nice-padding">
+        <nav class="mp-cal-nav" aria-label="Woche wählen">
+            <a class="button button-small button-secondary" href="?week={{ previous }}">‹ Vorherige Woche</a>
+            {% if not this_week %}<a class="button button-small button-secondary" href="?">Heute</a>{% endif %}
+            <a class="button button-small button-secondary" href="?week={{ next }}">Nächste Woche ›</a>
+            <form method="get" class="mp-cal-jump">
+                <label for="mp-week">Woche ab</label>
+                <input id="mp-week" type="date" name="week" value="{{ week.monday|date:'Y-m-d' }}">
+                <button type="submit" class="button button-small">Anzeigen</button>
+            </form>
+        </nav>
+
+        <ul class="mp-cal-legend" aria-label="Legende">
+            <li><span class="mp-cal-swatch mp-cal-block--confirmed"></span> Termin</li>
+            <li><span class="mp-cal-swatch mp-cal-block--requested"></span> Anfrage</li>
+            <li><span class="mp-cal-swatch mp-cal-block--blocked"></span> Blockiert</li>
+            <li><span class="mp-cal-swatch mp-cal-block--free"></span> Frei (klicken zum Eintragen)</li>
+        </ul>
+
+        <div class="mp-cal" style="--mp-cal-days: {{ week.days|length }}; --mp-cal-height: {{ week.height }};">
+            <div class="mp-cal-head mp-cal-corner"></div>
+            {% for day in week.days %}
+                <div class="mp-cal-head{% if day.date == today %} mp-cal-today{% endif %}">
+                    {{ day.date|date:"D d.m." }}{% if day.date == today %} · Heute{% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="mp-cal-hours" aria-hidden="true">
+                {% for hour in week.hours %}<div class="mp-cal-hour">{{ hour|stringformat:"02d" }}:00</div>{% endfor %}
+            </div>
+            {% for day in week.days %}
+                <section class="mp-cal-day{% if day.closed %} mp-cal-closed{% endif %}" aria-label="{{ day.date|date:'l, d.m.Y' }}">
+                    {% for window in day.windows %}
+                        <div class="mp-cal-window" style="top: calc({{ window.top }} * var(--mp-cal-min)); height: calc({{ window.height }} * var(--mp-cal-min));"></div>
+                    {% endfor %}
+                    {% if day.closed %}<p class="mp-cal-closed-label">{{ day.closed }}</p>{% endif %}
+                    {% for block in day.blocks %}
+                        <a class="mp-cal-block mp-cal-block--{{ block.kind }}" href="{{ block.url }}"
+                           style="top: calc({{ block.top }} * var(--mp-cal-min)); height: calc({{ block.height }} * var(--mp-cal-min));"
+                           title="{{ block.start|date:'H:i' }}–{{ block.end|date:'H:i' }} {{ block.label }}{% if block.detail %} · {{ block.detail }}{% endif %}">
+                            <span class="mp-cal-time">{{ block.start|date:"H:i" }}–{{ block.end|date:"H:i" }}</span>
+                            <span class="mp-cal-label">{{ block.label }}</span>
+                            {% if block.detail %}<span class="mp-cal-detail">{{ block.detail }}</span>{% endif %}
+                        </a>
+                    {% endfor %}
+                </section>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
