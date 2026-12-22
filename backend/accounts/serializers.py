@@ -101,6 +101,25 @@ class EmailVerificationSerializer(serializers.Serializer):
     token = serializers.CharField()
 
 
+class InvitationSerializer(serializers.Serializer):
+    email = serializers.EmailField(read_only=True)
+
+
+class InvitationTokenSerializer(serializers.Serializer):
+    token = serializers.CharField()
+
+
+class InvitationAcceptSerializer(serializers.Serializer):
+    token = serializers.CharField()
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+    privacy_accepted = serializers.BooleanField()
+
+    def validate_privacy_accepted(self, value):
+        if value is not True:
+            raise serializers.ValidationError("Bitte bestätigen Sie die Datenschutzhinweise.")
+        return value
+
+
 class PasswordResetSerializer(serializers.Serializer):
     email = serializers.EmailField()
 

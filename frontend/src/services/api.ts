@@ -81,6 +81,13 @@ export const authApi = {
   deleteAccount: (password: string) => api<void>('me/delete/', { method: 'POST', body: { password } }),
   verifyEmail: (uid: string, token: string) =>
     api<void>('auth/verify-email/', { method: 'POST', body: { uid, token } }),
+  invitation: (token: string) =>
+    api<Schemas['Invitation']>('auth/invitation/', { method: 'POST', body: { token } }),
+  acceptInvitation: (token: string, password: string) =>
+    api<MeDto>('auth/invitation/accept/', {
+      method: 'POST',
+      body: { token, password, privacy_accepted: true },
+    }),
   resendVerification: () => api<unknown>('me/verify-email/resend/', { method: 'POST' }),
 }
 

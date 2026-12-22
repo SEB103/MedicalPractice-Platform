@@ -1,0 +1,12 @@
+Guten Tag,
+
+Ihre Praxis lädt Sie ein, Ihr Patientenkonto auf der Website zu nutzen. Dort sehen Sie Ihre Termine und können neue Termine anfragen, verschieben oder absagen.
+
+Legen Sie über den folgenden Link Ihr Passwort fest:
+
+{{ frontend_base_url }}/#/einladung?token={{ token }}
+
+Der Link ist 7 Tage gültig und kann einmal verwendet werden. Falls Sie kein Konto möchten, können Sie diese E-Mail ignorieren.
+
+Bitte antworten Sie nicht auf diese E-Mail.
+Ihr Praxisteam

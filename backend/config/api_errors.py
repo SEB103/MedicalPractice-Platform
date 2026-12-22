@@ -16,6 +16,12 @@ class InvalidToken(exceptions.APIException):
     default_detail = "Der Link ist ungültig oder abgelaufen."
 
 
+class AccountExists(exceptions.APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_code = "account_exists"
+    default_detail = "Für diese Adresse gibt es bereits ein Website-Konto. Bitte melden Sie sich an."
+
+
 def api_exception_handler(exc, context):
     response = exception_handler(exc, context)
     if response is None:

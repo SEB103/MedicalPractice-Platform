@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
 from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -19,14 +20,17 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from config.api_errors import InvalidCredentials, InvalidToken
-from patients import services
+from config.api_errors import AccountExists, InvalidCredentials, InvalidToken
+from patients import invitations, services
 
 from .authentication import SessionAuthentication401
 from .mail import send_account_mail, send_verification
 from .serializers import (
     AccountDeleteSerializer,
     EmailVerificationSerializer,
+    InvitationAcceptSerializer,
+    InvitationSerializer,
+    InvitationTokenSerializer,
     LoginSerializer,
     PasswordChangeSerializer,
     MeSerializer,
@@ -157,6 +161,43 @@ class VerifyEmailView(AnonymousCsrfView):
         user.email_verified_at = timezone.now()
         user.save(update_fields=["email_verified_at"])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _invitation_error(error: invitations.InvitationError):
+    return AccountExists() if isinstance(error, invitations.AccountExists) else InvalidToken()
+
+
+class InvitationView(AnonymousCsrfView):
+    """Which address an invitation link is for (nothing else about the patient).
+
+    A POST keeps the token out of web server access logs.
+    """
+
+    @extend_schema(request=InvitationTokenSerializer, responses={200: InvitationSerializer})
+    def post(self, request):
+        serializer = InvitationTokenSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            patient = invitations.patient_for_token(serializer.validated_data["token"])
+        except invitations.InvitationError as error:
+            raise _invitation_error(error) from error
+        return Response(InvitationSerializer({"email": patient.email}).data)
+
+
+class InvitationAcceptView(AnonymousCsrfView):
+    @extend_schema(request=InvitationAcceptSerializer, responses={200: MeSerializer})
+    def post(self, request):
+        serializer = InvitationAcceptSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            user = invitations.accept_invitation(data["token"], data["password"])
+        except invitations.InvitationError as error:
+            raise _invitation_error(error) from error
+        except DjangoValidationError as error:
+            raise ValidationError({"password": list(error.messages)}) from error
+        login(request._request, user, backend="django.contrib.auth.backends.ModelBackend")
+        return Response(MeSerializer(user).data)
 
 
 class AccountThrottledView(APIView):
