@@ -1,5 +1,5 @@
-{% extends "notifications/base.txt" %}
-{% block body %}die Praxis hat Ihre Registrierung freigegeben. Sie können jetzt online Termine anfragen.
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.registration_approved.body" %}
 {% endblock %}
-{% block account %}Hier melden Sie sich an:
+{% block account %}{% text "email.registration_approved.login" %}
 {{ frontend_base_url }}/#/anmelden{% endblock %}

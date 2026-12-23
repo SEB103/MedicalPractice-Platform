@@ -1,5 +1,5 @@
-{% extends "notifications/base.txt" %}
-{% block body %}Ihr Termin am {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr wurde von der Praxis abgesagt.
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.appointment_cancelled.body" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}
 
-Mit der angehängten Datei können Sie den Termin aus Ihrem Kalender entfernen.
+{% text "email.common.ics_remove" %}
 {% endblock %}

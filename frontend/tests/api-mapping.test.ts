@@ -4,6 +4,7 @@ import { berlinDate, berlinTime, roleFor, type MeDto } from '../src/services/api
 const patient = (status: 'pending' | 'approved' | 'rejected' | 'blocked'): MeDto => ({
   email: 'max@example.invalid',
   email_verified: true,
+  language: 'de',
   patient: {
     first_name: 'Max',
     last_name: 'Mustermann',
@@ -21,7 +22,7 @@ const patient = (status: 'pending' | 'approved' | 'rejected' | 'blocked'): MeDto
 describe('real API mapping', () => {
   it('maps the server patient status to the prototype role', () => {
     expect(roleFor(null)).toBe('visitor')
-    expect(roleFor({ email: 'praxis@example.invalid', email_verified: true, patient: null })).toBe('visitor')
+    expect(roleFor({ email: 'praxis@example.invalid', email_verified: true, language: 'de', patient: null })).toBe('visitor')
     expect(roleFor(patient('approved'))).toBe('approved')
     expect(roleFor(patient('pending'))).toBe('pending')
     expect(roleFor(patient('rejected'))).toBe('pending')

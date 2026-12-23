@@ -1,10 +1,10 @@
-{% autoescape off %}Guten Tag,
+{% load texts %}{% autoescape off %}{% text "email.common.greeting" %}
 
 {% block body %}{% endblock %}
-{% if has_account %}{% block account %}Alle Angaben finden Sie in Ihrem Patientenkonto:
+{% if has_account %}{% block account %}{% text "email.common.account_link" %}
 {{ frontend_base_url }}/#/patient/appointments{% endblock %}{% else %}{% include "notifications/contact.txt" %}{% endif %}
 
-Bitte antworten Sie nicht auf diese E-Mail.
+{% text "email.common.no_reply" %}
 
-Ihr Praxisteam
+{% text "email.common.signature" %}
 {% endautoescape %}

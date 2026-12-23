@@ -46,12 +46,16 @@ def register_from_website(
     street: str = "",
     postal_code: str = "",
     city: str = "",
+    language: str = "de",
 ) -> Patient | None:
-    """Create a pending website patient; ``None`` (and no change) if the e-mail is taken."""
+    """Create a pending website patient; ``None`` (and no change) if the e-mail is taken.
+
+    ``language`` is the website language at registration, used for the patient's e-mails.
+    """
     User = get_user_model()
     if User.objects.filter(email__iexact=email.strip()).exists():
         return None
-    user = User.objects.create_user(email=email, password=password)
+    user = User.objects.create_user(email=email, password=password, language=language)
     patient = Patient.objects.create(
         user=user,
         email=user.email,
@@ -198,4 +202,4 @@ def delete_own_account(user) -> None:
         else:
             patient.delete()
     user.delete()
-    send_account_mail(address, "account_deleted", record_kept=record_kept)
+    send_account_mail(address, "account_deleted", language=user.language, record_kept=record_kept)

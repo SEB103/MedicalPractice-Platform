@@ -21,7 +21,9 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from config.api_errors import AccountExists, InvalidCredentials, InvalidToken
+from config.language import HEADER, site_language, supported
 from patients import invitations, services
+from texts.catalog import t
 
 from .authentication import SessionAuthentication401
 from .mail import send_account_mail, send_verification
@@ -32,8 +34,9 @@ from .serializers import (
     InvitationSerializer,
     InvitationTokenSerializer,
     LoginSerializer,
-    PasswordChangeSerializer,
     MeSerializer,
+    MeUpdateSerializer,
+    PasswordChangeSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetSerializer,
     PatientMeSerializer,
@@ -44,7 +47,6 @@ from .tokens import email_verification_token
 REGISTRATION_RECEIVED = {"detail": "registration_received"}
 RESET_REQUESTED = {"detail": "password_reset_requested"}
 VERIFICATION_SENT = {"detail": "verification_sent"}
-WRONG_PASSWORD = "Das Passwort ist nicht korrekt."
 
 
 def _user_from_uid(uid: str):
@@ -53,6 +55,14 @@ def _user_from_uid(uid: str):
         return User.objects.get(pk=force_str(urlsafe_base64_decode(uid)))
     except (ValueError, TypeError, OverflowError, User.DoesNotExist) as error:
         raise InvalidToken() from error
+
+
+def remember_language(user, request) -> None:
+    """Store the website language the patient signed in with (for e-mails), if the request says."""
+    language = supported(request.headers.get(HEADER))
+    if language and user.language != language:
+        user.language = language
+        user.save(update_fields=["language"])
 
 
 def _set_password(user, password: str) -> None:
@@ -91,7 +101,7 @@ class RegisterView(AnonymousCsrfView):
         data = dict(serializer.validated_data)
         data.pop("privacy_accepted")
         # Same answer whether or not the e-mail is already registered (no account enumeration).
-        services.register_from_website(**data)
+        services.register_from_website(**data, language=site_language(request))
         return Response(REGISTRATION_RECEIVED, status=status.HTTP_202_ACCEPTED)
 
 
@@ -108,6 +118,7 @@ class LoginView(AnonymousCsrfView):
         if user is None:
             raise InvalidCredentials()
         login(request._request, user)
+        remember_language(user, request)
         return Response(MeSerializer(user).data)
 
 
@@ -191,7 +202,7 @@ class InvitationAcceptView(AnonymousCsrfView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         try:
-            user = invitations.accept_invitation(data["token"], data["password"])
+            user = invitations.accept_invitation(data["token"], data["password"], site_language(request))
         except invitations.InvitationError as error:
             raise _invitation_error(error) from error
         except DjangoValidationError as error:
@@ -221,10 +232,10 @@ class PasswordChangeView(AccountThrottledView):
         serializer.is_valid(raise_exception=True)
         user = request.user
         if not user.check_password(serializer.validated_data["current_password"]):
-            raise ValidationError({"current_password": [WRONG_PASSWORD]})
+            raise ValidationError({"current_password": [t("errors.api.wrong_password")]})
         with transaction.atomic():
             _set_password(user, serializer.validated_data["new_password"])
-            send_account_mail(user.email, "password_changed")
+            send_account_mail(user.email, "password_changed", language=user.language)
         # Keeps this session; sessions on other devices no longer match the password hash.
         update_session_auth_hash(request._request, user)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -237,14 +248,26 @@ class MeView(APIView):
     def get(self, request):
         return Response(MeSerializer(request.user).data)
 
-    @extend_schema(request=PatientMeSerializer, responses={200: MeSerializer})
+    @extend_schema(request=MeUpdateSerializer, responses={200: MeSerializer})
     def patch(self, request):
+        """Update contact data and reminders (patients) and the language of e-mails (any account)."""
+        data = dict(request.data)
+        language = MeUpdateSerializer(data={"language": data.pop("language")}) if "language" in data else None
+        if language is not None:
+            language.is_valid(raise_exception=True)
         patient = getattr(request.user, "patient", None) if hasattr(request.user, "patient") else None
-        if patient is None:
-            raise NotFound("Kein Patientenprofil vorhanden.")
-        serializer = PatientMeSerializer(patient, data=request.data, partial=True)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
+        serializer = None
+        if data:
+            if patient is None:
+                raise NotFound(t("errors.api.no_patient_profile"))
+            serializer = PatientMeSerializer(patient, data=data, partial=True)
+            serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            if serializer is not None:
+                serializer.save()
+            if language is not None:
+                request.user.language = language.validated_data["language"]
+                request.user.save(update_fields=["language"])
         return Response(MeSerializer(request.user).data)
 
 
@@ -256,9 +279,9 @@ class AccountDeleteView(AccountThrottledView):
         serializer.is_valid(raise_exception=True)
         user = request.user
         if user.has_perm("wagtailadmin.access_admin") or user.is_staff or user.is_superuser:
-            raise PermissionDenied("Praxis-Konten werden in der Verwaltung gepflegt.")
+            raise PermissionDenied(t("errors.api.staff_account"))
         if not user.check_password(serializer.validated_data["password"]):
-            raise ValidationError({"password": [WRONG_PASSWORD]})
+            raise ValidationError({"password": [t("errors.api.wrong_password")]})
         services.delete_own_account(user)
         logout(request._request)
         return Response(status=status.HTTP_204_NO_CONTENT)

@@ -94,7 +94,7 @@ describe('API errors', () => {
   })
 
   it("keeps the server's message for other codes and has a generic fallback", async () => {
-    respond(400, { code: 'validation_error', message: 'Bitte Eingaben prüfen.' })
+    respond(400, { code: 'unsupported_language', message: 'Bitte Eingaben prüfen.' })
     await expect(api('x/')).rejects.toMatchObject({ message: 'Bitte Eingaben prüfen.' })
     respond(500, {})
     await expect(api('x/')).rejects.toMatchObject({ message: t('errors.generic') })

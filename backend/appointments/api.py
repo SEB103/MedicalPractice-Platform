@@ -206,7 +206,8 @@ class AppointmentCalendarView(ApprovedPatientMixin, APIView):
         appointment = self.own_appointment(request, pk)
         if appointment.status != Appointment.Status.CONFIRMED or appointment.start <= timezone.now():
             raise Http404
-        content = ics.calendar_file(appointment, method="PUBLISH", now=timezone.now())
+        # A download link sends no X-Language header: use the language stored for the account.
+        content = ics.calendar_file(appointment, method="PUBLISH", now=timezone.now(), language=request.user.language)
         response = HttpResponse(content, content_type="text/calendar; charset=utf-8")
         response["Content-Disposition"] = f'attachment; filename="{ics.FILENAME}"'
         return response

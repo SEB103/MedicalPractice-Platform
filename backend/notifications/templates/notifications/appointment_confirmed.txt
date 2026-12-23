@@ -1,10 +1,6 @@
-{% extends "notifications/base.txt" %}
-{% block body %}Ihr Termin am {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr ist bestätigt.
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.appointment_confirmed.body" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}
 
-Mit der angehängten Datei können Sie den Termin in Ihren Kalender übernehmen.
-{% if first_visit %}
-Ihr erster Besuch bei uns: {{ first_visit.hint }}{% if first_visit.has_form %}
-Den Anamnesebogen zum Ausdrucken finden Sie hier:
-{{ frontend_base_url }}/#/patienteninformationen{% endif %}
-{% endif %}
+{% text "email.common.ics_add" %}
+{% include "notifications/first_visit.txt" %}
 {% endblock %}

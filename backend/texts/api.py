@@ -12,7 +12,7 @@ from .catalog import languages, texts_for
 
 
 class TextsSerializer(serializers.Serializer):
-    language = serializers.ChoiceField(choices=["en", "de"])
+    language = serializers.ChoiceField(choices=settings.LANGUAGES)
     version = serializers.CharField(help_text="Changes whenever a text changes (also the ETag).")
     texts = serializers.DictField(child=serializers.CharField(), help_text="Text key -> text.")
 

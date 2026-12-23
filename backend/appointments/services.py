@@ -12,36 +12,34 @@ from practice.models import ScheduleSettings, Service
 
 from .availability import available_slots
 from .models import Appointment
+from texts.catalog import t
 
 S = Appointment.Status
 
 
 class BookingError(Exception):
+    """A booking rule was broken; the message is the text ``errors.api.<code>`` (ADR 0006)."""
+
     code = "booking_error"
-    message = "Die Aktion ist nicht möglich."
 
     def __init__(self, message: str | None = None):
-        super().__init__(message or self.message)
+        super().__init__(message or t(f"errors.api.{self.code}"))
 
 
 class SlotUnavailable(BookingError):
     code = "slot_unavailable"
-    message = "Der Termin ist nicht mehr verfügbar. Bitte wählen Sie eine andere Uhrzeit."
 
 
 class TooManyOpenRequests(BookingError):
     code = "too_many_open_requests"
-    message = "Sie haben bereits die maximale Anzahl offener Terminanfragen."
 
 
 class NotChangeable(BookingError):
     code = "not_changeable"
-    message = "Dieser Termin kann nicht mehr geändert werden."
 
 
 class PatientNotApproved(BookingError):
     code = "patient_not_approved"
-    message = "Ihre Registrierung wurde von der Praxis noch nicht freigegeben."
 
 
 def _log(appointment: Appointment, action: str, by) -> None:

@@ -286,6 +286,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** @description Update contact data and reminders (patients) and the language of e-mails (any account). */
         patch: operations["me_partial_update"];
         trace?: never;
     };
@@ -458,8 +459,8 @@ export interface components {
             token: string;
         };
         /**
-         * @description * `en` - en
-         *     * `de` - de
+         * @description * `en` - English
+         *     * `de` - Deutsch
          * @enum {string}
          */
         LanguageEnum: "en" | "de";
@@ -472,6 +473,7 @@ export interface components {
             /** Format: email */
             readonly email: string;
             readonly email_verified: boolean;
+            readonly language: components["schemas"]["LanguageEnum"];
             readonly patient: components["schemas"]["PatientMe"] | null;
         };
         PasswordChange: {
@@ -487,7 +489,8 @@ export interface components {
             token: string;
             new_password: string;
         };
-        PatchedPatientMe: {
+        /** @description ``PATCH /me/``: patient contact fields and reminders, plus the account's e-mail language. */
+        PatchedMeUpdate: {
             /** Vorname */
             readonly first_name?: string;
             /** Nachname */
@@ -510,6 +513,7 @@ export interface components {
             readonly status?: components["schemas"]["StatusEnum"];
             readonly account_linked?: boolean;
             readonly first_visit?: boolean;
+            language?: components["schemas"]["LanguageEnum"];
         };
         PatientMe: {
             /** Vorname */
@@ -1043,9 +1047,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["PatchedPatientMe"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedPatientMe"];
-                "multipart/form-data": components["schemas"]["PatchedPatientMe"];
+                "application/json": components["schemas"]["PatchedMeUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMeUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedMeUpdate"];
             };
         };
         responses: {

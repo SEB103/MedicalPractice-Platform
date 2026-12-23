@@ -9,33 +9,37 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
+from django.utils import translation
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+
+from config.language import supported
+from texts.catalog import t
 
 from .tokens import email_verification_token
 
 logger = logging.getLogger(__name__)
 
-SUBJECTS = {
-    "email_verification": "Bitte bestätigen Sie Ihre E-Mail-Adresse",
-    "password_changed": "Ihr Passwort wurde geändert",
-    "account_deleted": "Ihr Konto wurde gelöscht",
-    "invitation": "Einladung zu Ihrem Patientenkonto",
-}
+KINDS = {"email_verification", "password_changed", "account_deleted", "invitation"}
 
 
-def send_account_mail(address: str, kind: str, *, source=None, **context) -> None:
+def send_account_mail(address: str, kind: str, *, language: str | None = None, source=None, **context) -> None:
     """Send after the surrounding transaction commits; failures are logged without the address.
 
+    Texts ``email.<kind>.*`` in ``language`` (the account's language; German if not given).
     ``source`` (e.g. the patient record) gets ``email_failed = True`` on failure for an admin warning.
     """
-    body = render_to_string(
-        f"accounts/{kind}_email.txt", {"frontend_base_url": settings.FRONTEND_BASE_URL, **context}
-    )
+    if kind not in KINDS:
+        raise ValueError(f"Unknown account e-mail kind: {kind}")
+    with translation.override(supported(language) or settings.DEFAULT_SITE_LANGUAGE):
+        subject = t(f"email.{kind}.subject")
+        body = render_to_string(
+            f"accounts/{kind}_email.txt", {"frontend_base_url": settings.FRONTEND_BASE_URL, **context}
+        )
 
     def send() -> None:
         try:
-            send_mail(SUBJECTS[kind], body, None, [address])
+            send_mail(subject, body, None, [address])
         except Exception as error:  # noqa: BLE001 - the account change itself is already saved
             if source is not None:
                 source.email_failed = True
@@ -48,6 +52,7 @@ def send_verification(user) -> None:
     send_account_mail(
         user.email,
         "email_verification",
+        language=user.language,
         uid=urlsafe_base64_encode(force_bytes(user.pk)),
         token=email_verification_token.make_token(user),
     )

@@ -31,8 +31,6 @@ class InvitationError(Exception):
 class AccountExists(InvitationError):
     """A website account already uses the invited address."""
 
-    message = "Für diese Adresse gibt es bereits ein Website-Konto."
-
 
 def _address_taken(email: str) -> bool:
     return get_user_model().objects.filter(email__iexact=email.strip()).exists()
@@ -105,7 +103,7 @@ def patient_for_token(token: str) -> Patient:
 
 
 @transaction.atomic
-def accept_invitation(token: str, password: str):
+def accept_invitation(token: str, password: str, language: str = "de"):
     """Create the login account for the invited patient; raises ``InvitationError`` or Django's
     ``ValidationError`` (password rules)."""
     patient = _matching_patient(token, Patient.objects.select_for_update())
@@ -114,7 +112,9 @@ def accept_invitation(token: str, password: str):
     User = get_user_model()
     validate_password(password, user=User(email=patient.email, first_name=patient.first_name, last_name=patient.last_name))
     now = timezone.now()
-    user = User.objects.create_user(email=patient.email, password=password, email_verified_at=now)
+    user = User.objects.create_user(
+        email=patient.email, password=password, email_verified_at=now, language=language
+    )
     patient.user = user
     patient.account_linked_at = now
     notice = privacy_notice(now)
