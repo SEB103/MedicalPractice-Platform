@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Tagesliste {{ day|date:"d.m.Y" }}</title>
+    <style>
+        body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #000; max-width: 60rem; margin: 1.5rem auto; padding: 0 1rem; }
+        h1 { font-size: 1.35rem; margin: 0 0 .15rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { text-align: left; vertical-align: top; padding: .35rem .5rem .35rem 0; border-bottom: 1px solid #bbb; }
+        th { font-weight: 600; border-bottom: 2px solid #000; }
+        .note { font-size: .85em; }
+        .blocked td { color: #444; font-style: italic; }
+        .actions { margin: 1rem 0; }
+        .actions button { font: inherit; padding: .4rem .9rem; border: 1px solid #000; border-radius: 4px; background: #fff; cursor: pointer; }
+        footer { margin-top: 1.5rem; font-weight: 600; }
+        @media print { .actions { display: none; } body { margin: 0; max-width: none; } tr { break-inside: avoid; } }
+    </style>
+</head>
+<body>
+    <h1>Tagesliste · {{ day|date:"l, d.m.Y" }}</h1>
+    <div>{{ practice_name }}</div>
+    <div class="actions"><button type="button" onclick="window.print()">Drucken</button></div>
+    {% if appointments %}
+        <table>
+            <thead><tr><th scope="col">Zeit</th><th scope="col">Patient</th><th scope="col">Geburtsdatum</th><th scope="col">Telefon</th><th scope="col">Terminart</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+            {% for a in appointments %}
+                {% if a.patient %}
+                    <tr>
+                        <td>{{ a.start|date:"H:i" }}–{{ a.end|date:"H:i" }}</td>
+                        <td>{{ a.patient.last_name }}, {{ a.patient.first_name }}</td>
+                        <td>{{ a.patient.birth_date|date:"d.m.Y" }}</td>
+                        <td>{{ a.patient.phone|default:"—" }}</td>
+                        <td>{{ a.service|default:"—" }}</td>
+                        <td>{% if a.status == "requested" %}angefragt <span class="note">(noch nicht bestätigt)</span>{% else %}bestätigt{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr class="blocked"><td>{{ a.start|date:"H:i" }}–{{ a.end|date:"H:i" }}</td><td colspan="5">geblockt</td></tr>
+                {% endif %}
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Keine Termine an diesem Tag.</p>
+    {% endif %}
+    <footer>Vertraulich — nach Gebrauch vernichten.</footer>
+</body>
+</html>

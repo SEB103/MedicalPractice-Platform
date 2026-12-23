@@ -15,6 +15,7 @@ test('Empfang trägt Patientin ein, bucht im Kalender, lädt ein; Patientin sieh
   const reception = await staffPage(browser, RECEPTION)
   let patientId = ''
   let time = ''
+  let day = ''
 
   await test.step('Empfang legt die Patientin an', async () => {
     await reception.goto(`${BACKEND}/cms/patients/new/`)
@@ -36,12 +37,22 @@ test('Empfang trägt Patientin ein, bucht im Kalender, lädt ein; Patientin sieh
     if ((await free.count()) === 0) await reception.getByRole('link', { name: /Nächste Woche/ }).click()
     const first = free.first()
     time = ((await first.getAttribute('title')) ?? '').slice(0, 5)
+    day = ((await first.getAttribute('href')) ?? '').match(/start=(\d{4}-\d\d-\d\d)/)?.[1] ?? ''
+    expect(day).not.toBe('')
     expect(time).toMatch(/^\d\d:\d\d$/)
     await first.click()
     await reception.getByLabel('Patient', { exact: true }).selectOption(patientId)
     await reception.getByLabel('Terminart').selectOption({ label: 'Beratung' })
     await reception.getByRole('button').filter({ hasText: 'Erstellen' }).click()
     await expect(reception.getByText(/erstellt|gespeichert|hinzugefügt/i).first()).toBeVisible()
+  })
+
+  await test.step('Tagesliste zeigt den Termin', async () => {
+    await reception.goto(`${BACKEND}/cms/calendar/day/${day}/print/`)
+    const row = reception.getByRole('row').filter({ hasText: `${lastName}, Erika` })
+    await expect(row).toContainText(time)
+    await expect(row).toContainText('04.03.1975')
+    await expect(reception.getByText('Vertraulich — nach Gebrauch vernichten.')).toBeVisible()
   })
 
   await test.step('Empfang lädt die Patientin zur Website ein', async () => {

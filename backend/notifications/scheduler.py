@@ -27,6 +27,7 @@ JOBS: list[Job] = [
     Job("reminders", "send_appointment_reminders", every=timedelta(minutes=15)),
     Job("stale-registrations", "purge_stale_registrations", daily_at=time(3, 0)),
     Job("login-attempts", "purge_login_attempts", daily_at=time(3, 10)),
+    Job("old-appointments", "purge_old_appointments", daily_at=time(3, 20)),
 ]
 
 

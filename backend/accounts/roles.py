@@ -41,6 +41,8 @@ ROLE_PERMISSIONS = {
     PRAXISLEITUNG: COMMON_PERMISSIONS
     + [
         ("patients", "block_patient"),
+        ("patients", "export_patient"),
+        ("patients", "erase_patient"),
         ("accounts", "view_user"),
         ("accounts", "add_user"),
         ("accounts", "change_user"),

@@ -1,9 +1,11 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 import django_filters
 from django import forms
 from django.contrib import messages
+from django.conf import settings as django_settings
 from django.core.exceptions import PermissionDenied
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
@@ -24,6 +26,7 @@ from notifications.live import open_requests, pending_registrations
 from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import services
+from .availability import local_dt
 from .calendar import build_week, week_start
 from .models import ACTIVE_STATUSES, Appointment
 
@@ -37,6 +40,7 @@ ACTIONS_LOG = {
     "block": "Zeit blockiert",
     "reschedule": "Termin verschoben",
     "patient_cancel": "Termin vom Patienten abgesagt",
+    "purged": "Alte Termine automatisch gelöscht",
 }
 
 
@@ -245,9 +249,35 @@ def calendar_view(request):
     )
 
 
+def day_list_view(request, day: str):
+    """Printable list of one day's appointments for the reception desk."""
+    if not request.user.has_perm("appointments.view_appointment"):
+        raise PermissionDenied
+    try:
+        selected = date.fromisoformat(day)
+    except ValueError:
+        raise Http404 from None
+    start = local_dt(selected, time(0))
+    appointments = (
+        Appointment.objects.filter(
+            status__in=ACTIVE_STATUSES, start__gte=start, start__lt=local_dt(selected + timedelta(days=1), time(0))
+        )
+        .select_related("patient", "service")
+        .order_by("start")
+    )
+    response = render(
+        request,
+        "appointments/admin/day_list.html",
+        {"day": selected, "appointments": appointments, "practice_name": django_settings.PRACTICE_NAME},
+    )
+    response["Cache-Control"] = "no-store"
+    return response
+
+
 @hooks.register("register_admin_urls")
 def register_appointment_action_urls():
     return [
+        path("calendar/day/<str:day>/print/", day_list_view, name="appointments_day_list"),
         path("appointments/<int:pk>/action/<str:action>/", appointment_action, name="appointments_action"),
         path("calendar/", calendar_view, name="appointments_calendar"),
     ]

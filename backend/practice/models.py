@@ -116,6 +116,16 @@ class ScheduleSettings(BaseGenericSetting):
         default=1,
         help_text="E-Mail-Erinnerung an bestätigte Termine; 0 = keine Erinnerungen.",
     )
+    appointment_retention_months = models.PositiveSmallIntegerField(
+        "Termine löschen nach (Monaten)",
+        null=True,
+        blank=True,
+        help_text=(
+            "Vergangene Termine (auch abgesagte und Blockzeiten) werden nachts gelöscht, wenn sie länger "
+            "als diese Zahl Monate zurückliegen. Leer = nicht automatisch löschen. Legen Sie die Frist "
+            "nach rechtlicher Prüfung fest und nennen Sie sie in den Datenschutzhinweisen."
+        ),
+    )
 
     class Meta:
         verbose_name = "Terminregeln"
