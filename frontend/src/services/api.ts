@@ -1,5 +1,6 @@
 /** Typed /api/v1/ endpoints and mapping to the prototype's domain types (see docs/api/openapi.yaml). */
 import { api } from './http'
+import { t } from '../i18n'
 import type { Appointment, AppointmentStatus, Role } from '../types/domain'
 import type { WagtailImageDto } from '../types/content'
 
@@ -43,7 +44,7 @@ function toAppointment(dto: AppointmentDto): Appointment {
     id: String(dto.id),
     date: berlinDate(dto.start),
     time: berlinTime(dto.start),
-    service: dto.service?.title ?? 'Termin',
+    service: dto.service?.title ?? t('common.appointment'),
     ...(dto.service ? { serviceId: String(dto.service.id) } : {}),
     durationMinutes: Math.round((Date.parse(dto.end) - Date.parse(dto.start)) / 60000),
     status: STATUS[dto.status] ?? 'cancelled',

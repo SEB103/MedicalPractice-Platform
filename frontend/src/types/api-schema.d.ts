@@ -370,6 +370,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/texts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["texts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -441,6 +457,12 @@ export interface components {
         InvitationToken: {
             token: string;
         };
+        /**
+         * @description * `en` - en
+         *     * `de` - de
+         * @enum {string}
+         */
+        LanguageEnum: "en" | "de";
         Login: {
             /** Format: email */
             email: string;
@@ -570,6 +592,15 @@ export interface components {
          * @enum {string}
          */
         StatusEnum: "pending" | "approved" | "rejected" | "blocked";
+        Texts: {
+            language: components["schemas"]["LanguageEnum"];
+            /** @description Changes whenever a text changes (also the ETag). */
+            version: string;
+            /** @description Text key -> text. */
+            texts: {
+                [key: string]: string;
+            };
+        };
         WeeklyWindow: {
             /** Format: time */
             start: string;
@@ -1131,6 +1162,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Service"][];
+                };
+            };
+        };
+    };
+    texts_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Language; default German. */
+                lang?: "de" | "en";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Texts"];
+                };
+            };
+            /** @description No response body */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { apiMode } from '../../config/api'
 import { authApi } from '../../services/api'
 import PageHeading from '../../components/PageHeading.vue'
+import { t } from '../../i18n'
 const sent = ref(false)
 const email = ref('')
 const busy = ref(false)
@@ -18,7 +19,7 @@ async function request() {
     await authApi.requestPasswordReset(email.value.trim())
     sent.value = true
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Anfrage fehlgeschlagen.'
+    error.value = e instanceof Error ? e.message : t('errors.request_failed')
   } finally {
     busy.value = false
   }
@@ -29,12 +30,8 @@ async function request() {
     <q-card flat bordered class="auth-card self-start">
       <q-card-section class="q-pa-lg">
         <PageHeading
-          title="Passwort vergessen?"
-          :description="
-            apiMode
-              ? 'Wir senden Ihnen einen Link, mit dem Sie ein neues Passwort festlegen können.'
-              : 'Eine Vorschau des späteren Wiederherstellungsablaufs.'
-          "
+          :title="$t('auth.login.forgot')"
+          :description="apiMode ? $t('auth.forgot.description') : $t('auth.forgot.demo_description')"
         />
         <q-form class="q-gutter-md" @submit="request">
           <q-input
@@ -42,23 +39,19 @@ async function request() {
             v-model="email"
             outlined
             type="email"
-            label="E-Mail-Adresse"
+            :label="$t('auth.field.email')"
             autocomplete="email"
-            :rules="[(v) => !!v || 'Bitte E-Mail-Adresse eingeben.']"
+            :rules="[(v) => !!v || $t('auth.field.email_required')]"
           />
           <q-input
             v-else
             outlined
             readonly
             model-value="max.mustermann@example.invalid"
-            label="Demo-E-Mail"
+            :label="$t('auth.login.demo_email')"
           />
           <q-banner v-if="sent" rounded role="status">
-            {{
-              apiMode
-                ? 'Falls ein Konto mit dieser E-Mail-Adresse besteht, haben wir Ihnen einen Link gesendet.'
-                : 'Demo abgeschlossen: Im echten Ablauf würde eine Nachricht versendet. Hier wurde keine E-Mail verschickt.'
-            }}
+            {{ apiMode ? $t('auth.forgot.sent') : $t('auth.forgot.demo_sent') }}
           </q-banner>
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn
@@ -67,9 +60,9 @@ async function request() {
             no-caps
             type="submit"
             :loading="busy"
-            :label="apiMode ? 'Link anfordern' : 'Zurücksetzen simulieren'"
+            :label="apiMode ? $t('auth.forgot.submit') : $t('auth.forgot.demo_submit')"
           />
-          <q-btn flat no-caps to="/anmelden" label="Zurück zum Login" />
+          <q-btn flat no-caps to="/anmelden" :label="$t('auth.back_to_login')" />
         </q-form>
       </q-card-section>
     </q-card>

@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "appointments",
     "cms",
     "notifications",
+    "texts",
     "wagtail.contrib.settings",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
@@ -162,6 +163,12 @@ else:
 LANGUAGE_CODE = "de-de"
 TIME_ZONE = "Europe/Berlin"
 USE_I18N = True
+# Interface texts (ADR 0006): English is the source language, German the translation; the website
+# shows German unless the visitor chooses English. Catalog files live in i18n/catalog/.
+LANGUAGES = [("en", "English"), ("de", "Deutsch")]
+SOURCE_LANGUAGE = "en"
+DEFAULT_SITE_LANGUAGE = "de"
+TEXT_CATALOG_DIR = Path(os.getenv("TEXT_CATALOG_DIR", BASE_DIR.parent / "i18n" / "catalog"))
 USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = Path(os.getenv("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))

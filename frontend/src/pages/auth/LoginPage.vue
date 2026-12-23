@@ -5,6 +5,7 @@ import { apiMode } from '../../config/api'
 import { authApi, roleFor } from '../../services/api'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
+import { t } from '../../i18n'
 const demo = useDemoStore()
 const route = useRoute()
 const router = useRouter()
@@ -31,7 +32,7 @@ async function login() {
     demo.state.role = roleFor(demo.me)
     void router.push(demo.state.role === 'approved' ? nextPath() : '/freigabe')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Anmeldung fehlgeschlagen.'
+    error.value = e instanceof Error ? e.message : t('auth.login.failed')
   } finally {
     busy.value = false
   }
@@ -43,30 +44,29 @@ async function login() {
       <q-card-section class="q-pa-lg">
         <q-icon name="person_outline" size="40px" color="primary" class="q-mb-md" />
         <PageHeading
-          title="Willkommen zurück."
-          eyebrow="Patientenbereich"
-          description="Ihre Termine und Praxisinformationen an einem Ort."
+          :title="$t('auth.login.title')"
+          :eyebrow="$t('layout.patient_area')"
+          :description="$t('auth.login.description')"
         />
         <q-banner v-if="registered" rounded class="q-mb-lg" role="status">
-          Vielen Dank für Ihre Registrierung. Sie können sich jetzt anmelden; die Praxis prüft Ihre
-          Registrierung und gibt die Terminbuchung frei.
+          {{ $t('auth.login.registered') }}
         </q-banner>
         <q-form v-if="apiMode" class="q-gutter-md" @submit="login">
           <q-input
             v-model="email"
             outlined
             type="email"
-            label="E-Mail-Adresse"
+            :label="$t('auth.field.email')"
             autocomplete="username"
-            :rules="[(v) => !!v || 'Bitte E-Mail-Adresse eingeben.']"
+            :rules="[(v) => !!v || $t('auth.field.email_required')]"
           />
           <q-input
             v-model="password"
             outlined
             type="password"
-            label="Passwort"
+            :label="$t('auth.field.password')"
             autocomplete="current-password"
-            :rules="[(v) => !!v || 'Bitte Passwort eingeben.']"
+            :rules="[(v) => !!v || $t('auth.password.required')]"
           />
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn
@@ -75,19 +75,19 @@ async function login() {
             no-caps
             type="submit"
             class="full-width"
-            label="Anmelden"
+            :label="$t('auth.login.submit')"
             :loading="busy"
           />
         </q-form>
         <template v-else>
           <q-banner rounded class="q-mb-lg">
-            Demoaccount: Max Mustermann. Bitte keine echten Zugangsdaten eingeben.
+            {{ $t('auth.login.demo_notice') }}
           </q-banner>
           <q-input
             outlined
             readonly
             model-value="max.mustermann@example.invalid"
-            label="Demo-E-Mail"
+            :label="$t('auth.login.demo_email')"
             class="q-mb-md"
           />
           <q-input
@@ -95,7 +95,7 @@ async function login() {
             readonly
             model-value="demo-password"
             type="password"
-            label="Demopasswort · keine Prüfung"
+            :label="$t('auth.login.demo_password')"
             class="q-mb-lg"
           />
           <q-btn
@@ -103,7 +103,7 @@ async function login() {
             unelevated
             no-caps
             class="full-width"
-            label="Als Demopatient anmelden"
+            :label="$t('auth.login.demo_submit')"
             @click="login"
           />
         </template>
@@ -111,17 +111,17 @@ async function login() {
           flat
           no-caps
           to="/passwort-vergessen"
-          label="Passwort vergessen?"
+          :label="$t('auth.login.forgot')"
           class="full-width q-mt-sm"
         />
         <q-separator class="q-my-lg" />
-        <p class="muted">Neu in unserer Praxis?</p>
+        <p class="muted">{{ $t('auth.login.new_here') }}</p>
         <q-btn
           outline
           color="primary"
           no-caps
           :to="{ path: '/registrieren', query: { next: route.query.next } }"
-          :label="apiMode ? 'Jetzt registrieren' : 'Demo-Registrierung ansehen'"
+          :label="apiMode ? $t('auth.login.register') : $t('auth.login.demo_register')"
           class="full-width"
         />
       </q-card-section>

@@ -46,6 +46,8 @@ ROLE_PERMISSIONS = {
         ("accounts", "view_user"),
         ("accounts", "add_user"),
         ("accounts", "change_user"),
+        ("texts", "view_text"),
+        ("texts", "change_text"),
     ]
     + PRACTICE_SETTINGS_PERMISSIONS
     + WEBSITE_PERMISSIONS,

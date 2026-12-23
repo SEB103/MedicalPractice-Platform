@@ -22,10 +22,10 @@ const demo = useDemoStore()
               no-caps
               size="lg"
               to="/termine"
-              label="Termin vereinbaren"
+              :label="$t('common.action.book')"
               icon-right="north_east"
             />
-            <q-btn outline color="primary" no-caps to="/kontakt" label="Kontakt & Anfahrt" />
+            <q-btn outline color="primary" no-caps to="/kontakt" :label="$t('practice.access.link')" />
           </div>
           <ContactQuickLinks />
           <p class="text-caption muted q-mt-lg">
@@ -36,8 +36,8 @@ const demo = useDemoStore()
         <div class="hero-visual">
           <PracticeMedia :asset="demo.content.hero.image" :ratio="0.96" eager :caption="false" />
           <div class="hero-note">
-            <strong>Ein Ort für gute Gespräche.</strong>
-            <span>Praxis Linden · Atmosphäre als Illustration</span>
+            <strong>{{ $t('home.hero_note.title') }}</strong>
+            <span>{{ $t('home.hero_note.caption') }}</span>
           </div>
         </div>
       </section>
@@ -51,18 +51,18 @@ const demo = useDemoStore()
       <section class="section-space">
         <div class="row items-end justify-between q-gutter-md q-mb-lg">
           <div>
-            <p class="eyebrow text-primary">Leistungen</p>
+            <p class="eyebrow text-primary">{{ $t('nav.public.services') }}</p>
             <h2 class="section-title q-mb-none">
-              Ihre Anliegen.
+              {{ $t('home.services.title_1') }}
               <br />
-              Im Mittelpunkt.
+              {{ $t('home.services.title_2') }}
             </h2>
           </div>
           <q-btn
             flat
             no-caps
             to="/leistungen"
-            label="Alle Leistungen entdecken"
+            :label="$t('home.services.all')"
             icon-right="arrow_forward"
           />
         </div>
@@ -86,7 +86,7 @@ const demo = useDemoStore()
                   no-caps
                   color="primary"
                   :to="'/leistungen/' + service.id"
-                  label="Mehr erfahren"
+                  :label="$t('home.services.more')"
                   icon-right="arrow_forward"
                 />
               </q-card-section>
@@ -98,16 +98,16 @@ const demo = useDemoStore()
         <div class="col-12 col-md-5">
           <q-card flat class="soft-panel q-pa-xl">
             <q-icon name="format_quote" color="primary" size="48px" />
-            <p class="section-title q-mt-lg">Gute Medizin beginnt damit, einander zuzuhören.</p>
-            <span class="muted">Dr. Anna Linden · Fiktives Demoprofil</span>
+            <p class="section-title q-mt-lg">{{ $t('home.quote.text') }}</p>
+            <span class="muted">{{ $t('home.quote.author') }}</span>
           </q-card>
         </div>
         <div class="col-12 col-md-7">
-          <p class="eyebrow text-primary">Ihre Ärztin</p>
+          <p class="eyebrow text-primary">{{ $t('home.doctor.eyebrow') }}</p>
           <h2 class="section-title">
-            Persönlich für Sie.
+            {{ $t('home.doctor.title_1') }}
             <br />
-            Mit einem offenen Ohr.
+            {{ $t('home.doctor.title_2') }}
           </h2>
           <p class="public-intro muted">{{ demo.content.about[0]?.paragraphs[0] }}</p>
           <q-btn
@@ -115,27 +115,23 @@ const demo = useDemoStore()
             color="primary"
             no-caps
             to="/ueber-mich"
-            label="Über Dr. Linden"
+            :label="$t('home.doctor.link')"
             icon-right="arrow_forward"
           />
         </div>
       </section>
       <section class="section-space">
-        <p class="eyebrow text-primary">Einfach organisiert</p>
-        <h2 class="section-title">Ihr Weg in die Praxis.</h2>
+        <p class="eyebrow text-primary">{{ $t('home.steps.eyebrow') }}</p>
+        <h2 class="section-title">{{ $t('home.steps.title') }}</h2>
         <div class="row q-col-gutter-lg">
           <div
-            v-for="(item, i) in [
-              'Freie Termine ansehen',
-              'Datum und Zeit auswählen',
-              'Anfrage prüfen und senden',
-            ]"
+            v-for="(item, i) in ['slots', 'choose', 'send']"
             :key="item"
             class="col-12 col-md-4"
           >
             <q-separator class="q-mb-lg" />
             <div class="service-number q-mb-md">0{{ i + 1 }}</div>
-            <h3 class="text-h6">{{ item }}</h3>
+            <h3 class="text-h6">{{ $t(`home.steps.${item}`) }}</h3>
           </div>
         </div>
         <q-btn
@@ -143,17 +139,17 @@ const demo = useDemoStore()
           no-caps
           color="primary"
           to="/praxis"
-          label="Mehr zum Ablauf"
+          :label="$t('home.steps.more')"
           icon-right="arrow_forward"
         />
       </section>
       <q-card flat class="soft-panel q-pa-xl">
         <div class="row items-center justify-between q-gutter-lg">
           <div>
-            <p class="eyebrow text-primary">Ihr Patientenbereich</p>
-            <h2 class="section-title q-mb-sm">Der nächste Schritt darf einfach sein.</h2>
+            <p class="eyebrow text-primary">{{ $t('home.portal.eyebrow') }}</p>
+            <h2 class="section-title q-mb-sm">{{ $t('home.portal.title') }}</h2>
             <p class="muted q-mb-none">
-              Termine anfragen und Ihre nächsten Besuche im Blick behalten.
+              {{ $t('home.portal.text') }}
             </p>
           </div>
           <q-btn
@@ -161,7 +157,7 @@ const demo = useDemoStore()
             unelevated
             no-caps
             to="/anmelden"
-            label="Zum Patientenbereich"
+            :label="$t('home.portal.link')"
             icon-right="arrow_forward"
           />
         </div>

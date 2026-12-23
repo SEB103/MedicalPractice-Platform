@@ -1,0 +1,54 @@
+# ADR 0006: Interface texts in the database, English source, German default
+
+Status: accepted (2026-12-23)
+
+## Context
+
+The website had German interface text written directly into components. The practice wants to
+change wording without a developer, and the site needs English next to German. Practice-edited
+text may contain characters such as `@`, `|`, `{` or `}` (e-mail addresses, opening hours).
+
+## Options
+
+1. **Own small text module, texts in a Django model, catalog files in the repository** - plain
+   `{name}` placeholders only, nothing else is special; the practice edits texts in the admin.
+2. vue-i18n with message files - widely used, but its message syntax treats `@`, `|`, `{`, `}` as
+   syntax, so a practice edit like an e-mail address can break a text; it also adds a dependency
+   for features we do not need.
+3. Django gettext for the website too - fits the admin, but `.po` files need a developer and a
+   deployment for every wording change.
+
+## Decision
+
+Option 1.
+
+- **Keys, not text, in code.** Components call `$t('area.page.element')` (or `t()` in scripts,
+  `$tn()` for plural forms with `.one`/`.other`). ESLint (`@intlify/vue-i18n/no-raw-text`) fails on
+  text written into templates.
+- **Catalog** `i18n/catalog/en.json` (source) and `de.json` (translation), same keys and placeholders
+  (checked by `frontend/tests/i18n.test.ts`). English is the source because it is the stable
+  reference for keys and future translations; **German is the default site language**.
+- **Database.** The `texts` app stores one row per key and language. `migrate` (and
+  `manage.py sync_texts`) adds new keys and updates texts the practice has not edited; edited texts
+  are kept and obsolete keys are reported, not deleted. Praxisleitung edits texts in
+  "Einstellungen → Texte der Website" (filter by language, section, untranslated, edited); a text
+  must keep the placeholders of the English source.
+- **API.** `GET /api/v1/texts/?lang=de|en` (public, no personal data) returns all texts of a
+  language, English filling gaps, with an ETag and five minutes of caching.
+- **Website.** At start the website loads the stored language (localStorage
+  `medicalpractice-language`, otherwise German; browser settings are ignored so the practice's
+  default holds), falls back to the bundled catalog if the API fails or in the static demo, and
+  switches Quasar's own labels and `<html lang>`. Lookup: chosen language, then English, then the key.
+  Requests send `X-Language`; known API error codes (`errors.api.<code>`) are shown from the catalog.
+- **Not covered here:** e-mails, calendar files and server error messages (stage E4), admin labels
+  (gettext with a German `.po`, stage E6), practice content in the CMS (EN/DE fields, stage E5). Demo
+  content in `frontend/src/mocks/` stays German until E5.
+
+## Consequences
+
+- Every new interface text needs a key in both catalog files; the test and the lint rule catch
+  missing keys and raw text.
+- Changing a catalog text in the repository reaches the database only for texts the practice has
+  not edited; texts the practice edited stay as they are.
+- A third language needs an entry in `LANGUAGES`, a catalog file, a Quasar language pack and the
+  switch; no code changes in components.

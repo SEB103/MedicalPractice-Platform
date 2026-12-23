@@ -1,3 +1,4 @@
+import { hasText, language, t } from '../i18n'
 /** Minimal same-origin JSON client for /api/v1/ (session cookie + CSRF header). */
 export class ApiError extends Error {
   constructor(
@@ -8,6 +9,17 @@ export class ApiError extends Error {
   ) {
     super(message)
   }
+}
+
+/**
+ * Error from a non-2xx response. A text for the error code (errors.api.<code> in the catalog) wins over
+ * the server's message, so known errors read in the visitor's language.
+ */
+function apiError(status: number, data: Record<string, unknown>): ApiError {
+  const code = typeof data.code === 'string' ? data.code : 'error'
+  const server = typeof data.message === 'string' && data.message ? data.message : ''
+  const message = hasText(`errors.api.${code}`) ? t(`errors.api.${code}`) : server || t('errors.generic')
+  return new ApiError(status, code, message, (data.fields as Record<string, string[]>) ?? {})
 }
 
 const BASE = '/api/v1/'
@@ -34,27 +46,22 @@ export async function api<T>(
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
+        // The server answers in the visitor's language once its messages are translated (stage E4).
+        'X-Language': language.value,
         ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(method !== 'GET' ? { 'X-CSRFToken': csrfToken() } : {}),
       },
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
     })
   } catch {
-    throw new ApiError(0, 'network_error', 'Keine Verbindung zur Praxis. Bitte versuchen Sie es erneut.')
+    throw new ApiError(0, 'network_error', t('errors.network'))
   } finally {
     clearTimeout(timer)
   }
   if (response.status === 204) return undefined as T
   const data = (await response.json().catch(() => ({}))) as Record<string, unknown>
   if (!response.ok)
-    throw new ApiError(
-      response.status,
-      typeof data.code === 'string' ? data.code : 'error',
-      typeof data.message === 'string' && data.message
-        ? data.message
-        : 'Die Anfrage konnte nicht verarbeitet werden.',
-      (data.fields as Record<string, string[]>) ?? {},
-    )
+    throw apiError(response.status, data)
   return data as T
 }
 

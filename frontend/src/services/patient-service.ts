@@ -4,6 +4,8 @@ import { useDemoStore } from '../stores/demo'
 import { cancelBooking, createBooking } from './appointments'
 import { apiMode } from '../config/api'
 import { appointmentsApi } from './api'
+import { ApiError } from './http'
+import { t } from '../i18n'
 
 function useHttpPatientService(): PatientService {
   const demo = useDemoStore()
@@ -14,9 +16,9 @@ function useHttpPatientService(): PatientService {
   return {
     list: refresh,
     async book(input, replaceId) {
-      if (!input.serviceId) throw new Error('Bitte wählen Sie eine Terminart.')
+      if (!input.serviceId) throw new Error(t('booking.errors.choose_service'))
       const slot = demo.availability[input.serviceId]?.[input.date]?.find((s) => s.time === input.time)
-      if (!slot) throw new Error('Der Termin ist nicht mehr verfügbar. Bitte wählen Sie eine andere Uhrzeit.')
+      if (!slot) throw new Error(t('errors.slot_unavailable'))
       const created = replaceId
         ? await appointmentsApi.reschedule(replaceId, slot.start)
         : await appointmentsApi.book(input.serviceId, slot.start)
@@ -36,7 +38,7 @@ export function usePatientService(): PatientService {
   async function ready() {
     await new Promise((resolve) => setTimeout(resolve, 250))
     if (demo.state.role !== 'approved')
-      throw new Error('Bitte melden Sie sich als freigegebener Demopatient an.')
+      throw new Error(t('demo.errors.sign_in_approved'))
     if (demo.failNext) {
       demo.failNext = false
       throw new Error('Simulierter Verbindungsfehler. Bitte versuchen Sie es erneut.')
@@ -54,7 +56,7 @@ export function usePatientService(): PatientService {
         profile !== demo.state.theme ||
         (input.practiceProfile && input.practiceProfile !== profile)
       )
-        throw new Error('Das Praxisprofil wurde geändert. Bitte wählen Sie Ihre Terminart erneut.')
+        throw new Error(t('demo.errors.profile_changed'))
       const original = replaceId
         ? demo.state.appointments.find((a) => a.id === replaceId)
         : undefined
@@ -63,15 +65,14 @@ export function usePatientService(): PatientService {
         : demo.practice.services.find((s) => s.title === input.service)
       const legacy = !input.serviceId && original?.service === input.service
       if (!selected && !legacy)
-        throw new Error('Diese Terminart gehört nicht zum aktuellen Praxisprofil.')
+        throw new Error(t('demo.errors.service_not_in_profile'))
       const normalized = selected
         ? { ...input, serviceId: selected.id, service: selected.title, practiceProfile: profile }
         : input
       if (demo.conflictNext) {
         demo.conflictNext = false
-        throw new Error(
-          'Der gewählte Termin wurde inzwischen vergeben (simulierter Konflikt). Bitte wählen Sie eine andere Uhrzeit.',
-        )
+        // Same code as the server's 409 (appointments.services.SlotUnavailable).
+        throw new ApiError(409, 'slot_unavailable', t('demo.errors.slot_conflict'))
       }
       const id = crypto.randomUUID()
       demo.state.appointments = createBooking(demo.state.appointments, normalized, id, replaceId)

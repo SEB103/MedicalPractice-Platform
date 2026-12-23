@@ -537,6 +537,38 @@ paths:
                 items:
                   $ref: '#/components/schemas/Service'
           description: ''
+  /api/v1/texts/:
+    get:
+      operationId: texts_retrieve
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - de
+          - en
+        description: Language; default German.
+      tags:
+      - texts
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Texts'
+          description: ''
+        '304':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
 components:
   schemas:
     AccountDelete:
@@ -682,6 +714,14 @@ components:
           type: string
       required:
       - token
+    LanguageEnum:
+      enum:
+      - en
+      - de
+      type: string
+      description: |-
+        * `en` - en
+        * `de` - de
     Login:
       type: object
       properties:
@@ -973,6 +1013,23 @@ components:
         * `approved` - Freigegeben
         * `rejected` - Abgelehnt
         * `blocked` - Gesperrt
+    Texts:
+      type: object
+      properties:
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+        version:
+          type: string
+          description: Changes whenever a text changes (also the ETag).
+        texts:
+          type: object
+          additionalProperties:
+            type: string
+          description: Text key -> text.
+      required:
+      - language
+      - texts
+      - version
     WeeklyWindow:
       type: object
       properties:

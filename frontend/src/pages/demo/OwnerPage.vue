@@ -12,9 +12,11 @@ import {
 } from '../../services/appearance'
 import DemoToolbar from '../../components/DemoToolbar.vue'
 import PageHeading from '../../components/PageHeading.vue'
+import { t } from '../../i18n'
 const owner = useAppearanceStore()
 const draft = ref<Appearance>({ ...owner.config })
 const message = ref('')
+const paletteChoices = computed(() => paletteOptions.map((o) => ({ label: t(o.labelKey), value: o.value })))
 const valid = computed(
   () => draft.value.palette !== 'custom' || validHex(draft.value.customPrimary),
 )
@@ -39,9 +41,9 @@ function previewStyle(dark: boolean) {
     pflaume: ['#fbf6f1', '#493648', '#6d5d6b', '#251f29', '#f4edf5', '#d1bfd2'],
     stahlblau: ['#f3f6f8', '#263e51', '#52677a', '#192530', '#edf4fa', '#bed0df'],
   }
-  const t = customTokens(draft.value.customPrimary, dark)
+  const tokens = customTokens(draft.value.customPrimary, dark)
   const p = draft.value.palette === 'custom' ? null : palettes[draft.value.palette]
-  return { background: p ? p[dark ? 3 : 0] : t.surface, color: p ? p[dark ? 4 : 1] : t.ink }
+  return { background: p ? p[dark ? 3 : 0] : tokens.surface, color: p ? p[dark ? 4 : 1] : tokens.ink }
 }
 function apply() {
   if (!valid.value) return
@@ -51,24 +53,23 @@ function apply() {
       ? draft.value.customPrimary
       : defaults().customPrimary,
   }
-  message.value = 'Farben lokal angewendet.'
+  message.value = t('owner.applied')
 }
 function reset() {
   owner.reset()
   draft.value = { ...owner.config }
-  message.value = 'Standardfarben wiederhergestellt.'
+  message.value = t('owner.reset_done')
 }
 </script>
 <template>
   <q-page class="page-space">
     <div class="content-width">
       <PageHeading
-        title="Erscheinungsbild → Farbgestaltung"
-        description="Demonstration für Praxisinhaber und autorisierte Administratoren."
+        :title="$t('owner.title')"
+        :description="$t('owner.description')"
       />
       <q-banner rounded class="q-mb-lg">
-        Entwicklungswerkzeug, keine geschützte Administration. Änderungen gelten nur in diesem
-        Browser. Im späteren Backend sind Eigentümerrechte erforderlich.
+        {{ $t('owner.dev_tool') }}
       </q-banner>
       <div class="row q-col-gutter-xl">
         <div class="col-12 col-md-5">
@@ -77,17 +78,17 @@ function reset() {
             outlined
             emit-value
             map-options
-            :options="paletteOptions"
-            label="Farbpalette"
+            :options="paletteChoices"
+            :label="$t('owner.palette')"
           />
           <template v-if="draft.palette === 'custom'">
             <q-input
               v-model="draft.customPrimary"
               outlined
-              label="Primärfarbe (HEX)"
+              :label="$t('owner.primary')"
               class="q-mt-md"
               :error="!valid"
-              error-message="Bitte sechs HEX-Zeichen eingeben, z. B. #356653."
+              :error-message="$t('owner.primary_invalid')"
             />
             <q-color
               v-model="draft.customPrimary"
@@ -98,8 +99,7 @@ function reset() {
               style="max-width: 100%"
             />
             <p class="muted q-mt-md">
-              Sehr helle oder dunkle Farben werden für lesbare Texte und Schaltflächen angepasst.
-              Hell und Dunkel erhalten eigene Kontrastwerte.
+              {{ $t('owner.contrast_note') }}
             </p>
           </template>
           <div class="row q-gutter-sm q-mt-lg">
@@ -107,22 +107,18 @@ function reset() {
               color="primary"
               unelevated
               no-caps
-              label="Farben anwenden"
+              :label="$t('owner.apply')"
               :disable="!valid"
               @click="apply"
             />
-            <q-btn flat no-caps label="Standardfarben wiederherstellen" @click="reset" />
+            <q-btn flat no-caps :label="$t('owner.reset')" @click="reset" />
           </div>
           <p role="status" class="q-mt-md">
-            {{
-              owner.storageAvailable
-                ? message
-                : 'Browserspeicher nicht verfügbar. Änderungen gelten nur bis zum Neuladen.'
-            }}
+            {{ owner.storageAvailable ? message : $t('owner.no_storage') }}
           </p>
         </div>
         <div class="col-12 col-md-7">
-          <h2 class="text-h6">Vorschau · Hell und Dunkel</h2>
+          <h2 class="text-h6">{{ $t('owner.preview') }}</h2>
           <div
             v-for="sample in samples"
             :key="String(sample.dark)"
@@ -131,22 +127,22 @@ function reset() {
             :class="{ 'body--dark': sample.dark }"
             :style="previewStyle(sample.dark)"
           >
-            <h3 class="text-h6">{{ sample.dark ? 'Dunkel' : 'Hell' }}</h3>
-            <p>Ihre nächste Behandlung in Ruhe planen.</p>
+            <h3 class="text-h6">{{ sample.dark ? $t('common.display.dark') : $t('common.display.light') }}</h3>
+            <p>{{ $t('owner.sample_text') }}</p>
             <q-btn
               no-caps
               unelevated
-              label="Termin vereinbaren"
+              :label="$t('common.action.book')"
               :style="{ background: sample.tokens.primary, color: sample.tokens['primary-on'] }"
             />
             <p class="q-mt-md q-mb-none" :style="{ color: sample.tokens.muted }">
-              Die medizinischen Inhalte bleiben unverändert.
+              {{ $t('owner.sample_muted') }}
             </p>
           </div>
         </div>
       </div>
       <q-separator class="q-my-xl" />
-      <h2 class="text-h6">Entwicklungswerkzeuge</h2>
+      <h2 class="text-h6">{{ $t('owner.dev_tools') }}</h2>
       <DemoToolbar />
     </div>
   </q-page>

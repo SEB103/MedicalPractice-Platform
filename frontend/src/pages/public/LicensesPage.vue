@@ -34,18 +34,16 @@ onMounted(async () => {
   <q-page class="page-space">
     <div class="content-width article-copy">
       <PageHeading
-        title="Lizenzen & Technologien"
-        eyebrow="Rechtliche Informationen"
-        description="Diese Website beruht auf Open-Source-Software. Wir danken allen Beteiligten."
+        :title="$t('legal.hub.page.licenses.title')"
+        :eyebrow="$t('legal.links.nav_label')"
+        :description="$t('licenses.description')"
       />
-      <h2>Im Browser ausgeführte Software</h2>
+      <h2>{{ $t('licenses.browser.title') }}</h2>
       <p class="muted">
-        Folgende Pakete sind in den Programmcode dieser Website eingebaut, der an Ihren Browser
-        übertragen wird. Die Lizenztexte sind vollständig wiedergegeben.
+        {{ $t('licenses.browser.text') }}
       </p>
       <q-banner v-if="unavailable" rounded class="q-mb-md">
-        Die Lizenzliste wird beim Erstellen der Website erzeugt und ist in der Entwicklungsansicht
-        nicht verfügbar.
+        {{ $t('licenses.unavailable') }}
       </q-banner>
       <q-inner-loading :showing="!licenses && !unavailable" />
       <q-list v-if="licenses" bordered separator class="rounded-borders q-mb-xl">
@@ -55,13 +53,12 @@ onMounted(async () => {
           :label="`${item.name} ${item.version}`"
           :caption="item.license"
         >
-          <pre class="license-text q-pa-md q-ma-none">{{ item.text || 'Kein Lizenztext im Paket enthalten.' }}</pre>
+          <pre class="license-text q-pa-md q-ma-none">{{ item.text || $t('licenses.no_text') }}</pre>
         </q-expansion-item>
       </q-list>
-      <h2>Software auf dem Server</h2>
+      <h2>{{ $t('licenses.server.title') }}</h2>
       <p class="muted">
-        Diese Programme laufen nur auf dem Server der Praxis und werden nicht an Ihren Browser
-        übertragen.
+        {{ $t('licenses.server.text') }}
       </p>
       <q-list bordered separator class="rounded-borders q-mb-xl">
         <q-item v-for="item in server" :key="item.name">
@@ -69,7 +66,7 @@ onMounted(async () => {
           <q-item-section side>{{ item.license }}</q-item-section>
         </q-item>
       </q-list>
-      <q-btn flat no-caps icon="arrow_back" to="/rechtliches" label="Zur Übersicht Rechtliches" />
+      <q-btn flat no-caps icon="arrow_back" to="/rechtliches" :label="$t('legal.back_to_hub')" />
     </div>
   </q-page>
 </template>

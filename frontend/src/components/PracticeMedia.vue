@@ -23,7 +23,7 @@ withDefaults(
       <template #error>
         <div class="absolute-full media-placeholder">
           <q-icon name="image_not_supported" size="40px" />
-          <span>Bild derzeit nicht verfügbar</span>
+          <span>{{ $t('media.unavailable') }}</span>
         </div>
       </template>
     </q-img>
@@ -31,11 +31,11 @@ withDefaults(
       v-else
       class="media-placeholder portrait-placeholder"
       role="img"
-      aria-label="Platzhalter für das spätere Porträt von Dr. Anna Linden"
+      :aria-label="$t('media.portrait_placeholder_label')"
     >
       <q-icon name="person_outline" size="88px" />
-      <span>Dr. Anna Linden</span>
-      <small>Porträt wird ergänzt · fiktives Demoprofil</small>
+      <span>{{ $t('brand.doctor_name') }}</span>
+      <small>{{ $t('media.portrait_pending') }}</small>
     </div>
     <figcaption v-if="caption && asset?.caption" class="text-caption muted q-mt-sm">
       {{ asset.caption }}
