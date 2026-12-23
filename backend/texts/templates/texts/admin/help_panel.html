@@ -1,0 +1,7 @@
+{% load i18n texts %}<div class="mp-help__head">
+    <h2 id="mp-help-title" class="mp-help__title" tabindex="-1">{% text title_key %}</h2>
+    <button type="button" class="button button-small button-secondary mp-help__close" data-mp-help-close>{% translate "Close" %}</button>
+</div>
+<div class="mp-help__body">{% text body_key as body %}{{ body|helptext }}</div>
+<p class="mp-help__more"><a href="{% url 'admin_handbook' %}#help-{{ topic }}">{% translate "Open the practice handbook" %}</a></p>
+<p class="mp-help__hint">{% translate "F1 opens this help on every screen, Esc closes it." %}</p>

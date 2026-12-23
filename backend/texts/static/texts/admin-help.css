@@ -1,0 +1,43 @@
+/* Admin help panel (texts/admin-help.js) and practice handbook. */
+.mp-help-open {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 90;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--w-color-surface-page, #fff);
+  color: var(--w-color-text-link-default, #356653);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+.mp-help-open:focus-visible { outline: 3px solid var(--w-color-focus, #2b6cb0); outline-offset: 2px; }
+.mp-help {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  width: min(26rem, 100vw);
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+  background: var(--w-color-surface-page, #fff);
+  color: var(--w-color-text-context, #1f1f1f);
+  border-left: 1px solid var(--w-color-border-furniture, #ccc);
+  box-shadow: -4px 0 12px rgb(0 0 0 / 0.15);
+}
+.mp-help[hidden] { display: none; }
+.mp-help__head { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; }
+.mp-help__title { margin: 0; font-size: 1.25rem; }
+.mp-help__title:focus { outline: none; }
+.mp-help__title:focus-visible { outline: 2px solid var(--w-color-focus, #2b6cb0); }
+.mp-help__body ul, .mp-handbook ul { padding-left: 1.25rem; list-style: disc; }
+.mp-help__hint { font-size: 0.875rem; color: var(--w-color-text-meta, #555); }
+.mp-handbook { max-width: 48rem; }
+.mp-handbook section { margin-top: 2rem; }
+.mp-handbook nav ol { padding-left: 1.25rem; list-style: decimal; }
+@media print { .mp-help-open, .mp-help { display: none; } }

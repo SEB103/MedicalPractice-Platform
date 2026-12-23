@@ -15,8 +15,12 @@ class Service(models.Model):
     title = models.CharField(_("Label"), max_length=120)
     description = models.TextField(_("Description"), blank=True)
     icon = models.CharField(_("Icon (Material Icons)"), max_length=60, blank=True)
-    duration_minutes = models.PositiveSmallIntegerField(_("Duration (minutes)"), default=30)
-    is_active = models.BooleanField(_("Bookable"), default=True)
+    duration_minutes = models.PositiveSmallIntegerField(
+        _("Duration (minutes)"), default=30, help_text=_("How long the appointment blocks the calendar.")
+    )
+    is_active = models.BooleanField(
+        _("Bookable"), default=True, help_text=_("Only bookable appointment types appear on the website.")
+    )
     sort_order = models.PositiveSmallIntegerField(_("Order"), default=0)
     introduction = models.TextField(_("Detail page: introduction"), blank=True)
     sections = StreamField(
@@ -133,11 +137,21 @@ class SpecialHours(models.Model):
 
 @register_setting(icon="date")
 class ScheduleSettings(BaseGenericSetting):
-    slot_step_minutes = models.PositiveSmallIntegerField(_("Grid (minutes)"), default=15)
-    buffer_minutes = models.PositiveSmallIntegerField(_("Break after an appointment (minutes)"), default=10)
-    horizon_days = models.PositiveSmallIntegerField(_("Bookable up to (days ahead)"), default=90)
+    slot_step_minutes = models.PositiveSmallIntegerField(
+        _("Grid (minutes)"), default=15, help_text=_("Start times are offered in these steps, e.g. 15 = 8:00, 8:15, 8:30.")
+    )
+    buffer_minutes = models.PositiveSmallIntegerField(
+        _("Break after an appointment (minutes)"),
+        default=10,
+        help_text=_("Kept free after every appointment, e.g. for tidying up or notes."),
+    )
+    horizon_days = models.PositiveSmallIntegerField(
+        _("Bookable up to (days ahead)"), default=90, help_text=_("Patients cannot request appointments further ahead.")
+    )
     max_open_requests = models.PositiveSmallIntegerField(
-        _("Max. open requests per patient"), default=3
+        _("Max. open requests per patient"),
+        default=3,
+        help_text=_("Unconfirmed requests one patient may have at the same time."),
     )
     reminder_days_before = models.PositiveSmallIntegerField(
         _("Appointment reminder (days before)"),
