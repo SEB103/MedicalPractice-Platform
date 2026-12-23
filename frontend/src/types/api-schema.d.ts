@@ -578,7 +578,10 @@ export interface components {
             description?: string;
             /** Icon (Material Icons) */
             icon?: string;
-            /** Dauer (Minuten) */
+            /**
+             * Dauer (Minuten)
+             * @description So lange belegt der Termin den Kalender.
+             */
             duration_minutes?: number;
         };
         SpecialHours: {

@@ -1003,6 +1003,7 @@ components:
           maximum: 32767
           minimum: 0
           title: Dauer (Minuten)
+          description: So lange belegt der Termin den Kalender.
       required:
       - id
       - title
