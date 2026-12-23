@@ -1,1 +1,1 @@
-Bei Fragen erreichen Sie uns{% if practice_phone %} telefonisch unter {{ practice_phone }}{% else %} telefonisch in der Praxis{% endif %}.
+{% load texts %}{% if practice_phone %}{% text "email.common.contact_phone" phone=practice_phone %}{% else %}{% text "email.common.contact_practice" %}{% endif %}

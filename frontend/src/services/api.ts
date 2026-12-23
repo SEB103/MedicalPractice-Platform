@@ -72,7 +72,7 @@ export const authApi = {
       method: 'POST',
       body: { uid, token, new_password: newPassword },
     }),
-  updateContact: (contact: Schemas['PatchedPatientMe']) =>
+  updateContact: (contact: Schemas['PatchedMeUpdate']) =>
     api<MeDto>('me/', { method: 'PATCH', body: contact }),
   changePassword: (currentPassword: string, newPassword: string) =>
     api<void>('me/password/', {

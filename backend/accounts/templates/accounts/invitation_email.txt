@@ -1,12 +1,13 @@
-Guten Tag,
+{% load texts %}{% autoescape off %}{% text "email.common.greeting" %}
 
-Ihre Praxis lädt Sie ein, Ihr Patientenkonto auf der Website zu nutzen. Dort sehen Sie Ihre Termine und können neue Termine anfragen, verschieben oder absagen.
+{% text "email.invitation.body" %}
 
-Legen Sie über den folgenden Link Ihr Passwort fest:
+{% text "email.invitation.set_password" %}
 
 {{ frontend_base_url }}/#/einladung?token={{ token }}
 
-Der Link ist 7 Tage gültig und kann einmal verwendet werden. Falls Sie kein Konto möchten, können Sie diese E-Mail ignorieren.
+{% text "email.invitation.validity" %}
 
-Bitte antworten Sie nicht auf diese E-Mail.
-Ihr Praxisteam
+{% text "email.common.no_reply" %}
+{% text "email.common.signature" %}
+{% endautoescape %}

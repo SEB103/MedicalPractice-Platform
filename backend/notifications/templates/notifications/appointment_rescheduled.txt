@@ -1,8 +1,8 @@
-{% extends "notifications/base.txt" %}
-{% block body %}die Praxis hat Ihren Termin verschoben.
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.appointment_rescheduled.body" %}
 
-Bisher: {{ old_start|date:"l, j. F Y" }} um {{ old_start|date:"H:i" }} Uhr
-Neu: {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr
+{% text "email.appointment_rescheduled.before" date=old_start|textdate:"email.format.date" time=old_start|textdate:"email.format.time" %}
+{% text "email.appointment_rescheduled.after" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}
 
-Mit der angehängten Datei wird der Termin in Ihrem Kalender aktualisiert.
+{% text "email.appointment_rescheduled.ics" %}
 {% endblock %}

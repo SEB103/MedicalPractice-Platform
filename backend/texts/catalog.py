@@ -89,8 +89,13 @@ def texts_for(language: str) -> tuple[str, dict[str, str]]:
 
 
 def t(key: str, language: str | None = None, **params) -> str:
-    """Text for ``key``; ``{name}`` placeholders are filled only from ``params``."""
-    _, texts = texts_for(language or settings.DEFAULT_SITE_LANGUAGE)
+    """Text for ``key`` in ``language`` (default: the active language, see ``config.language``).
+
+    ``{name}`` placeholders are filled only from ``params``.
+    """
+    from config.language import active_language
+
+    _, texts = texts_for(language or active_language())
     value = texts.get(key, key)
     if not params:
         return value

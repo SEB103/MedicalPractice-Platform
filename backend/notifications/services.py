@@ -14,7 +14,9 @@ from django.template.loader import render_to_string
 from django.utils import timezone, translation
 
 from cms.models import FirstVisit, PracticeContact
+from config.language import patient_language
 from patients.models import Patient
+from texts.catalog import t
 
 from . import ics
 
@@ -23,16 +25,16 @@ logger = logging.getLogger(__name__)
 # Confirmations of a new patient's appointment repeat the first-visit hint ("Erstbesuch").
 FIRST_VISIT_KINDS = {"appointment_confirmed", "appointment_booked"}
 
-SUBJECTS = {
-    "registration_approved": "Ihre Registrierung ist freigegeben",
-    "registration_rejected": "Zu Ihrer Registrierung",
-    "appointment_confirmed": "Ihr Termin ist bestätigt",
-    "appointment_declined": "Zu Ihrer Terminanfrage",
-    "appointment_cancelled": "Ihr Termin wurde abgesagt",
-    "appointment_rescheduled": "Ihr Termin wurde verschoben",
-    "appointment_booked": "Ihr Termin in unserer Praxis",
-    "appointment_reminder": "Erinnerung an Ihren Termin",
-    "appointment_cancelled_by_patient": "Ihre Absage ist eingegangen",
+KINDS = {
+    "registration_approved",
+    "registration_rejected",
+    "appointment_confirmed",
+    "appointment_declined",
+    "appointment_cancelled",
+    "appointment_rescheduled",
+    "appointment_booked",
+    "appointment_reminder",
+    "appointment_cancelled_by_patient",
 }
 
 
@@ -61,14 +63,19 @@ def send_now(patient: Patient, kind: str, *, appointment=None, **context) -> Non
     """Render and send one e-mail immediately; raises if sending fails.
 
     With ``appointment``, e-mails about appointments carry a calendar file (``notifications.ics``).
+    Subject, body and calendar file use the patient's language (texts ``email.<kind>.*``, ADR 0006).
     """
+    if kind not in KINDS:
+        raise ValueError(f"Unknown e-mail kind: {kind}")
     # Blocked patients cannot sign in and get the practice's phone number instead of a link.
     context["has_account"] = bool(patient.user and patient.user.is_active)
     if kind in FIRST_VISIT_KINDS and patient.first_visit:
         first_visit = FirstVisit.load()
         context["first_visit"] = {"hint": first_visit.hint, "has_form": first_visit.form_document_id is not None}
-    # Staff may use another admin language or time zone; patients always get German local time.
-    with translation.override(settings.LANGUAGE_CODE), timezone.override(settings.TIME_ZONE):
+    # Staff may use another admin language or time zone; patients get their language, local time.
+    language = patient_language(patient)
+    with translation.override(language), timezone.override(settings.TIME_ZONE):
+        subject = t(f"email.{kind}.subject")
         body = render_to_string(
             f"notifications/{kind}.txt",
             {
@@ -77,10 +84,10 @@ def send_now(patient: Patient, kind: str, *, appointment=None, **context) -> Non
                 "practice_phone": PracticeContact.load().phone,
             },
         )
-    message = EmailMessage(SUBJECTS[kind], body, settings.DEFAULT_FROM_EMAIL, [recipient(patient)])
+    message = EmailMessage(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient(patient)])
     method = ics.method_for(kind, appointment) if appointment is not None else None
     if method:
-        content = ics.calendar_file(appointment, method=method, now=timezone.now())
+        content = ics.calendar_file(appointment, method=method, now=timezone.now(), language=language)
         message.attach(ics.FILENAME, content, f"text/calendar; method={method}")
     message.send()
 

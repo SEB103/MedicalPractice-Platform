@@ -61,6 +61,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "config.language.ApiLanguageMiddleware",
     "django_otp.middleware.OTPMiddleware",
     "accounts.middleware.StaffIdleTimeoutMiddleware",
     "accounts.two_factor.StaffTwoFactorMiddleware",

@@ -40,9 +40,14 @@ Option 1.
   default holds), falls back to the bundled catalog if the API fails or in the static demo, and
   switches Quasar's own labels and `<html lang>`. Lookup: chosen language, then English, then the key.
   Requests send `X-Language`; known API error codes (`errors.api.<code>`) are shown from the catalog.
-- **Not covered here:** e-mails, calendar files and server error messages (stage E4), admin labels
-  (gettext with a German `.po`, stage E6), practice content in the CMS (EN/DE fields, stage E5). Demo
-  content in `frontend/src/mocks/` stays German until E5.
+- **Patient e-mails, calendar files and API messages** (stage E4) use the same texts on the server
+  (`texts.catalog.t`, template tag `{% text "email.<kind>.<part>" %}`; date formats are texts too,
+  `email.format.*`). Each account stores `language`: the website language at registration,
+  invitation and login, and on every switch while signed in (`PATCH /api/v1/me/`). E-mails and
+  calendar files use it; patients without an account get German. API messages follow the request's
+  `X-Language` (German without it).
+- **Not covered here:** admin labels (gettext with a German `.po`, stage E6), practice content in the
+  CMS (EN/DE fields, stage E5). Demo content in `frontend/src/mocks/` stays German until E5.
 
 ## Consequences
 

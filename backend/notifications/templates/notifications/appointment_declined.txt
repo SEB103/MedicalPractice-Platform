@@ -1,7 +1,7 @@
-{% extends "notifications/base.txt" %}
-{% block body %}Ihre Terminanfrage für {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr konnten wir leider nicht bestätigen.{% if has_note %} Einen Hinweis der Praxis finden Sie nach der Anmeldung.{% endif %}{% if replaced %}
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.appointment_declined.body" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}{% if has_note %} {% text "email.appointment_declined.note" %}{% endif %}{% if replaced %}
 
-Ihr bisheriger Termin bleibt abgesagt. Mit der angehängten Datei können Sie ihn aus Ihrem Kalender entfernen.{% endif %}
+{% text "email.appointment_declined.replaced" %}{% endif %}
 {% endblock %}
-{% block account %}Eine andere Zeit können Sie hier anfragen:
+{% block account %}{% text "email.appointment_declined.other_time" %}
 {{ frontend_base_url }}/#/patient/calendar{% endblock %}

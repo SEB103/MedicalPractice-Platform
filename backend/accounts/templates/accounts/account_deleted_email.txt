@@ -1,9 +1,10 @@
-Guten Tag,
+{% load texts %}{% autoescape off %}{% text "email.common.greeting" %}
 
-Ihr Konto auf der Website der Praxis wurde gelöscht. Sie können sich nicht mehr anmelden; Ihre offenen Terminanfragen und künftigen Termine wurden abgesagt.
+{% text "email.account_deleted.body" %}
 {% if record_kept %}
-Ihre Patientenakte und Ihre bisherigen Termine bleiben in der Praxis gespeichert, weil die Praxis gesetzlich zur Aufbewahrung verpflichtet ist. Fragen dazu beantwortet Ihnen die Praxis gern.
+{% text "email.account_deleted.record_kept" %}
 {% else %}
-Ihre Registrierungsdaten wurden ebenfalls gelöscht.
+{% text "email.account_deleted.registration_deleted" %}
 {% endif %}
-Ihr Praxisteam
+{% text "email.common.signature" %}
+{% endautoescape %}

@@ -42,6 +42,7 @@ function mountCard(emailVerified: boolean, status: 'approved' | 'pending') {
   useDemoStore().me = {
     email: 'max@example.invalid',
     email_verified: emailVerified,
+    language: 'de',
     patient: {
       first_name: 'Max',
       last_name: 'Mustermann',

@@ -1,25 +1,34 @@
-"""Uniform API error envelope: ``{"code": str, "message": str, "fields": dict}`` (see ADR 0003)."""
+"""Uniform API error envelope: ``{"code": str, "message": str, "fields": dict}`` (see ADR 0003).
+
+Messages are interface texts (``errors.api.<code>``, ADR 0006) in the visitor's language.
+"""
 
 from rest_framework import exceptions, status
 from rest_framework.views import exception_handler
 
+from texts.catalog import t
 
-class InvalidCredentials(exceptions.APIException):
+
+class TextAPIException(exceptions.APIException):
+    """An API error whose message is the text ``errors.api.<default_code>``."""
+
+    def __init__(self, detail=None, code=None):
+        super().__init__(detail if detail is not None else t(f"errors.api.{self.default_code}"), code)
+
+
+class InvalidCredentials(TextAPIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_code = "invalid_credentials"
-    default_detail = "E-Mail-Adresse oder Passwort ist nicht korrekt."
 
 
-class InvalidToken(exceptions.APIException):
+class InvalidToken(TextAPIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_code = "invalid_token"
-    default_detail = "Der Link ist ungültig oder abgelaufen."
 
 
-class AccountExists(exceptions.APIException):
+class AccountExists(TextAPIException):
     status_code = status.HTTP_409_CONFLICT
     default_code = "account_exists"
-    default_detail = "Für diese Adresse gibt es bereits ein Website-Konto. Bitte melden Sie sich an."
 
 
 def api_exception_handler(exc, context):
@@ -29,9 +38,9 @@ def api_exception_handler(exc, context):
     if isinstance(exc, exceptions.ValidationError):
         data = response.data
         fields = data if isinstance(data, dict) else {"non_field_errors": data}
-        body = {"code": "validation_error", "message": "Bitte prüfen Sie Ihre Eingaben.", "fields": fields}
+        body = {"code": "validation_error", "message": t("errors.api.validation_error"), "fields": fields}
     elif isinstance(exc, (exceptions.NotAuthenticated, exceptions.AuthenticationFailed)):
-        body = {"code": "not_authenticated", "message": "Bitte melden Sie sich an.", "fields": {}}
+        body = {"code": "not_authenticated", "message": t("errors.api.not_authenticated"), "fields": {}}
     else:
         detail = getattr(exc, "detail", "")
         body = {

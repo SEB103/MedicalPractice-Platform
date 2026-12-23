@@ -422,19 +422,21 @@ paths:
           description: ''
     patch:
       operationId: me_partial_update
+      description: Update contact data and reminders (patients) and the language of
+        e-mails (any account).
       tags:
       - me
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PatchedPatientMe'
+              $ref: '#/components/schemas/PatchedMeUpdate'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/PatchedPatientMe'
+              $ref: '#/components/schemas/PatchedMeUpdate'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/PatchedPatientMe'
+              $ref: '#/components/schemas/PatchedMeUpdate'
       security:
       - cookieAuth: []
       responses:
@@ -720,8 +722,8 @@ components:
       - de
       type: string
       description: |-
-        * `en` - en
-        * `de` - de
+        * `en` - English
+        * `de` - Deutsch
     Login:
       type: object
       properties:
@@ -743,6 +745,10 @@ components:
         email_verified:
           type: boolean
           readOnly: true
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          readOnly: true
         patient:
           allOf:
           - $ref: '#/components/schemas/PatientMe'
@@ -751,6 +757,7 @@ components:
       required:
       - email
       - email_verified
+      - language
       - patient
     PasswordChange:
       type: object
@@ -783,8 +790,10 @@ components:
       - new_password
       - token
       - uid
-    PatchedPatientMe:
+    PatchedMeUpdate:
       type: object
+      description: '``PATCH /me/``: patient contact fields and reminders, plus the
+        account''s e-mail language.'
       properties:
         first_name:
           type: string
@@ -828,6 +837,8 @@ components:
         first_visit:
           type: boolean
           readOnly: true
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
     PatientMe:
       type: object
       properties:

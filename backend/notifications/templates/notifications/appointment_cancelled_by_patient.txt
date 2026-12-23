@@ -1,5 +1,5 @@
-{% extends "notifications/base.txt" %}
-{% block body %}Ihre Absage für den Termin am {{ start|date:"l, j. F Y" }} um {{ start|date:"H:i" }} Uhr ist bei uns eingegangen. Der Termin ist storniert.
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.appointment_cancelled_by_patient.body" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}
 
-Mit der angehängten Datei können Sie den Termin aus Ihrem Kalender entfernen.
+{% text "email.common.ics_remove" %}
 {% endblock %}

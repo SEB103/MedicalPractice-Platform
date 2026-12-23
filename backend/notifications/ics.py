@@ -12,6 +12,7 @@ from django.conf import settings
 
 from appointments.models import Appointment
 from cms.models import PracticeContact
+from texts.catalog import t
 
 Method = Literal["PUBLISH", "CANCEL"]
 
@@ -67,11 +68,11 @@ def _utc(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 
-def calendar_file(appointment: Appointment, *, method: Method, now: datetime) -> str:
+def calendar_file(appointment: Appointment, *, method: Method, now: datetime, language: str) -> str:
     contact = PracticeContact.load()
-    description = "Ihre Termine: " + f"{settings.FRONTEND_BASE_URL}/#/patient/appointments"
+    description = t("calendar.appointments", language, url=f"{settings.FRONTEND_BASE_URL}/#/patient/appointments")
     if contact.phone:
-        description = f"Telefon der Praxis: {contact.phone}\n{description}"
+        description = t("calendar.phone", language, phone=contact.phone) + "\n" + description
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -84,7 +85,7 @@ def calendar_file(appointment: Appointment, *, method: Method, now: datetime) ->
         f"SEQUENCE:{int(now.timestamp())}",
         f"DTSTART:{_utc(appointment.start)}",
         f"DTEND:{_utc(appointment.end)}",
-        f"SUMMARY:{_escape('Termin · ' + settings.PRACTICE_NAME)}",
+        f"SUMMARY:{_escape(t('calendar.summary', language, practice=settings.PRACTICE_NAME))}",
         f"DESCRIPTION:{_escape(description)}",
     ]
     if contact.address:

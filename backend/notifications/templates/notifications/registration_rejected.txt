@@ -1,4 +1,4 @@
-{% extends "notifications/base.txt" %}
-{% block body %}die Praxis konnte Ihre Registrierung leider nicht freigeben. Bitte wenden Sie sich direkt an die Praxis.
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.registration_rejected.body" %}
 {% endblock %}
 {% block account %}{% include "notifications/contact.txt" %}{% endblock %}

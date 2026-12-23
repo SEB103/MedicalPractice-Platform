@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -7,6 +8,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from patients.models import Patient
+from texts.catalog import t
 
 MIN_BIRTH_DATE = date(1900, 1, 1)
 
@@ -25,12 +27,12 @@ class RegisterSerializer(serializers.Serializer):
 
     def validate_birth_date(self, value):
         if not MIN_BIRTH_DATE <= value <= timezone.localdate():
-            raise serializers.ValidationError("Bitte geben Sie ein gültiges Geburtsdatum an.")
+            raise serializers.ValidationError(t("errors.api.invalid_birth_date"))
         return value
 
     def validate_privacy_accepted(self, value):
         if value is not True:
-            raise serializers.ValidationError("Bitte bestätigen Sie die Datenschutzhinweise.")
+            raise serializers.ValidationError(t("errors.api.privacy_notice_required"))
         return value
 
     def validate(self, attrs):
@@ -75,15 +77,26 @@ class PatientMeSerializer(serializers.ModelSerializer):
         return patient.account_linked_at is not None
 
 
+class MeUpdateSerializer(PatientMeSerializer):
+    """``PATCH /me/``: patient contact fields and reminders, plus the account's e-mail language."""
+
+    language = serializers.ChoiceField(choices=settings.LANGUAGES, required=False)
+
+    class Meta(PatientMeSerializer.Meta):
+        fields = [*PatientMeSerializer.Meta.fields, "language"]
+
+
 class MeSerializer(serializers.Serializer):
     email = serializers.EmailField(read_only=True)
     email_verified = serializers.BooleanField(read_only=True)
+    language = serializers.ChoiceField(choices=settings.LANGUAGES, read_only=True)
     patient = PatientMeSerializer(read_only=True, allow_null=True)
 
     def to_representation(self, user):
         return {
             "email": user.email,
             "email_verified": user.email_verified_at is not None,
+            "language": user.language,
             "patient": PatientMeSerializer(getattr(user, "patient", None)).data
             if hasattr(user, "patient")
             else None,
@@ -119,7 +132,7 @@ class InvitationAcceptSerializer(serializers.Serializer):
 
     def validate_privacy_accepted(self, value):
         if value is not True:
-            raise serializers.ValidationError("Bitte bestätigen Sie die Datenschutzhinweise.")
+            raise serializers.ValidationError(t("errors.api.privacy_notice_required"))
         return value
 
 
