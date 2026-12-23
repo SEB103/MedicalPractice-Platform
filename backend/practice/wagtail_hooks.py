@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.viewsets.model import ModelViewSet, ModelViewSetGroup
 
+from .admin_setup import SetupPanel, is_practice_lead, setup_checklist
 from .models import Closure, Service, SpecialHours, WeeklyWindow
 
 
@@ -54,3 +55,13 @@ def register_practice_settings():
 @hooks.register("insert_global_admin_css")
 def status_badge_css():
     return format_html('<link rel="stylesheet" href="{}">', static("practice/admin-status.css"))
+
+
+@hooks.register("construct_homepage_panels")
+def add_setup_panel(request, panels):
+    """Open setup steps for the Praxisleitung; nothing once the practice is set up."""
+    if not is_practice_lead(request.user):
+        return
+    items = setup_checklist()
+    if not all(item.done for item in items):
+        panels.insert(0, SetupPanel(items))

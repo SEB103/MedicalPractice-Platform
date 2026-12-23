@@ -1,18 +1,27 @@
-"""Admin editor for interface texts (Praxisleitung): search, filter, edit one language at a time."""
+"""Admin editor for interface texts (Praxisleitung): search, filter, edit one language at a time.
+
+Also the admin help (all staff): the F1 / "?" help panel per screen and the practice handbook.
+"""
 
 import django_filters
 from django import forms
 from django.conf import settings
 from django.db.models import Exists, OuterRef
+from django.shortcuts import render
+from django.templatetags.static import static
+from django.urls import path, reverse
+from django.utils.html import format_html
 from django.utils.text import Truncator
 from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.filters import WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
+from wagtail.admin.menu import MenuItem
 from wagtail.admin.ui.tables import BooleanColumn, Column, TitleColumn
 from wagtail.admin.viewsets.model import ModelViewSet
 
-from .catalog import placeholders
+from . import admin_help
+from .catalog import placeholders, t
 from .models import Text
 
 
@@ -94,3 +103,57 @@ class TextViewSet(ModelViewSet):
 @hooks.register("register_admin_viewset")
 def register_text_viewset():
     return TextViewSet("texts")
+
+
+def help_topic_view(request):
+    """The help panel's content for the admin screen at ``?path=`` (an HTML fragment)."""
+    topic = admin_help.topic_for(request.GET.get("path", ""))
+    context = {"topic": topic, "title_key": admin_help.title_key(topic), "body_key": admin_help.body_key(topic)}
+    return render(request, "texts/admin/help_panel.html", context)
+
+
+def handbook_view(request):
+    chapters = [
+        {"topic": topic, "title": t(admin_help.title_key(topic)), "body": t(admin_help.body_key(topic))}
+        for topic in admin_help.HANDBOOK
+    ]
+    return render(request, "texts/admin/handbook.html", {"chapters": chapters})
+
+
+@hooks.register("register_admin_urls")
+def register_help_urls():
+    # Wagtail wraps these in its admin login and "access admin" permission check.
+    return [
+        path("help/", handbook_view, name="admin_handbook"),
+        path("help/topic/", help_topic_view, name="admin_help_topic"),
+    ]
+
+
+@hooks.register("register_help_menu_item")
+def register_handbook_menu_item():
+    return MenuItem(
+        _("Practice handbook"), reverse("admin_handbook"), name="practice-handbook", icon_name="help", order=100
+    )
+
+
+@hooks.register("construct_help_menu")
+def hide_wagtail_release_links(request, menu_items):
+    """Wagtail's own release notes and editor guide (English, external) do not help the practice."""
+    menu_items[:] = [
+        item for item in menu_items if item.name != "editor-guide" and not item.name.startswith("whats-new-in-wagtail")
+    ]
+
+
+@hooks.register("insert_global_admin_css")
+def help_styles():
+    return format_html('<link rel="stylesheet" href="{}">', static("texts/admin-help.css"))
+
+
+@hooks.register("insert_global_admin_js")
+def help_script():
+    return format_html(
+        '<script src="{}" data-topic-url="{}" data-label="{}" defer></script>',
+        static("texts/admin-help.js"),
+        reverse("admin_help_topic"),
+        _("Help for this page (F1)"),
+    )

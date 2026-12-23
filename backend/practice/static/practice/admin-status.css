@@ -12,3 +12,8 @@
 .mp-status--warning { background: #8a5300; }
 .mp-status--danger { background: #b3261e; }
 .mp-status--neutral { background: #5f6368; }
+
+/* Setup checklist on the admin home page (practice/admin_setup.py). */
+.mp-setup { list-style: none; padding: 0; }
+.mp-setup__item { margin: 0.35rem 0; }
+.mp-setup__item--done { color: var(--w-color-text-meta, #555); }

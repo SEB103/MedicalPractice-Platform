@@ -1,0 +1,15 @@
+{% load i18n %}<section class="w-mb-8" aria-labelledby="mp-setup-title" data-testid="setup-panel">
+    <h2 id="mp-setup-title">{% translate "Setting up the practice" %}</h2>
+    <p>{% blocktranslate with count=open_count %}Open steps: {{ count }}{% endblocktranslate %}</p>
+    <ul class="mp-setup">
+        {% for item in items %}
+            <li class="mp-setup__item{% if item.done %} mp-setup__item--done{% endif %}">
+                {% if item.done %}
+                    <span aria-hidden="true">✓</span> {{ item.label }} <span class="w-sr-only">({% translate "done" %})</span>
+                {% else %}
+                    <span aria-hidden="true">○</span> <a href="{{ item.url }}">{{ item.label }}</a> <span class="w-sr-only">({% translate "open" %})</span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>

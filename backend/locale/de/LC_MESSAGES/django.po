@@ -1083,3 +1083,69 @@ msgid ""
 msgstr ""
 "Optionale Übersetzung zur Information; maßgeblich ist die deutsche Fassung. Englischsprachige "
 "Besucher sehen sie nur, wenn Titel und Abschnitte ausgefüllt sind, sonst die deutsche Seite."
+
+msgid "Help for this page (F1)"
+msgstr "Hilfe zu dieser Seite (F1)"
+
+msgid "Practice handbook"
+msgstr "Praxishandbuch"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Open the practice handbook"
+msgstr "Praxishandbuch öffnen"
+
+msgid "F1 opens this help on every screen, Esc closes it."
+msgstr "F1 öffnet diese Hilfe auf jeder Seite, Esc schließt sie."
+
+msgid "Contents"
+msgstr "Inhalt"
+
+msgid "Enter address, phone and e-mail of the practice"
+msgstr "Adresse, Telefon und E-Mail der Praxis eintragen"
+
+msgid "Enter consultation times"
+msgstr "Sprechzeiten eintragen"
+
+msgid "Make at least one appointment type bookable"
+msgstr "Mindestens eine Terminart buchbar machen"
+
+msgid "Complete and review the legal pages"
+msgstr "Rechtliche Seiten vervollständigen und prüfen"
+
+msgid "Create an account for the reception (Empfang)"
+msgstr "Ein Konto für den Empfang anlegen"
+
+msgid "Every staff member has set up two-factor login"
+msgstr "Alle Mitarbeitenden haben die Zwei-Faktor-Anmeldung eingerichtet"
+
+msgid "Setting up the practice"
+msgstr "Einrichtung der Praxis"
+
+msgid "Open steps: %(count)s"
+msgstr "Offene Schritte: %(count)s"
+
+msgid "done"
+msgstr "erledigt"
+
+msgid "open"
+msgstr "offen"
+
+msgid "Start times are offered in these steps, e.g. 15 = 8:00, 8:15, 8:30."
+msgstr "Anfangszeiten werden in diesen Schritten angeboten, z. B. 15 = 8:00, 8:15, 8:30."
+
+msgid "Kept free after every appointment, e.g. for tidying up or notes."
+msgstr "Bleibt nach jedem Termin frei, z. B. zum Aufräumen oder für Notizen."
+
+msgid "Patients cannot request appointments further ahead."
+msgstr "Weiter im Voraus können Patienten keine Termine anfragen."
+
+msgid "Unconfirmed requests one patient may have at the same time."
+msgstr "Unbestätigte Anfragen, die ein Patient gleichzeitig haben darf."
+
+msgid "How long the appointment blocks the calendar."
+msgstr "So lange belegt der Termin den Kalender."
+
+msgid "Only bookable appointment types appear on the website."
+msgstr "Nur buchbare Terminarten erscheinen auf der Website."

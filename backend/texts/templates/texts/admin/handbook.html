@@ -1,0 +1,22 @@
+{% extends "wagtailadmin/base.html" %}
+{% load i18n texts %}
+{% block titletag %}{% translate "Practice handbook" %}{% endblock %}
+
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title=_("Practice handbook") icon="help" %}
+    <div class="nice-padding mp-handbook">
+        {% text "admin.handbook.intro" as intro %}{{ intro|helptext }}
+        <nav aria-labelledby="mp-handbook-toc">
+            <h2 id="mp-handbook-toc">{% translate "Contents" %}</h2>
+            <ol>
+                {% for chapter in chapters %}<li><a href="#help-{{ chapter.topic }}">{{ chapter.title }}</a></li>{% endfor %}
+            </ol>
+        </nav>
+        {% for chapter in chapters %}
+            <section id="help-{{ chapter.topic }}" aria-labelledby="help-{{ chapter.topic }}-title">
+                <h2 id="help-{{ chapter.topic }}-title">{{ chapter.title }}</h2>
+                {{ chapter.body|helptext }}
+            </section>
+        {% endfor %}
+    </div>
+{% endblock %}
