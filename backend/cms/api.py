@@ -1,13 +1,18 @@
-"""Public, read-only website content for the Quasar frontend (editorial data only, no patient data)."""
+"""Public, read-only website content for the Quasar frontend (editorial data only, no patient data).
+
+Texts follow the visitor's language (``?lang=`` or ``X-Language``; see ``cms.localization``)."""
 
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema
+from django.utils import translation
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.language import site_language, supported
 from practice.models import Service
 
+from .localization import filled, page_language, pick
 from .models import Appearance, FaqItem, FirstVisit, LegalPage, PracticeContact, SiteContent
 
 RENDITIONS = ("width-480", "width-960", "width-1600")
@@ -43,9 +48,9 @@ def first_visit_dto(first_visit: FirstVisit) -> dict:
     """Hint for new patients and the blank questionnaire (download only, never uploaded back)."""
     document = first_visit.form_document
     return {
-        "hint": first_visit.hint,
+        "hint": pick(first_visit, "hint"),
         "form": {
-            "label": first_visit.form_label,
+            "label": pick(first_visit, "form_label"),
             "url": document.url,
             "size_kb": round((document.get_file_size() or 0) / 1024),
         }
@@ -61,70 +66,88 @@ def sections(stream) -> list[dict]:
     ]
 
 
+def faq_dto(item: FaqItem) -> dict:
+    """Question and answer always in the same language."""
+    if translation.get_language() == "en" and filled(item.question_en) and filled(item.answer_en):
+        return {"q": item.question_en, "a": item.answer_en}
+    return {"q": item.question, "a": item.answer}
+
+
+def legal_dto(page: LegalPage) -> dict:
+    language = page_language(page)
+    suffix = "_en" if language == "en" else ""
+    return {
+        "language": language,
+        "title": getattr(page, f"title{suffix}"),
+        "intro": getattr(page, f"intro{suffix}"),
+        "sections": [dict(block.value) for block in getattr(page, f"sections{suffix}")],
+        "reviewed_at": page.reviewed_at.isoformat() if page.reviewed_at else None,
+    }
+
+
 class ContentView(APIView):
     permission_classes = [AllowAny]
 
-    @extend_schema(responses={200: OpenApiTypes.OBJECT})
+    @extend_schema(
+        parameters=[OpenApiParameter("lang", str, enum=["de", "en"], required=False)],
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def get(self, request):
+        language = supported(request.query_params.get("lang")) or site_language(request)
+        with translation.override(language):
+            return Response(self.content(request, language))
+
+    def content(self, request, language: str) -> dict:
         site = SiteContent.load(request_or_site=request)
         contact = PracticeContact.load(request_or_site=request)
         appearance = Appearance.load(request_or_site=request)
-        return Response(
-            {
+        return {
+                "language": language,
                 "site": {
-                    "specialty": site.specialty,
-                    "headline": site.headline,
-                    "intro": site.intro,
+                    "specialty": pick(site, "specialty"),
+                    "headline": pick(site, "headline"),
+                    "intro": pick(site, "intro"),
                     "hero": {
-                        "eyebrow": site.hero_eyebrow,
-                        "lead": site.hero_lead,
-                        "emphasis": site.hero_emphasis,
-                        "note": site.hero_note,
+                        "eyebrow": pick(site, "hero_eyebrow"),
+                        "lead": pick(site, "hero_lead"),
+                        "emphasis": pick(site, "hero_emphasis"),
+                        "note": pick(site, "hero_note"),
                         "image": image_dto(site.hero_image),
                     },
                     "portrait": image_dto(site.portrait),
-                    "values": [dict(block.value) for block in site.values],
-                    "about": sections(site.about),
+                    "values": [dict(block.value) for block in pick(site, "values")],
+                    "about": sections(pick(site, "about")),
                     "gallery": [
                         image_dto(block.value["image"], block.value["caption"])
                         for block in site.gallery
                     ],
                 },
                 "contact": {
-                    "location_label": contact.location_label,
+                    "location_label": pick(contact, "location_label"),
                     "address": contact.address,
                     "address_verified": contact.address_verified,
                     "place_id": contact.place_id,
                     "phone": contact.phone,
-                    "phone_notice": contact.phone_notice,
+                    "phone_notice": pick(contact, "phone_notice"),
                     "email": contact.email,
-                    "telephone_hours": contact.telephone_hours,
+                    "telephone_hours": pick(contact, "telephone_hours"),
                 },
                 "appearance": {
                     "palette": appearance.palette,
                     "custom_primary": appearance.custom_primary,
                 },
                 "first_visit": first_visit_dto(FirstVisit.load(request_or_site=request)),
-                "faq": [{"q": item.question, "a": item.answer} for item in FaqItem.objects.all()],
-                "legal": {
-                    page.slug: {
-                        "title": page.title,
-                        "intro": page.intro,
-                        "sections": [dict(block.value) for block in page.sections],
-                        "reviewed_at": page.reviewed_at.isoformat() if page.reviewed_at else None,
-                    }
-                    for page in LegalPage.objects.all()
-                },
+                "faq": [faq_dto(item) for item in FaqItem.objects.all()],
+                "legal": {page.slug: legal_dto(page) for page in LegalPage.objects.all()},
                 "services": [
                     {
                         "id": str(service.pk),
-                        "introduction": service.introduction,
-                        "sections": sections(service.sections),
+                        "introduction": pick(service, "introduction"),
+                        "sections": sections(pick(service, "sections")),
                         "preparation": [
-                            line.strip() for line in service.preparation.splitlines() if line.strip()
+                            line.strip() for line in pick(service, "preparation").splitlines() if line.strip()
                         ],
                     }
                     for service in Service.objects.filter(is_active=True)
                 ],
             }
-        )

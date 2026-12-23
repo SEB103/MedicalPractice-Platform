@@ -1,4 +1,6 @@
-"""Editable public website content. Empty fields fall back to the prototype texts in the frontend."""
+"""Editable public website content. Empty fields fall back to the prototype texts in the frontend.
+
+Translatable fields have an English twin ``<field>_en`` (see ``cms.localization``)."""
 
 import re
 
@@ -6,14 +8,16 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from wagtail.admin.panels import FieldPanel, HelpPanel, MultiFieldPanel, ObjectList, TabbedInterface
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
 
 from .blocks import GalleryImageBlock, LegalSectionBlock, SectionBlock, ValueBlock
+from .panels import language_tabs
 
 PLACEHOLDER = re.compile(r"\[[^\]]*(ergänzen|eintragen|prüfen)[^\]]*\]", re.IGNORECASE)
 IMAGE_FK = dict(null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
 
 
 @register_setting(icon="home")
@@ -30,24 +34,44 @@ class SiteContent(BaseGenericSetting):
     values = StreamField([("value", ValueBlock())], blank=True, verbose_name=_("Values (home page)"))
     about = StreamField([("section", SectionBlock())], blank=True, verbose_name=_("About me"))
     gallery = StreamField([("image", GalleryImageBlock())], blank=True, verbose_name=_("Practice pictures"))
+    specialty_en = models.CharField(_("Specialty"), max_length=120, blank=True)
+    headline_en = models.CharField(_("Motto"), max_length=160, blank=True)
+    intro_en = models.TextField(_("Introduction (home page)"), blank=True)
+    hero_eyebrow_en = models.CharField(_("Home page: header line"), max_length=120, blank=True)
+    hero_lead_en = models.CharField(_("Home page: title"), max_length=120, blank=True)
+    hero_emphasis_en = models.CharField(_("Home page: highlight"), max_length=120, blank=True)
+    hero_note_en = models.CharField(_("Home page: note below the image"), max_length=160, blank=True)
+    values_en = StreamField([("value", ValueBlock())], blank=True, verbose_name=_("Values (home page)"))
+    about_en = StreamField([("section", SectionBlock())], blank=True, verbose_name=_("About me"))
 
-    panels = [
-        MultiFieldPanel([FieldPanel("specialty"), FieldPanel("headline"), FieldPanel("intro")], _("Practice")),
-        MultiFieldPanel(
-            [
-                FieldPanel("hero_eyebrow"),
-                FieldPanel("hero_lead"),
-                FieldPanel("hero_emphasis"),
-                FieldPanel("hero_note"),
-                FieldPanel("hero_image"),
-            ],
-            _("Home page"),
-        ),
-        FieldPanel("values"),
-        FieldPanel("portrait"),
-        FieldPanel("about"),
-        FieldPanel("gallery"),
-    ]
+    edit_handler = language_tabs(
+        [
+            MultiFieldPanel([FieldPanel("specialty"), FieldPanel("headline"), FieldPanel("intro")], _("Practice")),
+            MultiFieldPanel(
+                [FieldPanel("hero_eyebrow"), FieldPanel("hero_lead"), FieldPanel("hero_emphasis"), FieldPanel("hero_note")],
+                _("Home page"),
+            ),
+            FieldPanel("values"),
+            FieldPanel("about"),
+        ],
+        [
+            MultiFieldPanel(
+                [FieldPanel("specialty_en"), FieldPanel("headline_en"), FieldPanel("intro_en")], _("Practice")
+            ),
+            MultiFieldPanel(
+                [
+                    FieldPanel("hero_eyebrow_en"),
+                    FieldPanel("hero_lead_en"),
+                    FieldPanel("hero_emphasis_en"),
+                    FieldPanel("hero_note_en"),
+                ],
+                _("Home page"),
+            ),
+            FieldPanel("values_en"),
+            FieldPanel("about_en"),
+        ],
+        [FieldPanel("hero_image"), FieldPanel("portrait"), FieldPanel("gallery")],
+    )
 
     class Meta:
         verbose_name = _("Website content")
@@ -65,6 +89,23 @@ class PracticeContact(BaseGenericSetting):
     phone_notice = models.CharField(_("Phone note"), max_length=200, blank=True)
     email = models.EmailField(_("E-mail"), blank=True)
     telephone_hours = models.CharField(_("Phone hours"), max_length=200, blank=True)
+    location_label_en = models.CharField(_("Location name"), max_length=160, blank=True)
+    phone_notice_en = models.CharField(_("Phone note"), max_length=200, blank=True)
+    telephone_hours_en = models.CharField(_("Phone hours"), max_length=200, blank=True)
+
+    edit_handler = language_tabs(
+        [
+            FieldPanel("location_label"),
+            FieldPanel("address"),
+            FieldPanel("address_verified"),
+            FieldPanel("place_id"),
+            FieldPanel("phone"),
+            FieldPanel("phone_notice"),
+            FieldPanel("email"),
+            FieldPanel("telephone_hours"),
+        ],
+        [FieldPanel("location_label_en"), FieldPanel("phone_notice_en"), FieldPanel("telephone_hours_en")],
+    )
 
     class Meta:
         verbose_name = _("Contact")
@@ -94,8 +135,13 @@ class FirstVisit(BaseGenericSetting):
         related_name="+",
     )
     form_label = models.CharField(_("Form name"), max_length=80, default="Anamnesebogen (PDF)")
+    hint_en = models.TextField(_("Hint for the first visit"), blank=True)
+    form_label_en = models.CharField(_("Form name"), max_length=80, blank=True)
 
-    panels = [FieldPanel("hint"), FieldPanel("form_document"), FieldPanel("form_label")]
+    edit_handler = language_tabs(
+        [FieldPanel("hint"), FieldPanel("form_document"), FieldPanel("form_label")],
+        [FieldPanel("hint_en"), FieldPanel("form_label_en")],
+    )
 
     def clean(self):
         document = self.form_document
@@ -135,6 +181,14 @@ class FaqItem(models.Model):
     question = models.CharField(_("Question"), max_length=200)
     answer = models.TextField(_("Answer"))
     sort_order = models.PositiveSmallIntegerField(_("Order"), default=0)
+    question_en = models.CharField(_("Question"), max_length=200, blank=True)
+    answer_en = models.TextField(_("Answer"), blank=True)
+
+    edit_handler = language_tabs(
+        [FieldPanel("question"), FieldPanel("answer")],
+        [FieldPanel("question_en"), FieldPanel("answer_en")],
+        [FieldPanel("sort_order")],
+    )
 
     class Meta:
         verbose_name = _("FAQ entry")
@@ -168,14 +222,39 @@ class LegalPage(models.Model):
     )
     reviewed_by = models.CharField(_("Reviewed by"), max_length=160, blank=True)
     updated_at = models.DateTimeField(_("Changed on"), auto_now=True)
+    title_en = models.CharField(_("Title"), max_length=160, blank=True)
+    intro_en = models.TextField(_("Introduction"), blank=True)
+    sections_en = StreamField([("section", LegalSectionBlock())], blank=True, verbose_name=_("Sections"))
 
-    panels = [
-        FieldPanel("slug"),
-        FieldPanel("title"),
-        FieldPanel("intro"),
-        FieldPanel("sections"),
-        MultiFieldPanel([FieldPanel("reviewed_at"), FieldPanel("reviewed_by")], _("Review")),
-    ]
+    edit_handler = TabbedInterface(
+        [
+            ObjectList(
+                [
+                    FieldPanel("slug"),
+                    FieldPanel("title"),
+                    FieldPanel("intro"),
+                    FieldPanel("sections"),
+                    MultiFieldPanel([FieldPanel("reviewed_at"), FieldPanel("reviewed_by")], _("Review")),
+                ],
+                heading=_("German"),
+            ),
+            ObjectList(
+                [
+                    HelpPanel(
+                        content=_(
+                            "Optional translation for information; the German version is binding. "
+                            "English visitors see it only when title and sections are filled, "
+                            "otherwise the German page."
+                        )
+                    ),
+                    FieldPanel("title_en"),
+                    FieldPanel("intro_en"),
+                    FieldPanel("sections_en"),
+                ],
+                heading=_("English"),
+            ),
+        ]
+    )
 
     @property
     def placeholders_left(self) -> bool:

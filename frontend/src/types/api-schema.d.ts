@@ -569,6 +569,7 @@ export interface components {
             buffer_minutes: number;
             horizon_days: number;
         };
+        /** @description Name and description in the visitor's language (``X-Language``), else the other one. */
         Service: {
             readonly id: number;
             /** Bezeichnung */
@@ -979,7 +980,9 @@ export interface operations {
     };
     content_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: "de" | "en";
+            };
             header?: never;
             path?: never;
             cookie?: never;

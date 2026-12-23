@@ -1,4 +1,4 @@
-import { practices } from '../mocks/practice'
+import { allDemoServices } from '../mocks/practice'
 import { weeklyHours, type WorkingWindow } from './practice-hours'
 export type { WorkingWindow } from './practice-hours'
 export interface ScheduleConfig {
@@ -44,15 +44,13 @@ export function timeLabel(value: number): string {
   return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`
 }
 export function durationFor(service: string): number {
-  const found = Object.values(practices)
-    .flatMap((p) => p.services)
-    .find((s) => s.title === service)
+  const found = allDemoServices().find((s) => s.title === service)
   return found?.durationMinutes ?? 30
 }
 export function isKnownService(service: string): boolean {
   return (
     ['Erstgespräch', 'Verlaufsgespräch', 'Ärztliche Beratung'].includes(service) ||
-    Object.values(practices).some((p) => p.services.some((s) => s.title === service))
+    allDemoServices().some((s) => s.title === service)
   )
 }
 export function closureReason(day: string, config: ScheduleConfig): string | undefined {

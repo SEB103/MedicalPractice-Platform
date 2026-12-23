@@ -28,7 +28,7 @@ def test_content_api_is_public_and_works_with_empty_content():
     response = APIClient().get(reverse("api-content"))
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"site", "contact", "appearance", "first_visit", "faq", "legal", "services"}
+    assert set(body) == {"language", "site", "contact", "appearance", "first_visit", "faq", "legal", "services"}
     assert body["site"]["headline"] == "" and body["faq"] == []
     assert "Mustermann" not in response.content.decode()
 

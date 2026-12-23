@@ -70,6 +70,7 @@ export function applySharedContent(api: ContentDto | null, schedule: ScheduleDto
         sections: page.sections.length ? page.sections : (old?.sections ?? []),
         sources: old?.sources ?? [],
         reviewedAt: page.reviewed_at ?? null,
+        language: page.language ?? 'de',
       }
     }
   }

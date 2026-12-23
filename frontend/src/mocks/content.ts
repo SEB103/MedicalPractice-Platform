@@ -1,7 +1,9 @@
-import { practices } from './practice'
+import { practicesByLanguage } from './practice'
+import type { Language } from '../i18n'
 import type { PracticeTheme } from '../types/domain'
 import type { MediaAsset, PracticeContent } from '../types/content'
 const publicAssetBase = import.meta.env.BASE_URL
+// Fictional demo content (German original; English translation in `english`).
 const definitions = {
   hausarzt: {
     lead: 'Medizin mit Zeit.',
@@ -76,32 +78,84 @@ const definitions = {
     ],
   },
 }
-function createContent(theme: PracticeTheme): PracticeContent {
-  const d = definitions[theme]
-  const image: MediaAsset = {
-    id: theme + '-room',
-    src: d.image,
-    alt: 'Illustration eines hellen Praxisraums mit Sessel und Pflanzen',
-    width: 540,
-    height: 560,
-    caption: 'Praxisatmosphäre · Illustration, keine Aufnahme einer realen Praxis',
-    kind: 'illustration',
-    focalPoint: { x: 50, y: 50 },
-  }
-  return {
-    theme,
-    hero: { lead: d.lead, emphasis: d.emphasis, eyebrow: d.eyebrow, note: d.note, image },
-    portrait: null,
-    gallery: [
-      image,
+type Definition = Omit<(typeof definitions)['hausarzt'], 'image'>
+const english: Record<PracticeTheme, Definition> = {
+  hausarzt: {
+    lead: 'Medicine that takes time.',
+    emphasis: 'For you.',
+    eyebrow: 'Your health. Personally supported.',
+    note: 'Personal. Unhurried. On equal terms.',
+    values: [
       {
-        ...image,
-        id: theme + '-detail',
-        focalPoint: { x: 80, y: 35 },
-        caption: 'Licht und natürliche Materialien · Detail der Illustration',
+        icon: 'favorite_border',
+        title: 'Seen as a whole',
+        text: 'Your questions, your everyday life and your personal situation belong together.',
+      },
+      {
+        icon: 'eco',
+        title: 'Health in everyday life',
+        text: 'Together we find manageable next steps.',
+      },
+      {
+        icon: 'forum',
+        title: 'Clearly explained',
+        text: 'Time for a conversation that leaves room for your questions.',
       },
     ],
-    values: d.values,
+  },
+  psychiatry: {
+    lead: 'A place to arrive.',
+    emphasis: 'Time for you.',
+    eyebrow: 'Psychiatry & psychotherapy',
+    note: 'Confidential. Attentive. At your pace.',
+    values: [
+      {
+        icon: 'forum',
+        title: 'Talk in peace',
+        text: 'A protected setting for whatever is on your mind.',
+      },
+      {
+        icon: 'self_improvement',
+        title: 'Find orientation',
+        text: 'Make sense of experiences and discuss possible next steps.',
+      },
+      {
+        icon: 'spa',
+        title: 'Personally supported',
+        text: 'Your individual situation is at the centre of every conversation.',
+      },
+    ],
+  },
+  gemeinschaft: {
+    lead: 'Well supported.',
+    emphasis: 'Today and tomorrow.',
+    eyebrow: 'A clear view of your health.',
+    note: 'One contact. Clear processes. Personal medicine.',
+    values: [
+      {
+        icon: 'calendar_month',
+        title: 'Clearly organised',
+        text: 'Your requests and upcoming visits at a glance.',
+      },
+      {
+        icon: 'person_outline',
+        title: 'One contact person',
+        text: 'Dr. Anna Linden supports you personally – in this design variant, too.',
+      },
+      {
+        icon: 'route',
+        title: 'Moving on together',
+        text: 'Understand findings and plan the next step.',
+      },
+    ],
+  },
+}
+/** Texts every theme shares. */
+const shared = {
+  de: {
+    alt: 'Illustration eines hellen Praxisraums mit Sessel und Pflanzen',
+    caption: 'Praxisatmosphäre · Illustration, keine Aufnahme einer realen Praxis',
+    detailCaption: 'Licht und natürliche Materialien · Detail der Illustration',
     about: [
       {
         heading: 'Zuhören ist der Anfang.',
@@ -116,40 +170,114 @@ function createContent(theme: PracticeTheme): PracticeContent {
         ],
       },
     ],
-    serviceDetails: practices[theme].services.map((s, i) => ({
+    serviceHeadings: [
+      'Ihr Anliegen verstehen',
+      'Vorausschauend planen',
+      'Zusammenhänge klären',
+      'Den Verlauf im Blick behalten',
+    ],
+    serviceText:
+      'Im persönlichen Gespräch betrachten wir Ihre Fragen und die Informationen, die für Ihr Anliegen wichtig sind. Das weitere Vorgehen wird individuell abgestimmt.',
+    serviceTextPsychiatry:
+      'Das Gespräch bietet Raum für Ihre aktuelle Lebenssituation, Belastungen und persönlichen Ziele. Sie bestimmen mit, welche Themen im Vordergrund stehen.',
+    structureHeading: 'So ist der Termin aufgebaut',
+    structureText:
+      'Zu Beginn klären wir Ihr Anliegen. Anschließend besprechen wir die verfügbaren Informationen, mögliche nächste Schritte und offene Fragen. Eine konkrete Behandlung wird hier nicht zugesagt.',
+    preparation: [
+      'Notieren Sie die Fragen, die Sie besprechen möchten.',
+      'Die Praxis ergänzt vor dem echten Betrieb konkrete Hinweise zu Unterlagen und Vorbereitung.',
+      'Bitte geben Sie in dieser Demo keine medizinischen Informationen ein.',
+    ],
+  },
+  en: {
+    alt: 'Illustration of a bright consulting room with an armchair and plants',
+    caption: 'Practice atmosphere · illustration, not a photo of a real practice',
+    detailCaption: 'Light and natural materials · detail of the illustration',
+    about: [
+      {
+        heading: 'Listening comes first.',
+        paragraphs: [
+          'A good conversation needs attention. At Praxis Linden you can describe your concerns calmly and ask questions. Together we discuss what matters for your situation.',
+        ],
+      },
+      {
+        heading: 'Making decisions together.',
+        paragraphs: [
+          'Clear explanations and a transparent process help you find your way. The next steps are agreed in a personal conversation.',
+        ],
+      },
+    ],
+    serviceHeadings: [
+      'Understanding your concern',
+      'Planning ahead',
+      'Clarifying connections',
+      'Keeping an eye on progress',
+    ],
+    serviceText:
+      'In a personal conversation we look at your questions and the information that matters for your concern. The further approach is agreed individually.',
+    serviceTextPsychiatry:
+      'The conversation leaves room for your current life situation, strains and personal goals. You help decide which topics come first.',
+    structureHeading: 'How the appointment works',
+    structureText:
+      'First we clarify your concern. Then we discuss the available information, possible next steps and open questions. No specific treatment is promised here.',
+    preparation: [
+      'Write down the questions you would like to discuss.',
+      'Before going live, the practice adds specific notes on documents and preparation.',
+      'Please do not enter any medical information in this demo.',
+    ],
+  },
+}
+function createContent(theme: PracticeTheme, lang: Language): PracticeContent {
+  const d = lang === 'en' ? { ...english[theme], image: definitions[theme].image } : definitions[theme]
+  const texts = shared[lang]
+  const image: MediaAsset = {
+    id: theme + '-room',
+    src: d.image,
+    alt: texts.alt,
+    width: 540,
+    height: 560,
+    caption: texts.caption,
+    kind: 'illustration',
+    focalPoint: { x: 50, y: 50 },
+  }
+  return {
+    theme,
+    hero: { lead: d.lead, emphasis: d.emphasis, eyebrow: d.eyebrow, note: d.note, image },
+    portrait: null,
+    gallery: [
+      image,
+      {
+        ...image,
+        id: theme + '-detail',
+        focalPoint: { x: 80, y: 35 },
+        caption: texts.detailCaption,
+      },
+    ],
+    values: d.values,
+    about: texts.about,
+    serviceDetails: practicesByLanguage[lang][theme].services.map((s, i) => ({
       id: s.id,
       introduction: s.description,
       sections: [
         {
-          heading: [
-            'Ihr Anliegen verstehen',
-            'Vorausschauend planen',
-            'Zusammenhänge klären',
-            'Den Verlauf im Blick behalten',
-          ][i]!,
-          paragraphs: [
-            theme === 'psychiatry'
-              ? 'Das Gespräch bietet Raum für Ihre aktuelle Lebenssituation, Belastungen und persönlichen Ziele. Sie bestimmen mit, welche Themen im Vordergrund stehen.'
-              : 'Im persönlichen Gespräch betrachten wir Ihre Fragen und die Informationen, die für Ihr Anliegen wichtig sind. Das weitere Vorgehen wird individuell abgestimmt.',
-          ],
+          heading: texts.serviceHeadings[i]!,
+          paragraphs: [theme === 'psychiatry' ? texts.serviceTextPsychiatry : texts.serviceText],
         },
-        {
-          heading: 'So ist der Termin aufgebaut',
-          paragraphs: [
-            'Zu Beginn klären wir Ihr Anliegen. Anschließend besprechen wir die verfügbaren Informationen, mögliche nächste Schritte und offene Fragen. Eine konkrete Behandlung wird hier nicht zugesagt.',
-          ],
-        },
+        { heading: texts.structureHeading, paragraphs: [texts.structureText] },
       ],
-      preparation: [
-        'Notieren Sie die Fragen, die Sie besprechen möchten.',
-        'Die Praxis ergänzt vor dem echten Betrieb konkrete Hinweise zu Unterlagen und Vorbereitung.',
-        'Bitte geben Sie in dieser Demo keine medizinischen Informationen ein.',
-      ],
+      preparation: texts.preparation,
     })),
   }
 }
-export const contentByTheme: Record<PracticeTheme, PracticeContent> = {
-  hausarzt: createContent('hausarzt'),
-  psychiatry: createContent('psychiatry'),
-  gemeinschaft: createContent('gemeinschaft'),
+function contentFor(lang: Language): Record<PracticeTheme, PracticeContent> {
+  return {
+    hausarzt: createContent('hausarzt', lang),
+    psychiatry: createContent('psychiatry', lang),
+    gemeinschaft: createContent('gemeinschaft', lang),
+  }
+}
+/** Demo content in the current language (see mocks/demo-language.ts). */
+export const contentByTheme: Record<PracticeTheme, PracticeContent> = contentFor('de')
+export function setContentLanguage(lang: Language): void {
+  Object.assign(contentByTheme, contentFor(lang))
 }

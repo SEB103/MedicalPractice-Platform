@@ -1,3 +1,5 @@
+import { reactive } from 'vue'
+import type { Language } from '../i18n'
 import type { PracticeTheme } from '../types/domain'
 // Option labels are text keys (i18n/catalog); components translate them with t().
 export const themes = [
@@ -10,23 +12,22 @@ export const modes = [
   { labelKey: 'common.display.dark', value: 'dark' },
   { labelKey: 'common.display.system', value: 'system' },
 ]
-export const practices: Record<
-  PracticeTheme,
-  {
-    specialty: string
-    headline: string
-    intro: string
-    primary: string
-    darkPrimary: string
-    services: {
-      id: string
-      title: string
-      icon: string
-      description: string
-      durationMinutes: number
-    }[]
-  }
-> = {
+export interface DemoPractice {
+  specialty: string
+  headline: string
+  intro: string
+  primary: string
+  darkPrimary: string
+  services: {
+    id: string
+    title: string
+    icon: string
+    description: string
+    durationMinutes: number
+  }[]
+}
+// Fictional demo practices (German original; English translation below).
+const german: Record<PracticeTheme, DemoPractice> = {
   hausarzt: {
     specialty: 'Privatpraxis für Allgemeinmedizin',
     headline: 'Medizin mit Zeit. Für Sie.',
@@ -147,6 +148,82 @@ export const practices: Record<
       },
     ],
   },
+}
+type PracticeTexts = Pick<DemoPractice, 'specialty' | 'headline' | 'intro'> & {
+  /** [title, description] per service, same order as the German list */
+  services: [string, string][]
+}
+const englishTexts: Record<PracticeTheme, PracticeTexts> = {
+  hausarzt: {
+    specialty: 'Private practice for general medicine',
+    headline: 'Medicine that takes time. For you.',
+    intro:
+      'Listening, understanding and taking the next step together. Personal family-doctor care in a calm atmosphere.',
+    services: [
+      ['General practice consultation', 'Room for your questions and a shared assessment of your health concerns.'],
+      ['Check-ups & prevention', 'Individual advice on check-ups and a health-conscious way of life.'],
+      ['Diagnostics', 'A careful medical history is the basis for planning further examinations.'],
+      ['Long-term care', 'Continuous personal care and next steps agreed together.'],
+    ],
+  },
+  psychiatry: {
+    specialty: 'Private practice for psychiatry & psychotherapy',
+    headline: 'A safe space. For your next step.',
+    intro:
+      'With calm, openness and close attention to your personal situation. Together we find orientation.',
+    services: [
+      ['Initial psychiatric consultation', 'Getting to know each other, with time for your current situation and your questions.'],
+      ['Psychotherapeutic counselling', 'A confidential setting to understand strain and develop perspectives.'],
+      ['Follow-up consultation', 'Together we look at how things have gone so far and discuss further steps.'],
+      ['Stabilisation & support', 'Individual support in challenging phases of life.'],
+    ],
+  },
+  gemeinschaft: {
+    specialty: 'Personal medical care',
+    headline: 'Well supported. In every phase of life.',
+    intro:
+      'Clear processes, personal conversations and medicine with a sense of proportion. Dr. Anna Linden is your permanent contact.',
+    services: [
+      ['Medical consultation', 'Personal advice on your health concerns.'],
+      ['Preventive care', 'Forward-looking planning of individual preventive care.'],
+      ['Discussing findings', 'Time for clear explanations and open questions.'],
+      ['Aftercare', 'Reliable support as treatment continues.'],
+    ],
+  },
+}
+function translated(texts: Record<PracticeTheme, PracticeTexts>): Record<PracticeTheme, DemoPractice> {
+  const themesInOrder = Object.keys(german) as PracticeTheme[]
+  return Object.fromEntries(
+    themesInOrder.map((theme) => {
+      const base = german[theme]
+      const { services, ...practiceTexts } = texts[theme]
+      return [
+        theme,
+        {
+          ...base,
+          ...practiceTexts,
+          services: base.services.map((service, i) => ({
+            ...service,
+            title: services[i]![0],
+            description: services[i]![1],
+          })),
+        },
+      ]
+    }),
+  ) as Record<PracticeTheme, DemoPractice>
+}
+export const practicesByLanguage: Record<Language, Record<PracticeTheme, DemoPractice>> = {
+  de: german,
+  en: translated(englishTexts),
+}
+/** Demo practices in the current language (see mocks/demo-language.ts). */
+export const practices = reactive<Record<PracticeTheme, DemoPractice>>(structuredClone(german))
+export function setPracticeLanguage(lang: Language): void {
+  Object.assign(practices, structuredClone(practicesByLanguage[lang]))
+}
+/** All demo services in every language (stored demo appointments keep the title they were booked with). */
+export function allDemoServices(): DemoPractice['services'] {
+  return Object.values(practicesByLanguage).flatMap((byTheme) => Object.values(byTheme).flatMap((p) => p.services))
 }
 export const statusColors = {
   confirmed: 'green-9',
