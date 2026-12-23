@@ -127,6 +127,7 @@ export interface ContentSectionDto {
   paragraphs: string[]
 }
 export interface ContentDto {
+  language?: 'de' | 'en'
   site: {
     specialty: string
     headline: string
@@ -152,7 +153,14 @@ export interface ContentDto {
   first_visit?: { hint: string; form: { label: string; url: string; size_kb: number } | null }
   legal: Record<
     string,
-    { title: string; intro: string; sections: { heading: string; text: string }[]; reviewed_at?: string | null }
+    {
+      /** "en" only when the practice filled in the English translation; German is binding. */
+      language?: 'de' | 'en'
+      title: string
+      intro: string
+      sections: { heading: string; text: string }[]
+      reviewed_at?: string | null
+    }
   >
   services: { id: string; introduction: string; sections: ContentSectionDto[]; preparation: string[] }[]
 }

@@ -377,6 +377,14 @@ paths:
   /api/v1/content/:
     get:
       operationId: content_retrieve
+      parameters:
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - de
+          - en
       tags:
       - content
       security:
@@ -973,6 +981,8 @@ components:
       - weekly
     Service:
       type: object
+      description: Name and description in the visitor's language (``X-Language``),
+        else the other one.
       properties:
         id:
           type: integer

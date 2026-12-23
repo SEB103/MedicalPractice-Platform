@@ -54,8 +54,22 @@ Option 1.
   German; a staff member can choose English in the Wagtail account settings. Tests fail when a label
   has no German translation or the `.mo` file is out of date. Patient documents the admin produces
   (data export) stay German.
-- **Not covered here:** practice content in the CMS (EN/DE fields, stage E5), legal page templates and
-  management command output. Demo content in `frontend/src/mocks/` stays German until E5.
+- **Practice content in the CMS** (stage E5) is the practice's own text, not interface text: every
+  translatable field (`SiteContent`, `PracticeContact`, `FirstVisit`, `FaqItem`, `LegalPage`,
+  `practice.Service`) has an English twin `<field>_en` next to it; the existing field stays German.
+  The admin shows tabs "Deutsch | Englisch" (plus "Einstellungen" for fields without language).
+  `GET /api/v1/content/?lang=` (else `X-Language`) and the services list return each field in the
+  visitor's language and, when it is empty, in the other one (`cms.localization.pick`). An FAQ entry
+  is shown in English only when question and answer are both translated. A legal page is never mixed:
+  English only when its English title and sections are filled (`language: "en"`), and the website then
+  says "Übersetzung zur Information; maßgeblich ist die deutsche Fassung"; otherwise English visitors
+  see the German page with a note that it exists in German only. Legal templates stay German and the
+  placeholder check (`cms.E002`) looks at the German text only, because it is the binding one.
+- **Demo data** in `frontend/src/mocks/` (fictional practices, appointment types, home page, FAQ,
+  first-visit hint) exists in German and English and switches with the language
+  (`mocks/demo-language.ts`); ids, durations and icons are shared. It also is the fallback where the
+  CMS is empty. The demo legal drafts are German only.
+- **Not covered here:** management command output.
 
 ## Consequences
 

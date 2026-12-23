@@ -1064,3 +1064,22 @@ msgstr "Wochentag"
 
 msgid "Yes"
 msgstr "Ja"
+
+msgid "German"
+msgstr "Deutsch"
+
+msgid "English"
+msgstr "Englisch"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Optional. Where an English field is empty, English visitors see the German text."
+msgstr "Optional. Wo ein englisches Feld leer ist, sehen englischsprachige Besucher den deutschen Text."
+
+msgid ""
+"Optional translation for information; the German version is binding. English visitors see it only "
+"when title and sections are filled, otherwise the German page."
+msgstr ""
+"Optionale Übersetzung zur Information; maßgeblich ist die deutsche Fassung. Englischsprachige "
+"Besucher sehen sie nur, wenn Titel und Abschnitte ausgefüllt sind, sonst die deutsche Seite."

@@ -12,6 +12,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from cms.localization import pick
 from notifications import ics
 from patients.models import Patient
 from practice.models import Closure, ScheduleSettings, Service, SpecialHours, WeeklyWindow
@@ -22,9 +23,17 @@ from .models import Appointment
 
 
 class ServiceSerializer(serializers.ModelSerializer):
+    """Name and description in the visitor's language (``X-Language``), else the other one."""
+
     class Meta:
         model = Service
         fields = ["id", "title", "description", "icon", "duration_minutes"]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["title"] = pick(instance, "title")
+        data["description"] = pick(instance, "description")
+        return data
 
 
 class WindowSerializer(serializers.Serializer):

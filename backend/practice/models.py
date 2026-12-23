@@ -1,10 +1,12 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from wagtail.admin.panels import FieldPanel
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
 
 from cms.blocks import SectionBlock
+from cms.panels import language_tabs
 
 
 class Service(models.Model):
@@ -21,6 +23,31 @@ class Service(models.Model):
         [("section", SectionBlock())], blank=True, verbose_name=_("Detail page: sections")
     )
     preparation = models.TextField(_("Detail page: preparation (one hint per line)"), blank=True)
+    title_en = models.CharField(_("Label"), max_length=120, blank=True)
+    description_en = models.TextField(_("Description"), blank=True)
+    introduction_en = models.TextField(_("Detail page: introduction"), blank=True)
+    sections_en = StreamField(
+        [("section", SectionBlock())], blank=True, verbose_name=_("Detail page: sections")
+    )
+    preparation_en = models.TextField(_("Detail page: preparation (one hint per line)"), blank=True)
+
+    edit_handler = language_tabs(
+        [
+            FieldPanel("title"),
+            FieldPanel("description"),
+            FieldPanel("introduction"),
+            FieldPanel("sections"),
+            FieldPanel("preparation"),
+        ],
+        [
+            FieldPanel("title_en"),
+            FieldPanel("description_en"),
+            FieldPanel("introduction_en"),
+            FieldPanel("sections_en"),
+            FieldPanel("preparation_en"),
+        ],
+        [FieldPanel("icon"), FieldPanel("duration_minutes"), FieldPanel("is_active"), FieldPanel("sort_order")],
+    )
 
     class Meta:
         verbose_name = _("Appointment type")

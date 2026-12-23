@@ -6,9 +6,12 @@ export interface LegalContent {
   sources: { label: string; url: string }[]
   /** Date the practice checked the text (CMS); drafts show a notice instead. */
   reviewedAt?: string | null
+  /** Language of the text. Legal texts are German (binding); an English version is a translation. */
+  language?: 'de' | 'en'
 }
 // Reactive so that legal pages loaded from the CMS (real API mode) replace these drafts.
-export const legalPages = reactive<Record<string, LegalContent>>({
+// The demo drafts exist in German only; English visitors see them with a note (LegalPage.vue).
+const drafts: Record<string, LegalContent> = {
   impressum: {
     title: 'Impressum',
     intro: 'Anbieterkennzeichnung der Praxis · noch nicht zur Veröffentlichung freigegeben.',
@@ -178,4 +181,10 @@ export const legalPages = reactive<Record<string, LegalContent>>({
       },
     ],
   },
-})
+}
+export const legalPages = reactive<Record<string, LegalContent>>(structuredClone(drafts))
+/** Back to the built-in drafts before CMS pages for another language are applied. */
+export function resetLegalPages(): void {
+  for (const slug of Object.keys(legalPages)) delete legalPages[slug]
+  Object.assign(legalPages, structuredClone(drafts))
+}

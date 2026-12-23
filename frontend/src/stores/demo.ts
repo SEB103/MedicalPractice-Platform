@@ -7,6 +7,7 @@ import { contentByTheme } from '../mocks/content'
 import { practices } from '../mocks/practice'
 import { applySharedContent, mergeContent } from '../services/cms-content'
 import { apiMode } from '../config/api'
+import { t } from '../i18n'
 import {
   authApi,
   contentApi,
@@ -76,6 +77,13 @@ export const useDemoStore = defineStore('demo', () => {
     apiContent.value = await contentApi.get()
     applySharedContent(apiContent.value, schedule.value)
   }
+  /** After a language switch (demo data already switched): fresh demo copies, then the CMS texts. */
+  async function reloadForLanguage() {
+    publicContent.value = structuredClone(contentByTheme)
+    if (!apiMode) return
+    await Promise.allSettled([loadPractice()])
+    await loadContent().catch(() => undefined)
+  }
   async function loadAvailability(serviceId: string) {
     availability.value = { ...availability.value, [serviceId]: await practiceApi.availability(serviceId) }
   }
@@ -91,8 +99,7 @@ export const useDemoStore = defineStore('demo', () => {
       publicContent.value[theme] = await contentProvider.get(theme)
     } catch {
       if (state.value.theme === theme)
-        publicContentError.value =
-          'Aktuelle Praxisinformationen konnten nicht geladen werden. Die Vorschau zeigt lokale Beispielinhalte.'
+        publicContentError.value = t('errors.content_load')
     }
   }
   const profile = computed(() => {
@@ -139,6 +146,7 @@ export const useDemoStore = defineStore('demo', () => {
     practice,
     content,
     publicContentError,
+    reloadForLanguage,
     loadPublicContent,
     profile,
     me,

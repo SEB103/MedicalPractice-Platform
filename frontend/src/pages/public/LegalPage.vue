@@ -5,8 +5,18 @@ import PageHeading from '../../components/PageHeading.vue'
 import LegalLinks from '../../components/LegalLinks.vue'
 import { legalPages } from '../../mocks/legal'
 import { formatDate } from '../../utils/format'
+import { language } from '../../i18n'
 const route = useRoute()
 const page = computed(() => legalPages[route.path.slice(1)] ?? legalPages.datenschutz!)
+// Legal texts: German is binding; an English page is a translation, else the German page is shown.
+const textLanguage = computed(() => page.value.language ?? 'de')
+const languageNote = computed(() =>
+  language.value === 'de'
+    ? ''
+    : textLanguage.value === 'en'
+      ? 'legal.page.translation_note'
+      : 'legal.page.german_only',
+)
 const reviewed = computed(() =>
   page.value.reviewedAt
     ? formatDate(new Date(page.value.reviewedAt + 'T12:00:00'), 'long')
@@ -22,17 +32,22 @@ function scrollToSection(index: number) {
   <q-page class="page-space">
     <div class="content-width">
       <PageHeading
+        :lang="textLanguage"
         :title="page.title"
         :description="page.intro"
         :eyebrow="$t('legal.links.nav_label')"
       />
+      <q-banner v-if="languageNote" rounded class="q-mb-md" role="note" data-testid="legal-language-note">
+        <template #avatar><q-icon name="translate" color="primary" /></template>
+        {{ $t(languageNote) }}
+      </q-banner>
       <p v-if="reviewed" class="text-caption muted q-mb-xl">{{ $t('legal.page.reviewed', { date: reviewed }) }}</p>
       <q-banner v-else rounded class="q-mb-xl" role="note">
         <template #avatar><q-icon name="info_outline" color="primary" /></template>
         {{ $t('legal.page.draft') }}
       </q-banner>
       <div class="row q-col-gutter-xl">
-        <aside class="col-12 col-md-4">
+        <aside class="col-12 col-md-4" :lang="textLanguage">
           <q-card flat bordered class="q-pa-md">
             <p class="eyebrow q-pa-sm">{{ $t('legal.page.on_this_page') }}</p>
             <q-list>
@@ -49,7 +64,7 @@ function scrollToSection(index: number) {
             </q-list>
           </q-card>
         </aside>
-        <article class="col-12 col-md-8 article-copy">
+        <article class="col-12 col-md-8 article-copy" :lang="textLanguage">
           <section
             v-for="(section, i) in page.sections"
             :key="section.heading"
