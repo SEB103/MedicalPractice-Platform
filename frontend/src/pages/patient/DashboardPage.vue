@@ -4,6 +4,7 @@ import PageHeading from '../../components/PageHeading.vue'
 import StatusChip from '../../components/StatusChip.vue'
 import LoadState from '../../components/LoadState.vue'
 import FirstVisitCard from '../../components/FirstVisitCard.vue'
+import GettingStartedCard from '../../components/GettingStartedCard.vue'
 import { apiMode } from '../../config/api'
 import { useClock } from '../../composables/useClock'
 import { useDemoStore } from '../../stores/demo'
@@ -45,6 +46,7 @@ const selectedAppointments = computed(() =>
       />
       <FirstVisitCard v-if="showFirstVisit" class="q-mb-lg" />
       <LoadState :loading="loading" :error="error" @retry="load">
+        <GettingStartedCard :has-appointments="records.length > 0" class="q-mb-lg" />
         <div class="row q-col-gutter-lg">
           <div class="col-12 col-lg-8">
             <q-card flat bordered class="q-pa-lg">
