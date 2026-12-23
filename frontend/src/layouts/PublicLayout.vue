@@ -7,6 +7,9 @@ import BrandLogo from '../components/BrandLogo.vue'
 import ThemeControls from '../components/ThemeControls.vue'
 import LegalLinks from '../components/LegalLinks.vue'
 import LanguageSwitch from '../components/LanguageSwitch.vue'
+import HelpPanel from '../components/HelpPanel.vue'
+import { helpTopicFor, useHelp } from '../composables/useHelp'
+const help = useHelp()
 const menu = ref(false)
 const demo = useDemoStore()
 </script>
@@ -21,6 +24,14 @@ const demo = useDemoStore()
         <BrandLogo />
         <q-space />
         <LanguageSwitch />
+        <q-btn
+          flat
+          round
+          icon="help_outline"
+          :aria-label="$t('common.help.open')"
+          data-testid="help-open"
+          @click="help.open(helpTopicFor($route))"
+        />
         <q-btn flat round icon="contrast" :aria-label="$t('layout.display_choose')">
           <q-menu>
             <div class="q-pa-md" style="width: 240px"><ThemeControls /></div>
@@ -76,6 +87,7 @@ const demo = useDemoStore()
         </q-item>
       </q-list>
     </q-drawer>
+    <HelpPanel />
     <q-page-container>
       <div id="main-content" ref="main" tabindex="-1">
         <q-banner v-if="demo.publicContentError" role="status" class="q-ma-md">

@@ -9,6 +9,9 @@ import BrandLogo from '../components/BrandLogo.vue'
 import ThemeControls from '../components/ThemeControls.vue'
 import LegalLinks from '../components/LegalLinks.vue'
 import LanguageSwitch from '../components/LanguageSwitch.vue'
+import HelpPanel from '../components/HelpPanel.vue'
+import { helpTopicFor, useHelp } from '../composables/useHelp'
+const help = useHelp()
 const drawer = ref(false)
 const { logout } = useSession()
 const demo = useDemoStore()
@@ -46,6 +49,14 @@ const initials = computed(() =>
         <q-chip outline color="primary" class="gt-xs">{{ $t('layout.patient.portal') }}</q-chip>
         <q-space />
         <LanguageSwitch />
+        <q-btn
+          flat
+          round
+          icon="help_outline"
+          :aria-label="$t('common.help.open')"
+          data-testid="help-open"
+          @click="help.open(helpTopicFor($route))"
+        />
         <q-btn flat round icon="contrast" :aria-label="$t('layout.display_choose')">
           <q-menu>
             <div class="q-pa-md" style="width: 240px"><ThemeControls /></div>
@@ -88,6 +99,7 @@ const initials = computed(() =>
         <q-btn flat no-caps icon="arrow_back" to="/" :label="$t('layout.patient.back_to_site')" />
       </div>
     </q-drawer>
+    <HelpPanel />
     <q-page-container>
       <div id="patient-content" ref="main" tabindex="-1"><router-view /></div>
       <footer class="q-px-md q-pb-lg row justify-center"><LegalLinks /></footer>

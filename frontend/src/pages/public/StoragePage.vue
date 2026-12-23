@@ -5,8 +5,9 @@ import { apiMode } from '../../config/api'
 import { APPEARANCE_KEY } from '../../stores/appearance'
 import { STORAGE_KEY } from '../../services/persistence'
 import { STORAGE_KEY as LANGUAGE_KEY, t } from '../../i18n'
+import { GETTING_STARTED_KEY } from '../../services/getting-started'
 
-// Keep in sync with the code: Django session/CSRF cookies and the three localStorage keys.
+// Keep in sync with the code: Django session/CSRF cookies and the localStorage keys.
 const entries = computed(() =>
   [
     { name: 'sessionid', key: 'session' },
@@ -14,6 +15,7 @@ const entries = computed(() =>
     { name: STORAGE_KEY, key: 'display' },
     { name: APPEARANCE_KEY, key: 'palette' },
     { name: LANGUAGE_KEY, key: 'language' },
+    { name: GETTING_STARTED_KEY, key: 'getting_started' },
   ].map((e) => ({
     name: e.name,
     kind: t(`storage.entry.${e.key}.kind`),

@@ -64,6 +64,13 @@ const columns = computed<QTableColumn[]>(() => [
           :no-data-label="$t('appointments.empty')"
           :rows-per-page-label="$t('appointments.per_page')"
         >
+          <template #no-data>
+            <div class="full-width column items-center q-pa-lg q-gutter-md" data-testid="appointments-empty">
+              <q-icon name="event_busy" size="40px" class="muted" />
+              <span>{{ $t('appointments.empty') }}</span>
+              <q-btn color="primary" no-caps to="/patient/calendar" :label="$t('dashboard.request')" />
+            </div>
+          </template>
           <template #body-cell-date="props">
             <q-td :props="props">{{ formatDate(props.row.date) }}</q-td>
           </template>
