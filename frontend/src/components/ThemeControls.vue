@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useDemoStore } from '../stores/demo'
 import { modes } from '../mocks/practice'
 import { demoToolsEnabled } from '../config/demo'
+import { t } from '../i18n'
 const demo = useDemoStore()
+const modeOptions = computed(() => modes.map((m) => ({ label: t(m.labelKey), value: m.value })))
 </script>
 <template>
   <div class="q-gutter-md">
@@ -11,8 +14,8 @@ const demo = useDemoStore()
       outlined
       emit-value
       map-options
-      :options="modes"
-      label="Darstellung"
+      :options="modeOptions"
+      :label="$t('common.display.label')"
     />
     <template v-if="demoToolsEnabled">
       <q-separator />
@@ -21,7 +24,7 @@ const demo = useDemoStore()
         flat
         no-caps
         icon="palette"
-        label="Demo: Farben & Einstellungen"
+        :label="$t('demo.toolbar.appearance_link')"
         to="/demo/erscheinungsbild"
         class="full-width"
         align="left"

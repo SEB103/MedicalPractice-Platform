@@ -1,14 +1,14 @@
 <script setup lang="ts">
 // Impressum and Datenschutz must be reachable from every page (§ 5 DDG, Art. 13 DSGVO).
 const legalLinks = [
-  { to: '/impressum', label: 'Impressum' },
-  { to: '/datenschutz', label: 'Datenschutz' },
-  { to: '/barrierefreiheit', label: 'Barrierefreiheit' },
-  { to: '/rechtliches', label: 'Rechtliches' },
+  { to: '/impressum', labelKey: 'legal.links.imprint' },
+  { to: '/datenschutz', labelKey: 'legal.links.privacy' },
+  { to: '/barrierefreiheit', labelKey: 'legal.links.accessibility' },
+  { to: '/rechtliches', labelKey: 'legal.links.hub' },
 ]
 </script>
 <template>
-  <nav aria-label="Rechtliche Informationen" class="row q-gutter-xs items-center">
-    <q-btn v-for="link in legalLinks" :key="link.to" flat dense no-caps :to="link.to" :label="link.label" />
+  <nav :aria-label="$t('legal.links.nav_label')" class="row q-gutter-xs items-center">
+    <q-btn v-for="link in legalLinks" :key="link.to" flat dense no-caps :to="link.to" :label="$t(link.labelKey)" />
   </nav>
 </template>

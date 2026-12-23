@@ -10,15 +10,19 @@ import { practiceContact as contact, phoneLink } from '../services/practice-conf
         no-caps
         icon="call"
         :href="phoneLink(contact.phone)"
-        :label="contact.phoneNotice ? contact.phone + ' · Demo' : contact.phone"
+        :label="contact.phoneNotice ? $t('contact.quick.phone_demo', { phone: contact.phone }) : contact.phone"
       />
-      <q-btn v-else flat no-caps icon="call" to="/kontakt" label="Kontaktmöglichkeiten" />
-      <q-btn flat no-caps icon="schedule" to="/kontakt" label="Sprechzeiten ansehen" />
+      <q-btn v-else flat no-caps icon="call" to="/kontakt" :label="$t('contact.quick.options')" />
+      <q-btn flat no-caps icon="schedule" to="/kontakt" :label="$t('contact.quick.hours')" />
     </div>
     <p v-if="contact.phoneNotice" class="text-caption muted">{{ contact.phoneNotice }}</p>
     <p class="text-body2 muted q-mt-sm">
-      {{ contact.consultationHours[0]?.[0] }}: {{ contact.consultationHours[0]?.[1] }} Uhr. Weitere
-      Sprechzeiten unter Kontakt · Demo.
+      {{
+        $t('contact.quick.first_hours', {
+          days: contact.consultationHours[0]?.[0] ?? '',
+          hours: contact.consultationHours[0]?.[1] ?? '',
+        })
+      }}
     </p>
   </div>
 </template>

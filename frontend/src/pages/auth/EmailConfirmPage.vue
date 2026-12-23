@@ -5,6 +5,7 @@ import { apiMode } from '../../config/api'
 import { authApi } from '../../services/api'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
+import { t } from '../../i18n'
 
 const route = useRoute()
 const demo = useDemoStore()
@@ -22,7 +23,7 @@ onMounted(async () => {
     await demo.refreshMe().catch(() => undefined)
   } catch (e) {
     state.value = 'invalid'
-    error.value = e instanceof Error ? e.message : 'Der Link ist ungültig oder abgelaufen.'
+    error.value = e instanceof Error ? e.message : t('auth.confirm.invalid')
   }
 })
 </script>
@@ -31,22 +32,20 @@ onMounted(async () => {
   <q-page class="page-space flex justify-center">
     <q-card flat bordered class="auth-card self-start">
       <q-card-section class="q-pa-lg">
-        <PageHeading title="E-Mail-Adresse bestätigen" />
-        <p v-if="state === 'working'" role="status">Einen Moment bitte …</p>
+        <PageHeading :title="$t('auth.confirm.title')" />
+        <p v-if="state === 'working'" role="status">{{ $t('common.loading.moment') }}</p>
         <template v-else-if="state === 'done'">
           <q-banner rounded role="status" class="q-mb-lg">
-            Vielen Dank, Ihre E-Mail-Adresse ist bestätigt. Wir informieren Sie jetzt per E-Mail
-            über Ihre Registrierung und Ihre Termine.
+            {{ $t('auth.confirm.done') }}
           </q-banner>
-          <q-btn v-if="demo.me" color="primary" unelevated no-caps to="/freigabe" label="Weiter" />
-          <q-btn v-else color="primary" unelevated no-caps to="/anmelden" label="Zum Login" />
+          <q-btn v-if="demo.me" color="primary" unelevated no-caps to="/freigabe" :label="$t('common.action.continue')" />
+          <q-btn v-else color="primary" unelevated no-caps to="/anmelden" :label="$t('auth.to_login')" />
         </template>
         <template v-else>
           <q-banner rounded role="alert" class="q-mb-lg">
-            {{ error }} Melden Sie sich an, um einen neuen Link anzufordern — oder Ihre Adresse ist
-            bereits bestätigt.
+            {{ error }} {{ $t('auth.confirm.invalid_hint') }}
           </q-banner>
-          <q-btn color="primary" unelevated no-caps to="/anmelden" label="Zum Login" />
+          <q-btn color="primary" unelevated no-caps to="/anmelden" :label="$t('auth.to_login')" />
         </template>
       </q-card-section>
     </q-card>

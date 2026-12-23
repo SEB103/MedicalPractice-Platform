@@ -1,7 +1,7 @@
 import { defineConfig } from '#q-app'
 import { thirdPartyLicenses } from './build/third-party-licenses'
 export default defineConfig(() => ({
-  boot: ['api', 'theme'],
+  boot: ['i18n', 'api', 'theme'],
   css: ['app.css'],
   extras: ['roboto-font', 'material-icons'],
   framework: {

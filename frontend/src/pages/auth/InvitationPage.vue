@@ -6,6 +6,7 @@ import { authApi, roleFor } from '../../services/api'
 import { ApiError, fieldErrors } from '../../services/http'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
+import { t } from '../../i18n'
 
 const route = useRoute()
 const router = useRouter()
@@ -21,7 +22,7 @@ const error = ref('')
 function showProblem(e: unknown) {
   if (e instanceof ApiError && e.code === 'account_exists') state.value = 'exists'
   else if (e instanceof ApiError && e.code === 'invalid_token') state.value = 'invalid'
-  else error.value = e instanceof Error ? e.message : 'Die Anfrage ist fehlgeschlagen.'
+  else error.value = e instanceof Error ? e.message : t('errors.request_failed')
 }
 
 onMounted(async () => {
@@ -60,25 +61,25 @@ async function accept() {
     <q-card flat bordered class="auth-card self-start">
       <q-card-section class="q-pa-lg">
         <PageHeading
-          eyebrow="Einladung"
-          title="Willkommen in Ihrem Patientenkonto."
-          description="Legen Sie ein Passwort fest. Danach sehen Sie Ihre Termine und können neue anfragen."
+          :eyebrow="$t('auth.invite.eyebrow')"
+          :title="$t('auth.invite.title')"
+          :description="$t('auth.invite.description')"
         />
-        <p v-if="state === 'loading'" role="status">Einen Moment bitte …</p>
+        <p v-if="state === 'loading'" role="status">{{ $t('common.loading.moment') }}</p>
         <q-form v-else-if="state === 'ready'" class="q-gutter-md" @submit="accept">
-          <q-input outlined readonly :model-value="email" label="E-Mail-Adresse" />
+          <q-input outlined readonly :model-value="email" :label="$t('auth.field.email')" />
           <q-input
             v-model="password"
             outlined
             type="password"
-            label="Passwort *"
+            :label="$t('auth.field.password') + ' *'"
             autocomplete="new-password"
-            hint="Mindestens 8 Zeichen, nicht nur Ziffern."
-            :rules="[(v) => !!v || 'Bitte Passwort eingeben.']"
+            :hint="$t('auth.password.hint')"
+            :rules="[(v) => !!v || $t('auth.password.required')]"
           />
           <div>
-            <q-checkbox v-model="agreed" label="Ich habe die Datenschutzhinweise zur Kenntnis genommen. *" />
-            <router-link to="/datenschutz" class="q-ml-sm">Datenschutzhinweise lesen</router-link>
+            <q-checkbox v-model="agreed" :label="$t('auth.privacy.noticed') + ' *'" />
+            <router-link to="/datenschutz" class="q-ml-sm">{{ $t('auth.privacy.read') }}</router-link>
           </div>
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn
@@ -87,24 +88,22 @@ async function accept() {
             no-caps
             type="submit"
             class="full-width"
-            label="Konto einrichten"
+            :label="$t('auth.invite.submit')"
             :loading="busy"
             :disable="!agreed"
           />
         </q-form>
         <template v-else-if="state === 'exists'">
           <q-banner rounded role="alert" class="q-mb-lg">
-            Für diese Adresse gibt es bereits ein Website-Konto. Bitte melden Sie sich an oder
-            wenden Sie sich an die Praxis.
+            {{ $t('auth.invite.exists') }}
           </q-banner>
-          <q-btn color="primary" unelevated no-caps to="/anmelden" label="Zum Login" />
+          <q-btn color="primary" unelevated no-caps to="/anmelden" :label="$t('auth.to_login')" />
         </template>
         <template v-else>
           <q-banner rounded role="alert" class="q-mb-lg">
-            Dieser Einladungslink ist ungültig oder abgelaufen. Die Praxis sendet Ihnen gern eine neue
-            Einladung. Haben Sie Ihr Konto schon eingerichtet? Dann melden Sie sich einfach an.
+            {{ $t('auth.invite.invalid') }}
           </q-banner>
-          <q-btn color="primary" unelevated no-caps to="/anmelden" label="Zum Login" />
+          <q-btn color="primary" unelevated no-caps to="/anmelden" :label="$t('auth.to_login')" />
         </template>
       </q-card-section>
     </q-card>

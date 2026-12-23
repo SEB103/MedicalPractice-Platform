@@ -4,11 +4,12 @@ export interface Appearance {
   palette: Palette
   customPrimary: string
 }
+// Labels are text keys: demo.palette.<value> (i18n/catalog).
 export const paletteOptions = [
-  { label: 'Waldgrün', value: 'waldgruen' },
-  { label: 'Pflaume', value: 'pflaume' },
-  { label: 'Stahlblau', value: 'stahlblau' },
-  { label: 'Eigene Farbe', value: 'custom' },
+  { labelKey: 'demo.palette.waldgruen', value: 'waldgruen' },
+  { labelKey: 'demo.palette.pflaume', value: 'pflaume' },
+  { labelKey: 'demo.palette.stahlblau', value: 'stahlblau' },
+  { labelKey: 'demo.palette.custom', value: 'custom' },
 ]
 export const defaults = (): Appearance => ({
   version: 1,

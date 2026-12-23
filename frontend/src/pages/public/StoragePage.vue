@@ -1,50 +1,42 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import PageHeading from '../../components/PageHeading.vue'
 import { apiMode } from '../../config/api'
 import { APPEARANCE_KEY } from '../../stores/appearance'
 import { STORAGE_KEY } from '../../services/persistence'
+import { STORAGE_KEY as LANGUAGE_KEY, t } from '../../i18n'
 
-// Keep in sync with the code: Django session/CSRF cookies and the two localStorage keys.
-const entries = [
-  {
-    name: 'sessionid',
-    kind: 'Cookie (nur nach der Anmeldung, nicht per Skript lesbar)',
-    purpose: 'Hält Sie im Patientenportal angemeldet.',
-    duration: 'Bis zur Abmeldung, längstens 2 Wochen',
-  },
-  {
-    name: 'csrftoken',
-    kind: 'Cookie (beim ersten Absenden eines Formulars)',
-    purpose: 'Schützt Formulare wie Anmeldung und Terminanfrage vor Missbrauch durch fremde Websites.',
-    duration: '1 Jahr',
-  },
-  {
-    name: STORAGE_KEY,
-    kind: 'Lokaler Speicher im Browser',
-    purpose: 'Merkt sich die gewählte Darstellung (hell, dunkel oder wie das System). Keine Termine, keine Gesundheitsdaten.',
-    duration: 'Bis Sie die Websitedaten im Browser löschen',
-  },
-  {
-    name: APPEARANCE_KEY,
-    kind: 'Lokaler Speicher im Browser',
-    purpose: 'Merkt sich die Farbpalette der Website.',
-    duration: 'Bis Sie die Websitedaten im Browser löschen',
-  },
-]
-const columns = [
-  { name: 'name', label: 'Name', field: 'name', align: 'left' as const },
-  { name: 'kind', label: 'Art', field: 'kind', align: 'left' as const },
-  { name: 'purpose', label: 'Zweck', field: 'purpose', align: 'left' as const },
-  { name: 'duration', label: 'Speicherdauer', field: 'duration', align: 'left' as const },
-]
+// Keep in sync with the code: Django session/CSRF cookies and the three localStorage keys.
+const entries = computed(() =>
+  [
+    { name: 'sessionid', key: 'session' },
+    { name: 'csrftoken', key: 'csrf' },
+    { name: STORAGE_KEY, key: 'display' },
+    { name: APPEARANCE_KEY, key: 'palette' },
+    { name: LANGUAGE_KEY, key: 'language' },
+  ].map((e) => ({
+    name: e.name,
+    kind: t(`storage.entry.${e.key}.kind`),
+    purpose: t(`storage.entry.${e.key}.purpose`),
+    duration: t(`storage.entry.${e.key}.duration`),
+  })),
+)
+const columns = computed(() =>
+  (['name', 'kind', 'purpose', 'duration'] as const).map((name) => ({
+    name,
+    label: t(`storage.column.${name}`),
+    field: name,
+    align: 'left' as const,
+  })),
+)
 </script>
 <template>
   <q-page class="page-space">
     <div class="content-width article-copy">
       <PageHeading
-        title="Cookies & Speicher"
-        eyebrow="Rechtliche Informationen"
-        description="Diese Website speichert nur, was für die von Ihnen genutzten Funktionen technisch notwendig ist."
+        :title="$t('legal.hub.page.storage.title')"
+        :eyebrow="$t('legal.links.nav_label')"
+        :description="$t('storage.description')"
       />
       <q-table
         flat
@@ -57,28 +49,22 @@ const columns = [
         :rows-per-page-options="[0]"
         class="q-mb-xl"
       />
-      <h2>Warum es kein Cookie-Banner gibt</h2>
+      <h2>{{ $t('storage.no_banner.title') }}</h2>
       <p class="muted">
-        Für unbedingt erforderliche Speicherungen ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung
-        nötig. Analyse-, Werbe- oder Social-Media-Dienste, Schriftarten von fremden Servern und
-        eingebettete Karten oder Videos verwenden wir nicht. Kartenlinks öffnen den Kartendienst erst
-        nach Ihrem Klick in einem neuen Fenster.
+        {{ $t('storage.no_banner.text') }}
       </p>
-      <h2>Termin- und Gesundheitsdaten</h2>
+      <h2>{{ $t('storage.health.title') }}</h2>
       <p class="muted">
-        Ihre Termine werden nur auf dem Server der Praxis gespeichert und nach der Anmeldung jeweils
-        neu geladen. Sie bleiben nicht im Browser zurück, auch nicht nach dem Schließen des Fensters.
+        {{ $t('storage.health.text') }}
       </p>
       <p v-if="!apiMode" class="text-caption muted">
-        Hinweis zur Vorschau: In dieser Demonstration ohne Server speichert der Browser zusätzlich
-        erfundene Beispieltermine unter {{ STORAGE_KEY }}.
+        {{ $t('storage.demo_note', { key: STORAGE_KEY }) }}
       </p>
-      <h2>Selbst löschen</h2>
+      <h2>{{ $t('storage.delete.title') }}</h2>
       <p class="muted">
-        Cookies und lokalen Speicher können Sie jederzeit in den Einstellungen Ihres Browsers für
-        diese Website löschen. Danach sind Sie abgemeldet und die Standarddarstellung gilt wieder.
+        {{ $t('storage.delete.text') }}
       </p>
-      <q-btn flat no-caps icon="arrow_back" to="/rechtliches" label="Zur Übersicht Rechtliches" />
+      <q-btn flat no-caps icon="arrow_back" to="/rechtliches" :label="$t('legal.back_to_hub')" />
     </div>
   </q-page>
 </template>

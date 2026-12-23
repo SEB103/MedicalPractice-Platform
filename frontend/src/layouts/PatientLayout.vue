@@ -8,6 +8,7 @@ import { patientLinks } from '../mocks/practice'
 import BrandLogo from '../components/BrandLogo.vue'
 import ThemeControls from '../components/ThemeControls.vue'
 import LegalLinks from '../components/LegalLinks.vue'
+import LanguageSwitch from '../components/LanguageSwitch.vue'
 const drawer = ref(false)
 const { logout } = useSession()
 const demo = useDemoStore()
@@ -27,24 +28,25 @@ const initials = computed(() =>
       href="#patient-content"
       @click.prevent="($refs.main as HTMLElement)?.focus()"
     >
-      Zum Inhalt
+      {{ $t('layout.skip_to_content') }}
     </a>
     <q-header bordered style="color: var(--ink)">
-      <div v-if="!apiMode" class="preview-notice">Fiktive Demonstrationspraxis · keine echte Terminbuchung</div>
+      <div v-if="!apiMode" class="preview-notice">{{ $t('layout.demo_notice') }}</div>
       <q-toolbar class="site-toolbar" style="min-height: 70px">
         <q-btn
           flat
           round
           icon="menu"
-          aria-label="Patientenmenü öffnen"
+          :aria-label="$t('layout.patient.open_menu')"
           :aria-expanded="drawer"
           aria-controls="patient-menu"
           @click="drawer = !drawer"
         />
         <BrandLogo compact />
-        <q-chip outline color="primary" class="gt-xs">Patientenportal</q-chip>
+        <q-chip outline color="primary" class="gt-xs">{{ $t('layout.patient.portal') }}</q-chip>
         <q-space />
-        <q-btn flat round icon="contrast" aria-label="Darstellung wählen">
+        <LanguageSwitch />
+        <q-btn flat round icon="contrast" :aria-label="$t('layout.display_choose')">
           <q-menu>
             <div class="q-pa-md" style="width: 240px"><ThemeControls /></div>
           </q-menu>
@@ -53,8 +55,8 @@ const initials = computed(() =>
           flat
           no-caps
           icon="logout"
-          :label="$q.screen.gt.xs ? 'Abmelden' : undefined"
-          aria-label="Abmelden"
+          :label="$q.screen.gt.xs ? $t('layout.patient.logout') : undefined"
+          :aria-label="$t('layout.patient.logout')"
           @click="logout"
         />
       </q-toolbar>
@@ -63,7 +65,7 @@ const initials = computed(() =>
       <div class="q-pa-lg">
         <q-avatar size="48px" color="primary" text-color="white">{{ initials }}</q-avatar>
         <div class="text-subtitle1 q-mt-md">{{ demo.profile.name }}</div>
-        <div class="muted text-caption">{{ apiMode ? 'Patientenkonto' : 'Freigegebener Demoaccount' }}</div>
+        <div class="muted text-caption">{{ apiMode ? $t('layout.patient.account') : $t('layout.patient.demo_account') }}</div>
       </div>
       <q-separator />
       <q-list padding role="presentation">
@@ -76,14 +78,14 @@ const initials = computed(() =>
           @click="drawer = $q.screen.gt.sm"
         >
           <q-item-section avatar><q-icon :name="link.icon" /></q-item-section>
-          <q-item-section>{{ link.label }}</q-item-section>
+          <q-item-section>{{ $t(link.labelKey) }}</q-item-section>
         </q-item>
       </q-list>
       <div class="q-pa-md">
         <q-banner v-if="!apiMode" rounded class="bg-transparent text-caption muted">
-          Nur synthetische Daten. Änderungen werden in diesem Browser gespeichert.
+          {{ $t('layout.patient.demo_storage') }}
         </q-banner>
-        <q-btn flat no-caps icon="arrow_back" to="/" label="Zur Praxiswebsite" />
+        <q-btn flat no-caps icon="arrow_back" to="/" :label="$t('layout.patient.back_to_site')" />
       </div>
     </q-drawer>
     <q-page-container>
@@ -92,10 +94,10 @@ const initials = computed(() =>
     </q-page-container>
     <q-footer bordered class="patient-bottom-nav lt-md">
       <q-tabs no-caps active-color="primary" indicator-color="primary" align="justify" dense>
-        <q-route-tab to="/patient/overview" icon="space_dashboard" label="Übersicht" />
-        <q-route-tab to="/patient/calendar" icon="calendar_month" label="Buchen" />
-        <q-route-tab to="/patient/appointments" icon="event_note" label="Termine" />
-        <q-route-tab to="/patient/profile" icon="person_outline" label="Profil" />
+        <q-route-tab to="/patient/overview" icon="space_dashboard" :label="$t('layout.patient.tab.overview')" />
+        <q-route-tab to="/patient/calendar" icon="calendar_month" :label="$t('layout.patient.tab.book')" />
+        <q-route-tab to="/patient/appointments" icon="event_note" :label="$t('layout.patient.tab.appointments')" />
+        <q-route-tab to="/patient/profile" icon="person_outline" :label="$t('layout.patient.tab.profile')" />
       </q-tabs>
     </q-footer>
   </q-layout>

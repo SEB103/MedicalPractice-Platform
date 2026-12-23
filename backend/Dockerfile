@@ -8,7 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     DJANGO_STATIC_ROOT=/srv/static \
-    DJANGO_MEDIA_ROOT=/srv/media
+    DJANGO_MEDIA_ROOT=/srv/media \
+    TEXT_CATALOG_DIR=/app/i18n/catalog
 
 WORKDIR /app
 COPY backend/requirements.lock /tmp/requirements.lock
@@ -20,6 +21,8 @@ RUN groupadd --system app \
     && chown app:app /srv/static /srv/media
 
 COPY --chown=app:app backend/ /app/
+# Interface text catalog: migrate syncs it into the database (texts app, ADR 0006).
+COPY --chown=app:app i18n/ /app/i18n/
 RUN chmod +x /app/docker-entrypoint.sh
 
 USER app

@@ -1,13 +1,14 @@
 import type { PracticeTheme } from '../types/domain'
+// Option labels are text keys (i18n/catalog); components translate them with t().
 export const themes = [
-  { label: 'Hausarztpraxis', value: 'hausarzt' },
-  { label: 'Psychiatrische Praxis', value: 'psychiatry' },
-  { label: 'Gemeinschaftspraxis', value: 'gemeinschaft' },
+  { labelKey: 'demo.theme.hausarzt', value: 'hausarzt' },
+  { labelKey: 'demo.theme.psychiatry', value: 'psychiatry' },
+  { labelKey: 'demo.theme.gemeinschaft', value: 'gemeinschaft' },
 ]
 export const modes = [
-  { label: 'Hell', value: 'light' },
-  { label: 'Dunkel', value: 'dark' },
-  { label: 'System', value: 'system' },
+  { labelKey: 'common.display.light', value: 'light' },
+  { labelKey: 'common.display.dark', value: 'dark' },
+  { labelKey: 'common.display.system', value: 'system' },
 ]
 export const practices: Record<
   PracticeTheme,
@@ -147,15 +148,6 @@ export const practices: Record<
     ],
   },
 }
-export const statusLabels = {
-  confirmed: 'Termin bestätigt',
-  pending: 'Termin angefragt',
-  cancelled: 'Termin abgesagt',
-  completed: 'Abgeschlossen',
-  declined: 'Termin abgelehnt',
-  no_show: 'Nicht erschienen',
-  expired: 'Anfrage nicht bestätigt',
-}
 export const statusColors = {
   confirmed: 'green-9',
   pending: 'brown-8',
@@ -166,16 +158,16 @@ export const statusColors = {
   expired: 'grey-7',
 }
 export const publicLinks = [
-  { label: 'Startseite', to: '/' },
-  { label: 'Leistungen', to: '/leistungen' },
-  { label: 'Über mich', to: '/ueber-mich' },
-  { label: 'Praxis & Ablauf', to: '/praxis' },
-  { label: 'Kontakt', to: '/kontakt' },
+  { labelKey: 'nav.public.home', to: '/' },
+  { labelKey: 'nav.public.services', to: '/leistungen' },
+  { labelKey: 'nav.public.about', to: '/ueber-mich' },
+  { labelKey: 'nav.public.practice', to: '/praxis' },
+  { labelKey: 'nav.public.contact', to: '/kontakt' },
 ]
 export const patientLinks = [
-  { label: 'Mein Dashboard', to: '/patient/overview', icon: 'space_dashboard' },
-  { label: 'Meine Termine', to: '/patient/appointments', icon: 'event_note' },
-  { label: 'Kalender & Buchung', to: '/patient/calendar', icon: 'calendar_month' },
-  { label: 'Mein Profil', to: '/patient/profile', icon: 'person_outline' },
-  { label: 'Einstellungen', to: '/patient/settings', icon: 'tune' },
+  { labelKey: 'nav.patient.overview', to: '/patient/overview', icon: 'space_dashboard' },
+  { labelKey: 'nav.patient.appointments', to: '/patient/appointments', icon: 'event_note' },
+  { labelKey: 'nav.patient.calendar', to: '/patient/calendar', icon: 'calendar_month' },
+  { labelKey: 'nav.patient.profile', to: '/patient/profile', icon: 'person_outline' },
+  { labelKey: 'nav.patient.settings', to: '/patient/settings', icon: 'tune' },
 ]

@@ -36,14 +36,14 @@ const content = computed(
         no-caps
         icon="arrow_back"
         to="/leistungen"
-        label="Alle Leistungen"
+        :label="$t('service.all')"
         class="q-mb-lg"
       />
       <template v-if="service && content">
         <PageHeading
           :title="service.title"
           :description="content.introduction"
-          eyebrow="Persönliche Medizin"
+          :eyebrow="$t('brand.tagline')"
         />
         <div class="row q-col-gutter-xl">
           <article class="col-12 col-md-8 article-copy">
@@ -53,35 +53,34 @@ const content = computed(
                 {{ paragraph }}
               </p>
             </section>
-            <h2>Gut vorbereitet ins Gespräch</h2>
+            <h2>{{ $t('service.preparation') }}</h2>
             <q-list>
               <q-item v-for="tip in content.preparation" :key="tip">
                 <q-item-section avatar><q-icon name="check" color="primary" /></q-item-section>
                 <q-item-section>{{ tip }}</q-item-section>
               </q-item>
             </q-list>
-            <h2>Kosten & Erstattung</h2>
+            <h2>{{ $t('service.costs.title') }}</h2>
             <p class="muted">
-              [Hier ergänzt die Praxis ihre geprüften Hinweise zu Abrechnung, möglichen Kosten und
-              Erstattung. Im Prototyp gibt es keine Preiszusage.]
+              {{ $t('service.costs.text') }}
             </p>
           </article>
           <aside class="col-12 col-md-4">
             <q-card flat bordered class="q-pa-lg">
               <q-icon :name="service.icon" color="primary" size="40px" />
-              <h2 class="text-h6 q-mt-lg">Auf einen Blick</h2>
+              <h2 class="text-h6 q-mt-lg">{{ $t('service.glance.title') }}</h2>
               <q-list separator>
                 <q-item>
-                  <q-item-section>Dauer</q-item-section>
-                  <q-item-section side>{{ service.durationMinutes }} Minuten</q-item-section>
+                  <q-item-section>{{ $t('service.glance.duration') }}</q-item-section>
+                  <q-item-section side>{{ $t('common.minutes', { minutes: service.durationMinutes ?? 30 }) }}</q-item-section>
                 </q-item>
                 <q-item>
-                  <q-item-section>Ärztin</q-item-section>
-                  <q-item-section side>Dr. Anna Linden</q-item-section>
+                  <q-item-section>{{ $t('service.glance.doctor') }}</q-item-section>
+                  <q-item-section side>{{ $t('brand.doctor_name') }}</q-item-section>
                 </q-item>
                 <q-item>
-                  <q-item-section>Ort</q-item-section>
-                  <q-item-section side>Praxis Linden</q-item-section>
+                  <q-item-section>{{ $t('service.glance.place') }}</q-item-section>
+                  <q-item-section side>{{ $t('brand.name') }}</q-item-section>
                 </q-item>
               </q-list>
               <q-btn
@@ -90,17 +89,17 @@ const content = computed(
                 unelevated
                 no-caps
                 :to="{ path: '/termine', query: { service: service.id } }"
-                label="Diesen Termin anfragen"
+                :label="$t('service.request')"
               />
               <p class="text-caption muted q-mt-md q-mb-none">
-                Demonstration · keine echte Buchung.
+                {{ $t('service.demo_note') }}
               </p>
             </q-card>
             <q-btn
               flat
               no-caps
               to="/patienteninformationen"
-              label="Fragen vor dem Besuch?"
+              :label="$t('service.questions')"
               class="q-mt-md"
             />
           </aside>
@@ -108,8 +107,8 @@ const content = computed(
       </template>
       <PageHeading
         v-else
-        title="Leistung nicht gefunden"
-        description="Bitte wählen Sie eine Leistung aus der Übersicht."
+        :title="$t('service.not_found.title')"
+        :description="$t('service.not_found.text')"
       />
     </div>
   </q-page>

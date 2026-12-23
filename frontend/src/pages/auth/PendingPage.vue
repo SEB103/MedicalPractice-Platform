@@ -31,27 +31,26 @@ onMounted(async () => {
       <q-card-section class="q-pa-lg">
         <q-icon name="hourglass_top" color="primary" size="48px" class="q-mb-lg" />
         <PageHeading
-          title="Ihre Freigabe steht noch aus."
-          description="Die Praxis prüft neue Registrierungen. Anschließend steht Ihnen die Terminbuchung zur Verfügung."
+          :title="$t('auth.pending.title')"
+          :description="$t('auth.pending.description')"
         />
         <q-banner v-if="apiMode && demo.me?.patient?.status === 'rejected'" rounded class="q-mb-lg">
-          Ihre Registrierung wurde von der Praxis nicht freigegeben. Bitte wenden Sie sich direkt an die Praxis.
+          {{ $t('auth.pending.rejected') }}
         </q-banner>
         <q-banner v-else-if="!apiMode" rounded class="q-mb-lg">
-          Dies ist eine Simulation. Es findet keine echte Prüfung statt.
+          {{ $t('auth.pending.demo') }}
         </q-banner>
         <q-banner v-else-if="demo.me && !demo.me.email_verified" rounded class="q-mb-lg" role="status">
-          Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen gesendet haben. Erst dann
-          können wir Sie per E-Mail über die Entscheidung der Praxis informieren.
+          {{ $t('auth.pending.unverified') }}
           <template #action>
-            <q-btn v-if="!resent" flat no-caps color="primary" label="Link erneut senden" @click="resend" />
-            <span v-else>Link gesendet.</span>
+            <q-btn v-if="!resent" flat no-caps color="primary" :label="$t('account.resend_link')" @click="resend" />
+            <span v-else>{{ $t('auth.pending.link_sent') }}</span>
           </template>
         </q-banner>
-        <p v-else class="muted q-mb-lg">Wir informieren Sie per E-Mail, sobald die Praxis entschieden hat.</p>
-        <q-btn color="primary" unelevated no-caps to="/termine" label="Freie Termine ansehen" />
-        <q-btn v-if="!apiMode" flat no-caps to="/anmelden?next=/patient/calendar" label="Mit freigegebenem Demoaccount fortfahren" />
-        <q-btn flat no-caps label="Abmelden" @click="logout()" />
+        <p v-else class="muted q-mb-lg">{{ $t('auth.pending.will_inform') }}</p>
+        <q-btn color="primary" unelevated no-caps to="/termine" :label="$t('auth.pending.free_slots')" />
+        <q-btn v-if="!apiMode" flat no-caps to="/anmelden?next=/patient/calendar" :label="$t('auth.pending.demo_continue')" />
+        <q-btn flat no-caps :label="$t('layout.patient.logout')" @click="logout()" />
       </q-card-section>
     </q-card>
   </q-page>

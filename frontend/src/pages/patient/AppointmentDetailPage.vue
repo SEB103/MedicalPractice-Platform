@@ -11,6 +11,7 @@ import { apiMode } from '../../config/api'
 import PageHeading from '../../components/PageHeading.vue'
 import StatusChip from '../../components/StatusChip.vue'
 import FirstVisitCard from '../../components/FirstVisitCard.vue'
+import { t } from '../../i18n'
 const demo = useDemoStore()
 const route = useRoute()
 const $q = useQuasar()
@@ -27,7 +28,7 @@ onMounted(async () => {
   try {
     await api.list()
   } catch (e) {
-    loadError.value = e instanceof Error ? e.message : 'Termine konnten nicht geladen werden.'
+    loadError.value = e instanceof Error ? e.message : t('errors.appointments_load')
   } finally {
     loading.value = false
   }
@@ -42,21 +43,18 @@ function cancel() {
   if (!item.value) return
   const id = item.value.id
   $q.dialog({
-    title: 'Termin absagen?',
-    message:
-      apiMode
-        ? 'Der Termin wird abgesagt und die Zeit wieder freigegeben.'
-        : 'Die Absage wird in Ihrer Demo-Terminübersicht gespeichert. Es wird keine Nachricht versendet.',
-    cancel: { label: 'Termin behalten', flat: true },
-    ok: { label: 'Termin absagen', color: 'negative' },
+    title: t('detail.cancel.title'),
+    message: apiMode ? t('detail.cancel.message') : t('detail.cancel.demo_message'),
+    cancel: { label: t('detail.cancel.keep'), flat: true },
+    ok: { label: t('detail.cancel.ok'), color: 'negative' },
   }).onOk(async () => {
     busy.value = true
     error.value = ''
     try {
       await api.cancel(id)
-      $q.notify({ type: 'positive', message: apiMode ? 'Termin abgesagt.' : 'Demo-Termin abgesagt.' })
+      $q.notify({ type: 'positive', message: apiMode ? t('detail.cancel.done') : t('detail.cancel.demo_done') })
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'Absage fehlgeschlagen'
+      error.value = e instanceof Error ? e.message : t('detail.cancel.failed')
     } finally {
       busy.value = false
     }
@@ -71,10 +69,10 @@ function cancel() {
         no-caps
         to="/patient/appointments"
         icon="arrow_back"
-        label="Meine Termine"
+        :label="$t('nav.patient.appointments')"
         class="q-mb-lg"
       />
-      <PageHeading title="Termindetails" />
+      <PageHeading :title="$t('detail.title')" />
       <q-card v-if="item" flat bordered>
         <q-card-section class="q-pa-lg">
           <div class="row justify-between items-center">
@@ -82,23 +80,22 @@ function cancel() {
             <StatusChip :status="item.status" />
           </div>
           <p class="text-h4 q-mt-xl q-mb-sm">{{ formatDate(item.date) }}</p>
-          <p class="text-h6">{{ item.time }} Uhr · {{ item.durationMinutes ?? 30 }} Minuten</p>
+          <p class="text-h6">{{ $t('detail.time_duration', { time: item.time, minutes: item.durationMinutes ?? 30 }) }}</p>
           <p class="muted">
-            Dr. Anna Linden · Praxis Linden
+            {{ $t('detail.doctor_practice') }}
             <br />
             {{ practiceContact.locationLabel }}
             <br />
             {{ practiceContact.address }}
           </p>
           <q-banner v-if="item.note" rounded class="q-my-lg" role="status">
-            Hinweis der Praxis: {{ item.note }}
+            {{ $t('detail.note', { note: item.note }) }}
           </q-banner>
           <q-banner v-if="item.status === 'pending' && apiMode" rounded class="q-my-lg">
-            Ihre Anfrage wartet auf Bestätigung durch die Praxis.
+            {{ $t('detail.pending') }}
           </q-banner>
           <q-banner v-else-if="item.status === 'pending'" rounded class="q-my-lg">
-            Ihre Anfrage wartet auf Bestätigung. Diese Demo enthält keine echte Praxisfreigabe für
-            Termine.
+            {{ $t('detail.demo_pending') }}
           </q-banner>
           <q-btn
             v-if="apiMode && canAddToCalendar(item)"
@@ -106,7 +103,7 @@ function cancel() {
             no-caps
             color="primary"
             icon="event"
-            label="In Kalender eintragen"
+            :label="$t('detail.add_to_calendar')"
             :href="appointmentsApi.calendarUrl(item.id)"
             download="termin.ics"
             class="q-mt-md"
@@ -117,7 +114,7 @@ function cancel() {
               color="primary"
               unelevated
               no-caps
-              label="Termin verschieben"
+              :label="$t('detail.reschedule')"
               :disable="busy"
               :to="{ path: '/patient/calendar', query: { replace: item.id } }"
             />
@@ -125,20 +122,20 @@ function cancel() {
               outline
               color="negative"
               no-caps
-              label="Termin absagen"
+              :label="$t('detail.cancel.ok')"
               :loading="busy"
               @click="cancel"
             />
           </div>
-          <p v-else class="muted">Für diesen Termin sind keine Änderungen mehr möglich.</p>
+          <p v-else class="muted">{{ $t('detail.no_changes') }}</p>
           <q-banner v-if="error" role="alert" class="q-mt-lg">{{ error }}</q-banner>
         </q-card-section>
       </q-card>
       <FirstVisitCard v-if="showFirstVisit" class="q-mt-lg" />
-      <p v-if="!item && loading" role="status">Termin wird geladen …</p>
+      <p v-if="!item && loading" role="status">{{ $t('detail.loading') }}</p>
       <q-banner v-else-if="!item && loadError" role="alert">{{ loadError }}</q-banner>
       <q-banner v-else-if="!item">
-        Dieser Termin wurde nicht gefunden oder die Demo wurde zurückgesetzt.
+        {{ $t('detail.not_found') }}
       </q-banner>
     </div>
   </q-page>

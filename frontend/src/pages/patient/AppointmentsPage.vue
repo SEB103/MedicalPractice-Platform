@@ -7,6 +7,7 @@ import LoadState from '../../components/LoadState.vue'
 import { useClock } from '../../composables/useClock'
 import { useAppointments } from '../../composables/useAppointments'
 import { isUpcoming, formatDate } from '../../services/appointments'
+import { t } from '../../i18n'
 const { records, loading, error, load } = useAppointments()
 const now = useClock()
 const filter = ref('upcoming')
@@ -21,21 +22,21 @@ const rows = computed(() =>
     )
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
 )
-const columns: QTableColumn[] = [
-  { name: 'date', label: 'Datum', field: 'date', align: 'left', sortable: true },
-  { name: 'time', label: 'Uhrzeit', field: 'time', align: 'left' },
-  { name: 'service', label: 'Terminart', field: 'service', align: 'left' },
-  { name: 'status', label: 'Status', field: 'status', align: 'left' },
+const columns = computed<QTableColumn[]>(() => [
+  { name: 'date', label: t('appointments.column.date'), field: 'date', align: 'left', sortable: true },
+  { name: 'time', label: t('appointments.column.time'), field: 'time', align: 'left' },
+  { name: 'service', label: t('appointments.column.service'), field: 'service', align: 'left' },
+  { name: 'status', label: t('appointments.column.status'), field: 'status', align: 'left' },
   { name: 'action', label: '', field: 'id', align: 'right' },
-]
+])
 </script>
 <template>
   <q-page class="page-space">
     <div class="content-width">
       <div class="row justify-between items-start q-gutter-md">
         <PageHeading
-          title="Meine Termine"
-          description="Anfragen, bestätigte Besuche und vergangene Termine."
+          :title="$t('nav.patient.appointments')"
+          :description="$t('appointments.description')"
         />
         <q-btn
           color="primary"
@@ -43,13 +44,13 @@ const columns: QTableColumn[] = [
           no-caps
           icon="add"
           to="/patient/calendar"
-          label="Neuer Termin"
+          :label="$t('appointments.new')"
         />
       </div>
       <q-tabs v-model="filter" align="left" active-color="primary" no-caps class="q-mb-lg">
-        <q-tab name="upcoming" label="Bevorstehend" />
-        <q-tab name="history" label="Verlauf" />
-        <q-tab name="all" label="Alle" />
+        <q-tab name="upcoming" :label="$t('appointments.tab.upcoming')" />
+        <q-tab name="history" :label="$t('appointments.tab.history')" />
+        <q-tab name="all" :label="$t('appointments.tab.all')" />
       </q-tabs>
       <LoadState :loading="loading" :error="error" @retry="load">
         <q-table
@@ -60,8 +61,8 @@ const columns: QTableColumn[] = [
           row-key="id"
           :grid="$q.screen.lt.md"
           :pagination="{ rowsPerPage: 10 }"
-          no-data-label="Keine Termine in dieser Ansicht."
-          rows-per-page-label="Termine pro Seite"
+          :no-data-label="$t('appointments.empty')"
+          :rows-per-page-label="$t('appointments.per_page')"
         >
           <template #body-cell-date="props">
             <q-td :props="props">{{ formatDate(props.row.date) }}</q-td>
@@ -76,7 +77,7 @@ const columns: QTableColumn[] = [
                 no-caps
                 color="primary"
                 :to="'/patient/details/' + props.row.id"
-                label="Details"
+                :label="$t('appointments.details')"
                 icon-right="chevron_right"
               />
             </q-td>
@@ -89,13 +90,13 @@ const columns: QTableColumn[] = [
                     <span class="text-subtitle1">{{ formatDate(props.row.date) }}</span>
                     <StatusChip :status="props.row.status" />
                   </div>
-                  <p class="q-mt-sm">{{ props.row.time }} Uhr · {{ props.row.service }}</p>
+                  <p class="q-mt-sm">{{ $t('appointments.time_service', { time: props.row.time, service: props.row.service }) }}</p>
                   <q-btn
                     outline
                     no-caps
                     color="primary"
                     :to="'/patient/details/' + props.row.id"
-                    label="Details ansehen"
+                    :label="$t('appointments.details_view')"
                   />
                 </q-card-section>
               </q-card>

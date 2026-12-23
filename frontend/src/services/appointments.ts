@@ -9,6 +9,8 @@ import {
   type ScheduleConfig,
 } from './schedule'
 import type { Appointment, Booking } from '../types/domain'
+import { t } from '../i18n'
+import { formatDate as formatLongDate } from '../utils/format'
 export function berlinToday(now = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Berlin',
@@ -130,7 +132,7 @@ export function createBooking(
       input.time,
     )
   )
-    throw new Error('Der Termin ist nicht mehr verfügbar. Bitte wählen Sie eine andere Uhrzeit.')
+    throw new Error(t('errors.slot_unavailable'))
   const next = records.map((item) =>
     item.id === replaceId ? { ...item, status: 'cancelled' as const } : item,
   )
@@ -143,7 +145,7 @@ export function cancelBooking(
 ): Appointment[] {
   const item = records.find((record) => record.id === id)
   if (!item || !canChange(item, today))
-    throw new Error('Dieser Termin kann nicht mehr abgesagt werden.')
+    throw new Error(t('errors.cannot_cancel'))
   return records.map((record) => (record.id === id ? { ...record, status: 'cancelled' } : record))
 }
 export function seedAppointments(today = berlinToday()): Appointment[] {
@@ -181,10 +183,9 @@ export function seedAppointments(today = berlinToday()): Appointment[] {
     },
   ]
 }
+/** A calendar day (YYYY-MM-DD) as a long date in the current language. */
 export function formatDate(day: string): string {
-  return new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeZone: 'Europe/Berlin' }).format(
-    new Date(day + 'T12:00:00Z'),
-  )
+  return formatLongDate(new Date(day + 'T12:00:00Z'), 'long')
 }
 
 export function isUpcoming(item: Appointment, now = new Date()): boolean {

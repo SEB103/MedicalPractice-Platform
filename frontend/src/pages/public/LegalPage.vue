@@ -4,11 +4,12 @@ import { useRoute } from 'vue-router'
 import PageHeading from '../../components/PageHeading.vue'
 import LegalLinks from '../../components/LegalLinks.vue'
 import { legalPages } from '../../mocks/legal'
+import { formatDate } from '../../utils/format'
 const route = useRoute()
 const page = computed(() => legalPages[route.path.slice(1)] ?? legalPages.datenschutz!)
 const reviewed = computed(() =>
   page.value.reviewedAt
-    ? new Date(page.value.reviewedAt + 'T12:00:00').toLocaleDateString('de-DE', { dateStyle: 'long' })
+    ? formatDate(new Date(page.value.reviewedAt + 'T12:00:00'), 'long')
     : '',
 )
 function scrollToSection(index: number) {
@@ -23,18 +24,17 @@ function scrollToSection(index: number) {
       <PageHeading
         :title="page.title"
         :description="page.intro"
-        eyebrow="Rechtliche Informationen"
+        :eyebrow="$t('legal.links.nav_label')"
       />
-      <p v-if="reviewed" class="text-caption muted q-mb-xl">Von der Praxis geprüft am {{ reviewed }}.</p>
+      <p v-if="reviewed" class="text-caption muted q-mb-xl">{{ $t('legal.page.reviewed', { date: reviewed }) }}</p>
       <q-banner v-else rounded class="q-mb-xl" role="note">
         <template #avatar><q-icon name="info_outline" color="primary" /></template>
-        Entwurf · von der Praxis noch nicht geprüft. Angaben in eckigen Klammern werden vor der
-        Veröffentlichung ergänzt und der gesamte Text rechtlich geprüft.
+        {{ $t('legal.page.draft') }}
       </q-banner>
       <div class="row q-col-gutter-xl">
         <aside class="col-12 col-md-4">
           <q-card flat bordered class="q-pa-md">
-            <p class="eyebrow q-pa-sm">Auf dieser Seite</p>
+            <p class="eyebrow q-pa-sm">{{ $t('legal.page.on_this_page') }}</p>
             <q-list>
               <q-item
                 v-for="(section, i) in page.sections"
@@ -59,17 +59,16 @@ function scrollToSection(index: number) {
             <p class="muted">{{ section.text }}</p>
           </section>
           <section v-if="!reviewed && page.sources.length" class="q-mt-xl">
-            <h2>Quellen zur redaktionellen Prüfung</h2>
+            <h2>{{ $t('legal.page.sources') }}</h2>
             <ul>
               <li v-for="source in page.sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">
-                  {{ source.label }} (neues Fenster)
+                  {{ $t('common.link.new_window', { label: source.label }) }}
                 </a>
               </li>
             </ul>
             <p class="text-caption muted">
-              Quellenstand: 11. Oktober 2026. Die Links ersetzen keine Prüfung des konkreten
-              Angebots.
+              {{ $t('legal.page.sources_note') }}
             </p>
           </section>
         </article>

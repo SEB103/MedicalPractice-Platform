@@ -17,6 +17,8 @@ import { practiceContact } from '../../services/practice-config'
 import { useClock } from '../../composables/useClock'
 import PageHeading from '../../components/PageHeading.vue'
 import StatusChip from '../../components/StatusChip.vue'
+import { ApiError } from '../../services/http'
+import { t } from '../../i18n'
 const demo = useDemoStore()
 const route = useRoute()
 const router = useRouter()
@@ -98,7 +100,7 @@ async function refreshAvailability() {
   try {
     await demo.loadAvailability(selectedServiceId.value)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Freie Termine konnten nicht geladen werden.'
+    error.value = e instanceof Error ? e.message : t('booking.errors.slots_load')
   } finally {
     loadingSlots.value = false
   }
@@ -141,9 +143,8 @@ function dateAllowed(value: string) {
 }
 const dayMessage = computed(() =>
   day.value
-    ? closureReason(day.value, schedule.value) ||
-      'Keine buchbaren Zeiten für die gewählte Terminart.'
-    : 'Bitte wählen Sie einen verfügbaren Tag.',
+    ? closureReason(day.value, schedule.value) || t('booking.day.no_slots')
+    : t('booking.day.choose_available'),
 )
 watch(
   available,
@@ -224,15 +225,17 @@ async function submit() {
     $q.notify({
       type: 'positive',
       message: replaceId.value
-        ? 'Termin verschoben. Neue Anfrage gespeichert.'
-        : 'Ihre Demo-Terminanfrage wurde gespeichert.',
+        ? t('booking.done.rescheduled')
+        : apiMode
+          ? t('booking.done.requested')
+          : t('booking.done.demo_requested'),
     })
     demo.bookingDraft = null
     await router.push('/patient/details/' + result.id)
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Anfrage fehlgeschlagen'
+    error.value = e instanceof Error ? e.message : t('errors.request_failed')
     await refreshAvailability()
-    if (!slots.value.includes(time.value) || error.value.includes('Konflikt')) {
+    if (!slots.value.includes(time.value) || (e instanceof ApiError && e.code === 'slot_unavailable')) {
       time.value = ''
       step.value = 2
     }
@@ -245,17 +248,16 @@ async function submit() {
   <q-page class="page-space">
     <div class="content-width">
       <PageHeading
-        :title="replaceId ? 'Termin verschieben' : 'Kalender & Terminbuchung'"
-        description="Wählen Sie Ihren Wunschtermin. Alle Zeiten gelten für Europe/Berlin."
+        :title="replaceId ? $t('detail.reschedule') : $t('booking.title')"
+        :description="$t('booking.description')"
       />
       <q-banner v-if="invalidReplacement" class="q-mb-lg" role="alert">
-        Dieser Termin kann nicht verschoben werden.
-        <q-btn flat no-caps to="/patient/appointments" label="Zur Terminübersicht" />
+        {{ $t('booking.cannot_reschedule') }}
+        <q-btn flat no-caps to="/patient/appointments" :label="$t('booking.to_overview')" />
       </q-banner>
       <template v-else>
         <q-banner v-if="original" rounded class="q-mb-lg">
-          Bisher: {{ formatDate(original.date) }} · {{ original.time }} Uhr. Der bisherige Termin
-          bleibt bestehen, bis die neue Anfrage erfolgreich gespeichert wurde (Demoannahme).
+          {{ $t('booking.previous', { date: formatDate(original.date), time: original.time }) }}
         </q-banner>
         <q-stepper
           v-model="step"
@@ -265,42 +267,45 @@ async function submit() {
           :contracted="$q.screen.lt.sm"
           :vertical="$q.screen.lt.sm"
         >
-          <q-step :name="1" title="Terminart" icon="medical_services" :done="step > 1">
-            <h2 class="text-h6">Worum geht es bei Ihrem Besuch?</h2>
+          <q-step :name="1" :title="$t('appointments.column.service')" icon="medical_services" :done="step > 1">
+            <h2 class="text-h6">{{ $t('booking.step1.question') }}</h2>
             <q-select
               v-model="selectedServiceId"
               outlined
               emit-value
               map-options
               :options="choices"
-              label="Terminart"
+              :label="$t('appointments.column.service')"
             />
             <p class="muted q-mt-md">
-              Dauer: {{ duration }} Minuten · Dr. Anna Linden · Vor Ort in der Praxis
+              {{ $t('booking.step1.duration', { minutes: duration }) }}
             </p>
             <q-banner v-if="apiMode && closureNotice" rounded class="q-mt-md">
-              Praxis geschlossen: {{ closureNotice }}
+              {{ $t('booking.step1.closed', { closures: closureNotice }) }}
             </q-banner>
             <q-banner v-if="!apiMode" rounded class="q-mt-md">
-              Urlaub: {{ formatDate(schedule.absences[0]!.from) }} –
-              {{ formatDate(schedule.absences[0]!.to) }}. Danach am
-              {{ formatDate(Object.keys(schedule.overrides)[0]!) }} verkürzte Sprechzeit.
-              Demokalender mit Pausen und 10 Minuten Abstand zwischen Besuchen.
+              {{
+                $t('booking.step1.demo_schedule', {
+                  from: formatDate(schedule.absences[0]!.from),
+                  to: formatDate(schedule.absences[0]!.to),
+                  short: formatDate(Object.keys(schedule.overrides)[0]!),
+                })
+              }}
             </q-banner>
             <q-stepper-navigation>
               <q-btn
                 color="primary"
                 unelevated
                 no-caps
-                label="Datum auswählen"
+                :label="$t('booking.step1.next')"
                 :disable="!service"
                 @click="step = 2"
               />
             </q-stepper-navigation>
           </q-step>
-          <q-step :name="2" title="Datum & Uhrzeit" icon="calendar_month" :done="step > 2">
-            <h2 class="text-h6">Nächste freie Tage</h2>
-            <div class="row q-gutter-sm q-mb-lg" aria-label="Nächste freie Tage">
+          <q-step :name="2" :title="$t('booking.step2.title')" icon="calendar_month" :done="step > 2">
+            <h2 class="text-h6">{{ $t('booking.step2.nearest') }}</h2>
+            <div class="row q-gutter-sm q-mb-lg" :aria-label="$t('booking.step2.nearest')">
               <q-btn
                 v-for="date in nearestDates"
                 :key="date"
@@ -313,7 +318,7 @@ async function submit() {
                 @click="day = date"
               />
               <p v-if="!nearestDates.length" role="status">
-                Zurzeit sind keine freien Termine verfügbar. Bitte wenden Sie sich an die Praxis.
+                {{ $t('booking.step2.none') }}
               </p>
             </div>
             <div class="row q-col-gutter-xl">
@@ -331,14 +336,13 @@ async function submit() {
                   bordered
                 />
                 <p class="text-caption muted q-mt-sm">
-                  Markierte Tage: eigene Termine.
+                  {{ $t('booking.step2.legend_own') }}
                   <br />
-                  Buchbar: Werktage ab morgen, bis 90 Tage im Voraus. Ausgegraut: keine passenden
-                  freien Zeiten.
+                  {{ $t('booking.step2.legend_bookable') }}
                 </p>
               </div>
               <div class="col-12 col-md">
-                <h2 class="text-h6">{{ day ? formatDate(day) : 'Bitte einen Tag auswählen' }}</h2>
+                <h2 class="text-h6">{{ day ? formatDate(day) : $t('booking.step2.choose_day') }}</h2>
                 <div v-if="slots.length" class="slot-grid">
                   <q-btn
                     v-for="slot in slots"
@@ -352,10 +356,10 @@ async function submit() {
                   />
                 </div>
                 <q-banner v-else rounded>
-                  {{ dayMessage }} Bitte wählen Sie einen anderen Tag.
+                  {{ dayMessage }} {{ $t('booking.step2.other_day') }}
                 </q-banner>
                 <div v-if="dayAppointments.length" class="q-mt-xl">
-                  <h3 class="text-subtitle1">Ihre Termine an diesem Tag</h3>
+                  <h3 class="text-subtitle1">{{ $t('booking.step2.own_on_day') }}</h3>
                   <q-list bordered separator role="presentation">
                     <q-item
                       v-for="item in dayAppointments"
@@ -363,7 +367,7 @@ async function submit() {
                       clickable
                       :to="'/patient/details/' + item.id"
                     >
-                      <q-item-section>{{ item.time }} Uhr · {{ item.service }}</q-item-section>
+                      <q-item-section>{{ $t('appointments.time_service', { time: item.time, service: item.service }) }}</q-item-section>
                       <q-item-section side><StatusChip :status="item.status" /></q-item-section>
                     </q-item>
                   </q-list>
@@ -375,46 +379,44 @@ async function submit() {
                 color="primary"
                 unelevated
                 no-caps
-                label="Anfrage prüfen"
+                :label="$t('booking.step3.title')"
                 :disable="!time || !day"
                 @click="step = 3"
               />
-              <q-btn flat no-caps label="Zurück" @click="step = 1" />
+              <q-btn flat no-caps :label="$t('common.action.back')" @click="step = 1" />
             </q-stepper-navigation>
           </q-step>
-          <q-step :name="3" title="Anfrage prüfen" icon="check">
-            <h2 class="text-h6">Ihre Terminanfrage im Überblick</h2>
+          <q-step :name="3" :title="$t('booking.step3.title')" icon="check">
+            <h2 class="text-h6">{{ $t('booking.step3.summary') }}</h2>
             <q-list bordered separator>
               <q-item>
-                <q-item-section>Terminart</q-item-section>
+                <q-item-section>{{ $t('appointments.column.service') }}</q-item-section>
                 <q-item-section>{{ service }}</q-item-section>
               </q-item>
               <q-item>
-                <q-item-section>Datum & Uhrzeit</q-item-section>
-                <q-item-section>{{ day ? formatDate(day) : '' }} · {{ time }} Uhr</q-item-section>
+                <q-item-section>{{ $t('booking.step2.title') }}</q-item-section>
+                <q-item-section>{{ $t('booking.step3.date_time', { date: day ? formatDate(day) : '', time }) }}</q-item-section>
               </q-item>
               <q-item>
-                <q-item-section>Patient</q-item-section>
+                <q-item-section>{{ $t('booking.step3.patient') }}</q-item-section>
                 <q-item-section>
-                  {{ demo.state.role === 'approved' ? (apiMode ? demo.profile.name : 'Max Mustermann · Demo') : 'Nach Anmeldung' }}
+                  {{ demo.state.role === 'approved' ? (apiMode ? demo.profile.name : $t('booking.step3.demo_patient')) : $t('booking.step3.after_login') }}
                 </q-item-section>
               </q-item>
               <q-item>
-                <q-item-section>Ort & Dauer</q-item-section>
+                <q-item-section>{{ $t('booking.step3.place_duration') }}</q-item-section>
                 <q-item-section>
-                  {{ practiceContact.locationLabel }} · {{ duration }} Minuten
+                  {{ practiceContact.locationLabel }} · {{ $t('common.minutes', { minutes: duration }) }}
                   <br />
                   {{ practiceContact.address }}
                 </q-item-section>
               </q-item>
             </q-list>
             <p v-if="apiMode" class="muted q-mt-lg">
-              Ihre Anfrage wird als „Termin angefragt“ gespeichert. Die Praxis bestätigt den Termin.
+              {{ $t('booking.step3.note') }}
             </p>
             <p v-else class="muted q-mt-lg">
-              Demoannahme: Für eine Anfrage ist ein freigegebener Demoaccount erforderlich. Die neue
-              Anfrage wird als „Termin angefragt“ gespeichert und ist noch nicht bestätigt. In
-              dieser Demo wird nichts an die Praxis gesendet.
+              {{ $t('booking.step3.demo_note') }}
             </p>
             <q-stepper-navigation class="q-gutter-sm">
               <q-btn
@@ -422,7 +424,7 @@ async function submit() {
                 unelevated
                 no-caps
                 v-if="demo.state.role === 'approved'"
-                :label="replaceId ? 'Neue Zeit anfragen' : apiMode ? 'Termin anfragen' : 'Demo-Termin anfragen'"
+                :label="replaceId ? $t('booking.submit.reschedule') : apiMode ? $t('dashboard.request') : $t('booking.submit.demo')"
                 :loading="busy"
                 :disable="!selection || !day || !slots.includes(time)"
                 @click="submit"
@@ -435,13 +437,9 @@ async function submit() {
                 :to="
                   demo.state.role === 'pending' ? '/freigabe' : '/anmelden?next=/patient/calendar'
                 "
-                :label="
-                  demo.state.role === 'pending'
-                    ? 'Freigabe ausstehend'
-                    : 'Anmelden und Anfrage fortsetzen'
-                "
+                :label="demo.state.role === 'pending' ? $t('demo.role.pending') : $t('booking.submit.login')"
               />
-              <q-btn flat no-caps label="Zurück" :disable="busy" @click="step = 2" />
+              <q-btn flat no-caps :label="$t('common.action.back')" :disable="busy" @click="step = 2" />
             </q-stepper-navigation>
           </q-step>
         </q-stepper>
@@ -455,7 +453,7 @@ async function submit() {
           no-caps
           :disable="busy"
           :to="'/patient/details/' + replaceId"
-          label="Verschiebung abbrechen"
+          :label="$t('booking.cancel_reschedule')"
           class="q-mt-md"
         />
       </template>
