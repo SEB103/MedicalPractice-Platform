@@ -1,10 +1,15 @@
+import json
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.shortcuts import get_object_or_404, redirect
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
+from django.utils import timezone
 from django.utils.functional import cached_property
 from django.views.decorators.http import require_POST
 from wagtail import hooks
+from wagtail.log_actions import log
 from wagtail.admin.ui.tables import Column, TitleColumn
 from wagtail.admin.views.generic import CreateView, EditView, InspectView
 from wagtail.admin.viewsets.model import ModelViewSet
@@ -13,7 +18,8 @@ from notifications.services import warn_if_email_failed
 from notifications.live import pending_registrations
 from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
 
-from . import invitations, services
+from . import erasure, invitations, services
+from .export import patient_data
 from .models import Patient
 
 FORM_FIELDS = [
@@ -42,6 +48,8 @@ def register_patient_log_actions(actions):
     actions.register_action(
         "patients.link", "Konto mit Patient verbunden", "Konto mit Patient verbunden"
     )
+    actions.register_action("patients.data_export", "Datenauskunft erstellt", "Datenauskunft erstellt")
+    actions.register_action("patients.erased", "Patient auf Wunsch gelöscht", "Patient auf Wunsch gelöscht")
 
 
 def record_url(patient: Patient) -> str:
@@ -94,6 +102,8 @@ class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
             can_approve=user.has_perm("patients.approve_patient"),
             can_block=user.has_perm("patients.block_patient"),
             can_invite=user.has_perm("patients.change_patient"),
+            can_export=user.has_perm("patients.export_patient"),
+            can_erase=user.has_perm("patients.erase_patient"),
             invite_blocked=invitations.can_invite(patient) if not patient.user_id else None,
             pending_registration=pending_registration,
             linkable_fields=[(f, Patient._meta.get_field(f).verbose_name) for f in sorted(services.LINKABLE_FIELDS)],
@@ -206,9 +216,63 @@ def patient_invite(request, pk):
     return redirect(record_url(patient))
 
 
+def patient_export(request, pk):
+    """Datenauskunft: printable page, or ``?format=json`` as a download (Art. 15/20 DSGVO)."""
+    if not request.user.has_perm("patients.export_patient"):
+        raise PermissionDenied
+    patient = get_object_or_404(Patient, pk=pk)
+    data = patient_data(patient)
+    as_json = request.GET.get("format") == "json"
+    log(
+        instance=patient,
+        action="patients.data_export",
+        user=request.user,
+        title=f"Patient #{patient.pk}",
+        data={"format": "json" if as_json else "html"},
+    )
+    if as_json:
+        response = HttpResponse(
+            json.dumps(data, ensure_ascii=False, indent=2), content_type="application/json; charset=utf-8"
+        )
+        response["Content-Disposition"] = f'attachment; filename="datenauskunft-{patient.pk}.json"'
+        response["Cache-Control"] = "no-store"
+        return response
+    response = render(request, "patients/admin/data_export.html", {"patient": patient, "data": data})
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+def patient_erase(request, pk):
+    """Delete a patient with all data after typing the last name as confirmation (Art. 17 DSGVO)."""
+    if not request.user.has_perm("patients.erase_patient"):
+        raise PermissionDenied
+    patient = get_object_or_404(Patient, pk=pk)
+    error = ""
+    if request.method == "POST":
+        if erasure.confirmation_matches(patient, request.POST.get("last_name", "")):
+            result = erasure.erase_patient(patient, by=request.user)
+            text = f"Patient #{result.patient_id} wurde mit {result.appointments_deleted} Termin(en) gelöscht."
+            if result.cancelled:
+                text += f" {result.cancelled} künftige(r) Termin(e) wurden vorher abgesagt."
+            messages.success(request, text)
+            return redirect("patients:index")
+        error = "Der Nachname stimmt nicht überein. Es wurde nichts gelöscht."
+    context = {
+        "patient": patient,
+        "error": error,
+        "appointment_count": patient.appointments.count(),
+        "future_count": patient.appointments.filter(
+            status__in=("requested", "confirmed"), start__gt=timezone.now()
+        ).count(),
+    }
+    return render(request, "patients/admin/erase_confirm.html", context)
+
+
 @hooks.register("register_admin_urls")
 def register_patient_action_urls():
     return [
+        path("patients/<int:pk>/export/", patient_export, name="patients_export"),
+        path("patients/<int:pk>/erase/", patient_erase, name="patients_erase"),
         path("patients/<int:pk>/invite/", patient_invite, name="patients_invite"),
         path("patients/<int:pk>/link/", patient_link, name="patients_link"),
         path("patients/<int:pk>/<str:action>/", patient_action, name="patients_action"),

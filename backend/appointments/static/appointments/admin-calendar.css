@@ -53,3 +53,4 @@
   border: 1px dashed var(--w-color-text-link-default);
 }
 .mp-cal-swatch.mp-cal-block--requested { border-width: 1px; border-color: #8a5300; }
+.mp-cal-print { display: block; font-size: 0.75rem; font-weight: 400; }

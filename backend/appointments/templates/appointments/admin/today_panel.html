@@ -3,6 +3,7 @@
     <p>
         <a class="button {% if open_requests %}button-primary{% else %}button-secondary{% endif %}" href="{{ requests_url }}">Terminanfragen: {{ open_requests }}</a>
         <a class="button {% if pending_patients %}button-primary{% else %}button-secondary{% endif %}" href="{{ patients_url }}">Neue Registrierungen: {{ pending_patients }}</a>
+        <a class="button button-secondary" href="{% url 'appointments_day_list' today|date:'Y-m-d' %}" target="_blank" rel="noopener">Tagesliste drucken</a>
     </p>
     <h3>Termine der nächsten 7 Tage</h3>
     {% if upcoming %}

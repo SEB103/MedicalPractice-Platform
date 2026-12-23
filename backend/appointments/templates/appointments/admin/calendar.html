@@ -29,6 +29,7 @@
             {% for day in week.days %}
                 <div class="mp-cal-head{% if day.date == today %} mp-cal-today{% endif %}">
                     {{ day.date|date:"D d.m." }}{% if day.date == today %} · Heute{% endif %}
+                    <a class="mp-cal-print" href="{% url 'appointments_day_list' day.date|date:'Y-m-d' %}" target="_blank" rel="noopener" aria-label="Tagesliste {{ day.date|date:'d.m.Y' }} drucken" title="Tagesliste drucken">Drucken</a>
                 </div>
             {% endfor %}
 

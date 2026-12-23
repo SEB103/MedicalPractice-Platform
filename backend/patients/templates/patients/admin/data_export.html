@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Datenauskunft · Patient #{{ patient.pk }}</title>
+    <style>
+        body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+        h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+        h2 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; border-bottom: 1px solid #ccc; padding-bottom: .25rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; vertical-align: top; padding: .3rem .5rem .3rem 0; border-bottom: 1px solid #eee; }
+        th { font-weight: 600; }
+        .actions { display: flex; gap: .75rem; margin: 1rem 0 1.5rem; }
+        .actions a, .actions button { font: inherit; padding: .45rem .9rem; border: 1px solid #1a1a1a; border-radius: 4px; background: #fff; color: #1a1a1a; text-decoration: none; cursor: pointer; }
+        .muted { color: #555; }
+        @media print { .actions { display: none; } body { margin: 0; max-width: none; } }
+    </style>
+</head>
+<body>
+    <h1>Auskunft über gespeicherte Daten</h1>
+    <p class="muted">{{ data.praxis }} · erstellt am {{ data.erstellt_am }} · Art. 15 DSGVO</p>
+    <div class="actions">
+        <button type="button" onclick="window.print()">Drucken / als PDF speichern</button>
+        <a href="?format=json" download>Als Datei (JSON) herunterladen</a>
+        <a href="{% url 'patients:inspect' patient.pk %}">Zurück zur Patientenakte</a>
+    </div>
+
+    <h2>Stammdaten</h2>
+    <table>{% for row in data.stammdaten %}<tr><th scope="row">{{ row.feld }}</th><td>{{ row.wert|default:"—" }}</td></tr>{% endfor %}</table>
+
+    <h2>Verwaltung durch die Praxis</h2>
+    <table>{% for row in data.verwaltung %}<tr><th scope="row">{{ row.feld }}</th><td>{{ row.wert|default:"—" }}</td></tr>{% endfor %}</table>
+
+    <h2>Website-Konto</h2>
+    {% if data.website_konto %}
+        <table>{% for row in data.website_konto %}<tr><th scope="row">{{ row.feld }}</th><td>{{ row.wert|default:"—" }}</td></tr>{% endfor %}</table>
+    {% else %}<p>Kein Website-Konto.</p>{% endif %}
+
+    <h2>Termine</h2>
+    {% if data.termine %}
+        <table>
+            <thead><tr><th scope="col">Beginn</th><th scope="col">Terminart</th><th scope="col">Status</th><th scope="col">Angelegt über</th><th scope="col">Hinweis an den Patienten</th></tr></thead>
+            <tbody>{% for t in data.termine %}<tr><td>{{ t.beginn }}</td><td>{{ t.terminart|default:"—" }}</td><td>{{ t.status }}</td><td>{{ t.angelegt_ueber }}</td><td>{{ t.hinweis_an_patient|default:"—" }}</td></tr>{% endfor %}</tbody>
+        </table>
+    {% else %}<p>Keine Termine.</p>{% endif %}
+
+    <h2>Verlauf</h2>
+    {% if data.verlauf %}
+        <table>{% for e in data.verlauf %}<tr><td>{{ e.zeitpunkt }}</td><td>{{ e.vorgang }}</td></tr>{% endfor %}</table>
+    {% else %}<p>Keine Einträge.</p>{% endif %}
+
+    <h2>Zwecke, Empfänger und Speicherdauer</h2>
+    <p>{{ data.empfaenger_und_speicherdauer }}</p>
+    <p class="muted">Medizinische Befunde und die Behandlungsdokumentation werden nicht auf dieser Website gespeichert; Auskunft darüber erteilt die Praxis gesondert.</p>
+</body>
+</html>

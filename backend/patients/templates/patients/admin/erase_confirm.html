@@ -1,0 +1,22 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Patient löschen{% endblock %}
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title="Patient mit allen Daten löschen" icon="bin" %}
+    <div class="nice-padding">
+        <p><strong>{{ patient.last_name }}, {{ patient.first_name }}</strong> · geboren {{ patient.birth_date|date:"d.m.Y" }}</p>
+        <p>Gelöscht werden die Patientenakte, das Website-Konto{% if not patient.user %} (nicht vorhanden){% endif %} und alle {{ appointment_count }} Termin(e).
+            {% if future_count %}Vorher werden {{ future_count }} künftige(r) Termin(e) abgesagt; der Patient erhält dazu die übliche E-Mail.{% endif %}
+            Im Protokoll bleibt nur „Patient #{{ patient.pk }}“ ohne Namen.</p>
+        <div class="help-block help-warning">
+            <p><strong>Das kann nicht rückgängig gemacht werden.</strong> Löschen Sie nur auf ausdrücklichen Wunsch des Patienten (Art. 17 DSGVO) und prüfen Sie vorher, ob gesetzliche Aufbewahrungsfristen (z. B. für Behandlungsunterlagen) entgegenstehen. Ihre Behandlungsdokumentation außerhalb dieser Website ist davon nicht betroffen. Erstellen Sie bei Bedarf vorher eine <a href="{% url 'patients_export' patient.pk %}">Datenauskunft</a>.</p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <p><label for="id_last_name">Zur Bestätigung den Nachnamen eingeben</label><br>
+                <input id="id_last_name" name="last_name" type="text" autocomplete="off" required aria-describedby="erase-error"></p>
+            {% if error %}<p id="erase-error" class="error-message" role="alert">{{ error }}</p>{% endif %}
+            <button type="submit" class="button no">Endgültig löschen</button>
+            <a class="button button-secondary" href="{% url 'patients:inspect' patient.pk %}">Abbrechen</a>
+        </form>
+    </div>
+{% endblock %}

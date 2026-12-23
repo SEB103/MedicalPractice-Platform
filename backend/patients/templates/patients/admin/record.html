@@ -49,6 +49,15 @@
         {% endif %}
     {% endif %}
 
+    {% if can_export or can_erase %}
+        <h2 class="w-mt-8">Datenschutz</h2>
+        <p>
+            {% if can_export %}<a class="button button-secondary" href="{% url 'patients_export' object.pk %}">Datenauskunft</a>{% endif %}
+            {% if can_erase %}<a class="button button-secondary no" href="{% url 'patients_erase' object.pk %}">Patient löschen …</a>{% endif %}
+        </p>
+        <p class="help">Auskunft (Art. 15 DSGVO) und Löschung (Art. 17 DSGVO) auf Wunsch des Patienten.</p>
+    {% endif %}
+
     {% if can_block and object.status != "blocked" %}
         <form method="post" action="{% url 'patients_action' object.pk 'block' %}" class="w-mt-4">
             {% csrf_token %}<button type="submit" class="button button-secondary no">Patient sperren</button>

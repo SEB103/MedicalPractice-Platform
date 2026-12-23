@@ -63,6 +63,8 @@ class Patient(models.Model):
         permissions = [
             ("approve_patient", "Kann Patienten freigeben, ablehnen und verbinden"),
             ("block_patient", "Kann Patienten sperren"),
+            ("export_patient", "Kann die Datenauskunft eines Patienten erstellen"),
+            ("erase_patient", "Kann einen Patienten mit allen Daten löschen"),
         ]
 
     @property
