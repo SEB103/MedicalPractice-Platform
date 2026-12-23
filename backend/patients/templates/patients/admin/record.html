@@ -1,73 +1,73 @@
 {% extends "wagtailadmin/generic/inspect.html" %}
-{% load wagtailadmin_tags %}
+{% load wagtailadmin_tags i18n %}
 
 {% block main_content %}
-    <p><strong>Status:</strong> {% include "practice/admin/status_badge.html" with tone=object.status_tone label=object.get_status_display %}
-        · <strong>Website-Konto:</strong>
-        {% if not object.user %}keines{% elif object.user.email_verified_at %}E-Mail bestätigt{% else %}E-Mail noch nicht bestätigt — der Patient erhält keine E-Mails{% endif %}</p>
+    <p><strong>{% translate "Status:" %}</strong> {% include "practice/admin/status_badge.html" with tone=object.status_tone label=object.get_status_display %}
+        · <strong>{% translate "Website account:" %}</strong>
+        {% if not object.user %}{% translate "none" %}{% elif object.user.email_verified_at %}{% translate "E-mail confirmed" %}{% else %}{% translate "E-mail not yet confirmed — the patient receives no e-mails" %}{% endif %}</p>
     {{ block.super }}
 
     {% if can_approve and object.status == "pending" %}
-        <h2>Registrierung prüfen</h2>
+        <h2>{% translate "Check registration" %}</h2>
         {% if matches %}
             <div class="help-block help-warning">
-                <p><strong>Mögliche Übereinstimmung:</strong> Es gibt bestehende Patientenakten mit gleichem Nachnamen und Geburtsdatum oder gleicher E-Mail. Bitte prüfen Sie, ob es dieselbe Person ist.</p>
+                <p><strong>{% translate "Possible match:" %}</strong> {% translate "There are existing patient records with the same last name and date of birth or the same e-mail. Please check whether it is the same person." %}</p>
             </div>
             {% for match in matches %}
                 <form method="post" action="{% url 'patients_link' object.pk %}" class="w-mb-4">
                     {% csrf_token %}
                     <input type="hidden" name="target" value="{{ match.pk }}">
                     <p><a href="{% url 'patients:inspect' match.pk %}">{{ match.last_name }}, {{ match.first_name }} · {{ match.birth_date|date:"d.m.Y" }}</a>
-                        · {{ match.email|default:"keine E-Mail" }} · {{ match.phone|default:"kein Telefon" }}</p>
-                    <p>Kontaktdaten aus der Registrierung übernehmen:
+                        · {{ match.email|default:_("no e-mail") }} · {{ match.phone|default:_("no phone") }}</p>
+                    <p>{% translate "Copy contact details from the registration:" %}
                         {% for field, label in linkable_fields %}
                             <label><input type="checkbox" name="copy_fields" value="{{ field }}"> {{ label }}</label>
                         {% endfor %}
                     </p>
-                    <button type="submit" class="button">Mit dieser Patientenakte verbinden</button>
+                    <button type="submit" class="button">{% translate "Link to this patient record" %}</button>
                 </form>
             {% endfor %}
         {% endif %}
         <form method="post" action="{% url 'patients_action' object.pk 'approve' %}" style="display:inline">
-            {% csrf_token %}<button type="submit" class="button">Als neuen Patienten freigeben</button>
+            {% csrf_token %}<button type="submit" class="button">{% translate "Approve as new patient" %}</button>
         </form>
         <form method="post" action="{% url 'patients_action' object.pk 'reject' %}" style="display:inline">
-            {% csrf_token %}<button type="submit" class="button button-secondary no">Registrierung ablehnen</button>
+            {% csrf_token %}<button type="submit" class="button button-secondary no">{% translate "Reject registration" %}</button>
         </form>
     {% endif %}
 
     {% if can_invite and not object.user and object.status == "approved" %}
-        <h2 class="w-mt-8">Website-Zugang</h2>
-        {% if object.invited_at %}<p>Eingeladen am {{ object.invited_at|date:"d.m.Y H:i" }} · der Link ist 7 Tage gültig.</p>{% endif %}
+        <h2 class="w-mt-8">{% translate "Website access" %}</h2>
+        {% if object.invited_at %}<p>{% blocktranslate trimmed with invited=object.invited_at|date:"d.m.Y H:i" %}Invited on {{ invited }} · the link is valid for 7 days.{% endblocktranslate %}</p>{% endif %}
         {% if invite_blocked %}
             <p>{{ invite_blocked }}</p>
         {% else %}
             <form method="post" action="{% url 'patients_invite' object.pk %}">
-                {% csrf_token %}<button type="submit" class="button button-secondary">{% if object.invited_at %}Einladung erneut senden{% else %}Zur Website einladen{% endif %}</button>
+                {% csrf_token %}<button type="submit" class="button button-secondary">{% if object.invited_at %}{% translate "Send invitation again" %}{% else %}{% translate "Invite to the website" %}{% endif %}</button>
             </form>
-            <p class="help">Der Patient erhält einen Link an {{ object.email }} und legt dort sein Passwort fest.</p>
+            <p class="help">{% blocktranslate trimmed with email=object.email %}The patient receives a link at {{ email }} and sets their password there.{% endblocktranslate %}</p>
         {% endif %}
     {% endif %}
 
     {% if can_export or can_erase %}
-        <h2 class="w-mt-8">Datenschutz</h2>
+        <h2 class="w-mt-8">{% translate "Data protection" %}</h2>
         <p>
-            {% if can_export %}<a class="button button-secondary" href="{% url 'patients_export' object.pk %}">Datenauskunft</a>{% endif %}
-            {% if can_erase %}<a class="button button-secondary no" href="{% url 'patients_erase' object.pk %}">Patient löschen …</a>{% endif %}
+            {% if can_export %}<a class="button button-secondary" href="{% url 'patients_export' object.pk %}">{% translate "Data export" %}</a>{% endif %}
+            {% if can_erase %}<a class="button button-secondary no" href="{% url 'patients_erase' object.pk %}">{% translate "Delete patient …" %}</a>{% endif %}
         </p>
-        <p class="help">Auskunft (Art. 15 DSGVO) und Löschung (Art. 17 DSGVO) auf Wunsch des Patienten.</p>
+        <p class="help">{% translate "Access (Art. 15 GDPR) and erasure (Art. 17 GDPR) at the patient's request." %}</p>
     {% endif %}
 
     {% if can_block and object.status != "blocked" %}
         <form method="post" action="{% url 'patients_action' object.pk 'block' %}" class="w-mt-4">
-            {% csrf_token %}<button type="submit" class="button button-secondary no">Patient sperren</button>
+            {% csrf_token %}<button type="submit" class="button button-secondary no">{% translate "Block patient" %}</button>
         </form>
     {% endif %}
 
-    <h2 class="w-mt-8">Termine</h2>
+    <h2 class="w-mt-8">{% translate "Appointments" %}</h2>
     {% if appointments %}
         <table class="listing">
-            <thead><tr><th>Datum</th><th>Terminart</th><th>Status</th></tr></thead>
+            <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Appointment type" %}</th><th>{% translate "Status" %}</th></tr></thead>
             <tbody>
             {% for appointment in appointments %}
                 <tr>
@@ -79,6 +79,6 @@
             </tbody>
         </table>
     {% else %}
-        <p>Noch keine Termine.</p>
+        <p>{% translate "No appointments yet." %}</p>
     {% endif %}
 {% endblock %}

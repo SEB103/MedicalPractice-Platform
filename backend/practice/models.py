@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
 
@@ -9,21 +10,21 @@ from cms.blocks import SectionBlock
 class Service(models.Model):
     """Appointment type offered by the practice (e.g. "Erstgespräch")."""
 
-    title = models.CharField("Bezeichnung", max_length=120)
-    description = models.TextField("Beschreibung", blank=True)
-    icon = models.CharField("Icon (Material Icons)", max_length=60, blank=True)
-    duration_minutes = models.PositiveSmallIntegerField("Dauer (Minuten)", default=30)
-    is_active = models.BooleanField("Buchbar", default=True)
-    sort_order = models.PositiveSmallIntegerField("Reihenfolge", default=0)
-    introduction = models.TextField("Detailseite: Einleitung", blank=True)
+    title = models.CharField(_("Label"), max_length=120)
+    description = models.TextField(_("Description"), blank=True)
+    icon = models.CharField(_("Icon (Material Icons)"), max_length=60, blank=True)
+    duration_minutes = models.PositiveSmallIntegerField(_("Duration (minutes)"), default=30)
+    is_active = models.BooleanField(_("Bookable"), default=True)
+    sort_order = models.PositiveSmallIntegerField(_("Order"), default=0)
+    introduction = models.TextField(_("Detail page: introduction"), blank=True)
     sections = StreamField(
-        [("section", SectionBlock())], blank=True, verbose_name="Detailseite: Abschnitte"
+        [("section", SectionBlock())], blank=True, verbose_name=_("Detail page: sections")
     )
-    preparation = models.TextField("Detailseite: Vorbereitung (ein Hinweis pro Zeile)", blank=True)
+    preparation = models.TextField(_("Detail page: preparation (one hint per line)"), blank=True)
 
     class Meta:
-        verbose_name = "Terminart"
-        verbose_name_plural = "Terminarten"
+        verbose_name = _("Appointment type")
+        verbose_name_plural = _("Appointment types")
         ordering = ["sort_order", "id"]
         constraints = [
             models.CheckConstraint(
@@ -38,26 +39,26 @@ class Service(models.Model):
 
 class WeeklyWindow(models.Model):
     class Weekday(models.IntegerChoices):
-        MONDAY = 0, "Montag"
-        TUESDAY = 1, "Dienstag"
-        WEDNESDAY = 2, "Mittwoch"
-        THURSDAY = 3, "Donnerstag"
-        FRIDAY = 4, "Freitag"
-        SATURDAY = 5, "Samstag"
-        SUNDAY = 6, "Sonntag"
+        MONDAY = 0, _("Monday")
+        TUESDAY = 1, _("Tuesday")
+        WEDNESDAY = 2, _("Wednesday")
+        THURSDAY = 3, _("Thursday")
+        FRIDAY = 4, _("Friday")
+        SATURDAY = 5, _("Saturday")
+        SUNDAY = 6, _("Sunday")
 
-    weekday = models.PositiveSmallIntegerField("Wochentag", choices=Weekday.choices)
-    start = models.TimeField("Beginn")
-    end = models.TimeField("Ende")
+    weekday = models.PositiveSmallIntegerField(_("Weekday"), choices=Weekday.choices)
+    start = models.TimeField(_("Start"))
+    end = models.TimeField(_("End"))
 
     class Meta:
-        verbose_name = "Sprechzeit"
-        verbose_name_plural = "Sprechzeiten"
+        verbose_name = _("Consultation time")
+        verbose_name_plural = _("Consultation times")
         ordering = ["weekday", "start"]
 
     def clean(self):
         if self.start >= self.end:
-            raise ValidationError("Das Ende muss nach dem Beginn liegen.")
+            raise ValidationError(_("The end must be after the start."))
 
     def __str__(self):
         return f"{self.get_weekday_display()} {self.start:%H:%M}–{self.end:%H:%M}"
@@ -66,18 +67,18 @@ class WeeklyWindow(models.Model):
 class Closure(models.Model):
     """Closed day(s): holidays, vacation, absences."""
 
-    start_date = models.DateField("Von")
-    end_date = models.DateField("Bis")
-    reason = models.CharField("Hinweis", max_length=120, blank=True)
+    start_date = models.DateField(_("From"))
+    end_date = models.DateField(_("Until"))
+    reason = models.CharField(_("Note"), max_length=120, blank=True)
 
     class Meta:
-        verbose_name = "Schließzeit"
-        verbose_name_plural = "Schließzeiten"
+        verbose_name = _("Closure")
+        verbose_name_plural = _("Closures")
         ordering = ["start_date"]
 
     def clean(self):
         if self.end_date < self.start_date:
-            raise ValidationError("Das Enddatum darf nicht vor dem Startdatum liegen.")
+            raise ValidationError(_("The end date must not be before the start date."))
 
     def __str__(self):
         return f"{self.start_date}–{self.end_date} {self.reason}".strip()
@@ -86,18 +87,18 @@ class Closure(models.Model):
 class SpecialHours(models.Model):
     """Consultation window on one date; all windows of that date replace the weekly hours."""
 
-    date = models.DateField("Datum")
-    start = models.TimeField("Beginn")
-    end = models.TimeField("Ende")
+    date = models.DateField(_("Date"))
+    start = models.TimeField(_("Start"))
+    end = models.TimeField(_("End"))
 
     class Meta:
-        verbose_name = "Abweichende Sprechzeit"
-        verbose_name_plural = "Abweichende Sprechzeiten"
+        verbose_name = _("Special consultation time")
+        verbose_name_plural = _("Special consultation times")
         ordering = ["date", "start"]
 
     def clean(self):
         if self.start >= self.end:
-            raise ValidationError("Das Ende muss nach dem Beginn liegen.")
+            raise ValidationError(_("The end must be after the start."))
 
     def __str__(self):
         return f"{self.date} {self.start:%H:%M}–{self.end:%H:%M}"
@@ -105,27 +106,27 @@ class SpecialHours(models.Model):
 
 @register_setting(icon="date")
 class ScheduleSettings(BaseGenericSetting):
-    slot_step_minutes = models.PositiveSmallIntegerField("Raster (Minuten)", default=15)
-    buffer_minutes = models.PositiveSmallIntegerField("Pause nach einem Termin (Minuten)", default=10)
-    horizon_days = models.PositiveSmallIntegerField("Buchbar bis (Tage im Voraus)", default=90)
+    slot_step_minutes = models.PositiveSmallIntegerField(_("Grid (minutes)"), default=15)
+    buffer_minutes = models.PositiveSmallIntegerField(_("Break after an appointment (minutes)"), default=10)
+    horizon_days = models.PositiveSmallIntegerField(_("Bookable up to (days ahead)"), default=90)
     max_open_requests = models.PositiveSmallIntegerField(
-        "Max. offene Anfragen pro Patient", default=3
+        _("Max. open requests per patient"), default=3
     )
     reminder_days_before = models.PositiveSmallIntegerField(
-        "Terminerinnerung (Tage vorher)",
+        _("Appointment reminder (days before)"),
         default=1,
-        help_text="E-Mail-Erinnerung an bestätigte Termine; 0 = keine Erinnerungen.",
+        help_text=_("E-mail reminder of confirmed appointments; 0 = no reminders."),
     )
     appointment_retention_months = models.PositiveSmallIntegerField(
-        "Termine löschen nach (Monaten)",
+        _("Delete appointments after (months)"),
         null=True,
         blank=True,
-        help_text=(
-            "Vergangene Termine (auch abgesagte und Blockzeiten) werden nachts gelöscht, wenn sie länger "
-            "als diese Zahl Monate zurückliegen. Leer = nicht automatisch löschen. Legen Sie die Frist "
-            "nach rechtlicher Prüfung fest und nennen Sie sie in den Datenschutzhinweisen."
+        help_text=_(
+            "Past appointments (including cancelled ones and blocked time) are deleted at night once they "
+            "are older than this number of months. Empty = do not delete automatically. Set the period "
+            "after a legal review and name it in the privacy notice."
         ),
     )
 
     class Meta:
-        verbose_name = "Terminregeln"
+        verbose_name = _("Appointment rules")

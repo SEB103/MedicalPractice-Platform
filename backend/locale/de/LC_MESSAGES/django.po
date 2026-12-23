@@ -1,0 +1,1066 @@
+# German translation of the MedicalPractice admin (source language: English, ADR 0006).
+# Edit msgstr only; run "manage.py compile_translations" (or compilemessages) afterwards.
+msgid ""
+msgstr ""
+"Project-Id-Version: MedicalPractice\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%(count)s future appointment(s) were cancelled first."
+msgstr "%(count)s künftige(r) Termin(e) wurden vorher abgesagt."
+
+msgid "%(since)s ago"
+msgstr "vor %(since)s"
+
+msgid "%(start)s"
+msgstr "%(start)s Uhr"
+
+msgid "(not yet confirmed)"
+msgstr "(noch nicht bestätigt)"
+
+msgid "(printed, not on screen). Each code works once if your phone is not available. They are shown only now."
+msgstr "(ausgedruckt, nicht am Bildschirm). Jeder Code funktioniert einmal, falls Ihr Telefon nicht verfügbar ist. Sie werden nur jetzt angezeigt."
+
+msgid "3. Enter the 6-digit code shown"
+msgstr "3. Angezeigten 6-stelligen Code eingeben"
+
+msgid "A website account already exists for this address. Please link the registration via “Possible match”."
+msgstr "Für diese Adresse gibt es bereits ein Website-Konto. Bitte die Registrierung über „Mögliche Übereinstimmung“ verbinden."
+
+msgid "About me"
+msgstr "Über mich"
+
+msgid "Access"
+msgstr "Zugang"
+
+msgid "Access (Art. 15 GDPR) and erasure (Art. 17 GDPR) at the patient's request."
+msgstr "Auskunft (Art. 15 DSGVO) und Löschung (Art. 17 DSGVO) auf Wunsch des Patienten."
+
+msgid "Accessibility"
+msgstr "Barrierefreiheit"
+
+msgid "Account deleted"
+msgstr "Konto gelöscht"
+
+msgid "Account linked on"
+msgstr "Konto verbunden am"
+
+msgid "Account linked to patient"
+msgstr "Konto mit Patient verbunden"
+
+msgid "Account linked to the existing patient record."
+msgstr "Konto mit der bestehenden Patientenakte verbunden."
+
+msgid "Account:"
+msgstr "Konto:"
+
+msgid "Accounts"
+msgstr "Konten"
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Address checked (show map links)"
+msgstr "Adresse geprüft (Kartenlinks anzeigen)"
+
+msgid "Administration"
+msgstr "Verwaltung"
+
+msgid "Answer"
+msgstr "Antwort"
+
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Appointment"
+msgstr "Termin"
+
+msgid "Appointment attended"
+msgstr "Termin wahrgenommen"
+
+msgid "Appointment cancelled"
+msgstr "Termin abgesagt"
+
+msgid "Appointment cancelled by the patient"
+msgstr "Termin vom Patienten abgesagt"
+
+msgid "Appointment confirmed"
+msgstr "Termin bestätigt"
+
+msgid "Appointment declined"
+msgstr "Termin abgelehnt"
+
+msgid "Appointment entered by the practice"
+msgstr "Termin durch die Praxis eingetragen"
+
+msgid "Appointment moved"
+msgstr "Termin verschoben"
+
+msgid "Appointment reminder (days before)"
+msgstr "Terminerinnerung (Tage vorher)"
+
+msgid "Appointment reminders by e-mail"
+msgstr "Terminerinnerungen per E-Mail"
+
+msgid "Appointment request"
+msgstr "Terminanfrage"
+
+msgid "Appointment requested"
+msgstr "Termin angefragt"
+
+msgid "Appointment requests"
+msgstr "Terminanfragen"
+
+msgid "Appointment requests:"
+msgstr "Terminanfragen:"
+
+msgid "Appointment rules"
+msgstr "Terminregeln"
+
+msgid "Appointment type"
+msgstr "Terminart"
+
+msgid "Appointment types"
+msgstr "Terminarten"
+
+msgid "Appointment updated."
+msgstr "Termin aktualisiert."
+
+msgid "Appointments"
+msgstr "Termine"
+
+msgid "Appointments in the next 7 days"
+msgstr "Termine der nächsten 7 Tage"
+
+msgid "Approval pending"
+msgstr "Freigabe ausstehend"
+
+msgid "Approve as new patient"
+msgstr "Als neuen Patienten freigeben"
+
+msgid "Approved"
+msgstr "Freigegeben"
+
+msgid "Approved on"
+msgstr "Freigegeben am"
+
+msgid "Area"
+msgstr "Bereich"
+
+msgid "Backup code used"
+msgstr "Backup-Code verwendet"
+
+msgid "Backup codes"
+msgstr "Backup-Codes"
+
+msgid "Blank medical history form (PDF)"
+msgstr "Leerer Anamnesebogen (PDF)"
+
+msgid "Block patient"
+msgstr "Patient sperren"
+
+msgid "Blocked"
+msgstr "Gesperrt"
+
+msgid "blocked"
+msgstr "geblockt"
+
+msgid "Blocked in the browser? Allow them via the lock icon in the address bar and reload the page."
+msgstr "Im Browser blockiert? Über das Schloss-Symbol in der Adresszeile erlauben und die Seite neu laden."
+
+msgid "Blocked time"
+msgstr "Blockiert"
+
+msgid "Bookable"
+msgstr "Buchbar"
+
+msgid "Bookable up to (days ahead)"
+msgstr "Buchbar bis (Tage im Voraus)"
+
+msgid "born"
+msgstr "geboren"
+
+msgid "Break after an appointment (minutes)"
+msgstr "Pause nach einem Termin (Minuten)"
+
+msgid "Calendar"
+msgstr "Kalender"
+
+msgid "Can approve, reject and link patients"
+msgstr "Kann Patienten freigeben, ablehnen und verbinden"
+
+msgid "Can block patients"
+msgstr "Kann Patienten sperren"
+
+msgid "Can create a patient's data export"
+msgstr "Kann die Datenauskunft eines Patienten erstellen"
+
+msgid "Can delete a patient with all data"
+msgstr "Kann einen Patienten mit allen Daten löschen"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Cancel appointment"
+msgstr "Absagen"
+
+msgid "Cancelled by patient"
+msgstr "Absage durch Patient"
+
+msgid "Cannot scan? Enter the key manually:"
+msgstr "Kein Scan möglich? Schlüssel manuell eingeben:"
+
+msgid "Caption"
+msgstr "Bildunterschrift"
+
+msgid "Changed"
+msgstr "Geändert"
+
+msgid "Changed by the practice"
+msgstr "Von der Praxis geändert"
+
+msgid "Changed on"
+msgstr "Geändert am"
+
+msgid "Check registration"
+msgstr "Registrierung prüfen"
+
+msgid "Choose week"
+msgstr "Woche wählen"
+
+msgid "City"
+msgstr "Ort"
+
+msgid "Closure"
+msgstr "Schließzeit"
+
+msgid "Closures"
+msgstr "Schließzeiten"
+
+msgid "Closures & holidays"
+msgstr "Schließzeiten & Urlaub"
+
+msgid "Code from the authenticator app"
+msgstr "Code aus der Authenticator-App"
+
+msgid "Colour palette"
+msgstr "Farbpalette"
+
+msgid "Complete the text, have it reviewed and fill in “Reviewed by the practice on”."
+msgstr "Text vervollständigen, prüfen lassen und „Von der Praxis geprüft am“ setzen."
+
+msgid "Confidential — destroy after use."
+msgstr "Vertraulich — nach Gebrauch vernichten."
+
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgid "Confirm sign-in"
+msgstr "Anmeldung bestätigen"
+
+msgid "confirmed"
+msgstr "bestätigt"
+
+msgid "Consultation time"
+msgstr "Sprechzeit"
+
+msgid "Consultation times"
+msgstr "Sprechzeiten"
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Continue to the administration"
+msgstr "Weiter zur Verwaltung"
+
+msgid "Copy contact details from the registration:"
+msgstr "Kontaktdaten aus der Registrierung übernehmen:"
+
+msgid "Created by the practice"
+msgstr "Von der Praxis angelegt"
+
+msgid "Created on"
+msgstr "Angelegt am"
+
+msgid "Custom colour"
+msgstr "Eigene Farbe"
+
+msgid "Custom colour (hex, e.g. #356653)"
+msgstr "Eigene Farbe (HEX, z. B. #356653)"
+
+msgid "Data export"
+msgstr "Datenauskunft"
+
+msgid "Data export created"
+msgstr "Datenauskunft erstellt"
+
+msgid "Data protection"
+msgstr "Datenschutz"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Date and time"
+msgstr "Zeitpunkt"
+
+msgid "Date of birth"
+msgstr "Geburtsdatum"
+
+msgid "Dates"
+msgstr "Daten"
+
+msgid "Day list"
+msgstr "Tagesliste"
+
+msgid "Decline"
+msgstr "Ablehnen"
+
+msgid "Delete appointments after (months)"
+msgstr "Termine löschen nach (Monaten)"
+
+msgid "Delete patient"
+msgstr "Patient löschen"
+
+msgid "Delete patient with all data"
+msgstr "Patient mit allen Daten löschen"
+
+msgid "Delete patient …"
+msgstr "Patient löschen …"
+
+msgid "Delete permanently"
+msgstr "Endgültig löschen"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Desktop notifications are active while the administration is open."
+msgstr "Desktop-Benachrichtigungen sind aktiv, solange die Verwaltung geöffnet ist."
+
+msgid "Detail page: introduction"
+msgstr "Detailseite: Einleitung"
+
+msgid "Detail page: preparation (one hint per line)"
+msgstr "Detailseite: Vorbereitung (ein Hinweis pro Zeile)"
+
+msgid "Detail page: sections"
+msgstr "Detailseite: Abschnitte"
+
+msgid "Django admin access"
+msgstr "Zugang Django-Admin"
+
+msgid "Duration (minutes)"
+msgstr "Dauer (Minuten)"
+
+msgid "E-mail"
+msgstr "E-Mail"
+
+msgid "E-mail confirmed"
+msgstr "E-Mail bestätigt"
+
+msgid "E-mail confirmed on"
+msgstr "E-Mail bestätigt am"
+
+msgid "E-mail not yet confirmed — the patient receives no e-mails"
+msgstr "E-Mail noch nicht bestätigt — der Patient erhält keine E-Mails"
+
+msgid "E-mail reminder of confirmed appointments; 0 = no reminders."
+msgstr "E-Mail-Erinnerung an bestätigte Termine; 0 = keine Erinnerungen."
+
+msgid "Enable desktop notifications"
+msgstr "Desktop-Benachrichtigungen aktivieren"
+
+msgid "End"
+msgstr "Ende"
+
+msgid "Enter only when every placeholder is replaced and the text has been reviewed (e.g. with legal advice or the medical association). Without a date the website shows “Draft” and the production start is blocked."
+msgstr "Erst eintragen, wenn alle Platzhalter ersetzt und der Text (z. B. mit Rechtsberatung oder Ärztekammer) geprüft ist. Ohne Datum zeigt die Website „Entwurf“ und der Produktionsstart wird blockiert."
+
+msgid "Enter the last name to confirm"
+msgstr "Zur Bestätigung den Nachnamen eingeben"
+
+msgid "Event"
+msgstr "Ereignis"
+
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+msgid "FAQ"
+msgstr "FAQ"
+
+msgid "FAQ entry"
+msgstr "FAQ-Eintrag"
+
+msgid "First %(n)s future appointment(s) are cancelled; the patient receives the usual e-mail."
+msgstr "Vorher werden %(n)s künftige(r) Termin(e) abgesagt; der Patient erhält dazu die übliche E-Mail."
+
+msgid "First name"
+msgstr "Vorname"
+
+msgid "First visit"
+msgstr "Erstbesuch"
+
+msgid "Forest green"
+msgstr "Waldgrün"
+
+msgid "Form name"
+msgstr "Bezeichnung des Formulars"
+
+msgid "Free (click to book)"
+msgstr "Frei (klicken zum Eintragen)"
+
+msgid "Friday"
+msgstr "Freitag"
+
+msgid "From"
+msgstr "Von"
+
+msgid "Google Place ID (optional)"
+msgstr "Google Place ID (optional)"
+
+msgid "Grid (minutes)"
+msgstr "Raster (Minuten)"
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "Hint for the first visit"
+msgstr "Hinweis für den ersten Besuch"
+
+msgid "Home page"
+msgstr "Startseite"
+
+msgid "Home page: header line"
+msgstr "Startseite: Kopfzeile"
+
+msgid "Home page: highlight"
+msgstr "Startseite: Hervorhebung"
+
+msgid "Home page: image"
+msgstr "Startseite: Bild"
+
+msgid "Home page: note below the image"
+msgstr "Startseite: Hinweis unter dem Bild"
+
+msgid "Home page: title"
+msgstr "Startseite: Titel"
+
+msgid "Icon (Material Icons)"
+msgstr "Icon (Material Icons)"
+
+msgid "Image"
+msgstr "Bild"
+
+msgid "Install as app"
+msgstr "Als App installieren"
+
+msgid "Introduction"
+msgstr "Einleitung"
+
+msgid "Introduction (home page)"
+msgstr "Einleitung (Startseite)"
+
+msgid "Invitation accepted"
+msgstr "Einladung angenommen"
+
+msgid "Invitation sent."
+msgstr "Einladung gesendet."
+
+msgid "Invite to the website"
+msgstr "Zur Website einladen"
+
+msgid "Invited on %(invited)s · the link is valid for 7 days."
+msgstr "Eingeladen am %(invited)s · der Link ist 7 Tage gültig."
+
+msgid "Invited to the website"
+msgstr "Zur Website eingeladen"
+
+msgid "Invited to the website on"
+msgstr "Zur Website eingeladen am"
+
+msgid "IP address"
+msgstr "IP-Adresse"
+
+msgid "Keep these backup codes safe"
+msgstr "Bewahren Sie diese Backup-Codes sicher auf"
+
+msgid "Key"
+msgstr "Schlüssel"
+
+msgid "Label"
+msgstr "Bezeichnung"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Last name"
+msgstr "Nachname"
+
+msgid "Leave empty to only block time."
+msgstr "Leer lassen, um nur eine Zeit zu blockieren."
+
+msgid "Legal"
+msgstr "Rechtliches"
+
+msgid "Legal (website)"
+msgstr "Rechtliches (Website)"
+
+msgid "Legal notice"
+msgstr "Impressum"
+
+msgid "Legal page"
+msgstr "Rechtliche Seite"
+
+msgid "Legal page “%(page)s” has not been reviewed by the practice."
+msgstr "Rechtliche Seite „%(page)s“ ist nicht von der Praxis geprüft."
+
+msgid "Legal page “%(page)s” still contains placeholders “[… ergänzen]”."
+msgstr "Rechtliche Seite „%(page)s“ enthält noch Platzhalter „[… ergänzen]“."
+
+msgid "Legal pages"
+msgstr "Rechtliche Seiten"
+
+msgid "Legend"
+msgstr "Legende"
+
+msgid "Link to this patient record"
+msgstr "Mit dieser Patientenakte verbinden"
+
+msgid "Location name"
+msgstr "Standortbezeichnung"
+
+msgid "Login attempt"
+msgstr "Anmeldeversuch"
+
+msgid "Login attempts"
+msgstr "Anmeldeversuche"
+
+msgid "Login attempts of the last %(days)s days in the administration and sign-ins of the practice team. Entries are deleted after 90 days; IP addresses are shown shortened."
+msgstr "Anmeldeversuche der letzten %(days)s Tage in der Verwaltung und Anmeldungen des Praxisteams. Einträge werden nach 90 Tagen gelöscht; IP-Adressen werden gekürzt angezeigt."
+
+msgid "Logins"
+msgstr "Anmeldungen"
+
+msgid "Max. open requests per patient"
+msgstr "Max. offene Anfragen pro Patient"
+
+msgid "Monday"
+msgstr "Montag"
+
+msgid "Motto"
+msgstr "Leitsatz"
+
+msgid "Move"
+msgstr "Verschieben"
+
+msgid "Move requested"
+msgstr "Verschiebung angefragt"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Network"
+msgstr "Netz"
+
+msgid "New appointment request"
+msgstr "Neue Terminanfrage"
+
+msgid "New appointment requests, cancellations by patients and registrations via the website. Bold = new since your last visit to this page."
+msgstr "Neue Terminanfragen, Absagen durch Patienten und Registrierungen über die Website. Fett = neu seit Ihrem letzten Besuch dieser Seite."
+
+msgid "New registration"
+msgstr "Neue Registrierung"
+
+msgid "New registrations:"
+msgstr "Neue Registrierungen:"
+
+msgid "New start (DD.MM.YYYY HH:MM)"
+msgstr "Neuer Beginn (TT.MM.JJJJ HH:MM)"
+
+msgid "News"
+msgstr "Neuigkeiten"
+
+msgid "News seen #%(user)s"
+msgstr "Neuigkeiten gesehen #%(user)s"
+
+msgid "Next week"
+msgstr "Nächste Woche"
+
+msgid "No"
+msgstr "Nein"
+
+msgid "No appointments in the next 7 days."
+msgstr "Keine Termine in den nächsten 7 Tagen."
+
+msgid "No appointments on this day."
+msgstr "Keine Termine an diesem Tag."
+
+msgid "No appointments yet."
+msgstr "Noch keine Termine."
+
+msgid "no e-mail"
+msgstr "keine E-Mail"
+
+msgid "No login attempts in this period."
+msgstr "Keine Anmeldeversuche im Zeitraum."
+
+msgid "No new events."
+msgstr "Keine neuen Ereignisse."
+
+msgid "no phone"
+msgstr "kein Telefon"
+
+msgid "No-show"
+msgstr "Nicht erschienen"
+
+msgid "none"
+msgstr "keines"
+
+msgid "Note"
+msgstr "Hinweis"
+
+msgid "Note to the patient"
+msgstr "Hinweis an den Patienten"
+
+msgid "Note to the patient (optional, no medical details)"
+msgstr "Hinweis an den Patienten (optional, keine medizinischen Angaben)"
+
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+msgid "Occupied until"
+msgstr "Belegt bis"
+
+msgid "Old appointments deleted automatically"
+msgstr "Alte Termine automatisch gelöscht"
+
+msgid "Only a blank form without patient data, PDF up to 5 MB. Patients print it and bring it filled in."
+msgstr "Nur ein leeres Formular ohne Patientendaten, PDF bis 5 MB. Patienten drucken es aus und bringen es ausgefüllt mit."
+
+msgid "Only approved patients can be invited."
+msgstr "Nur freigegebene Patienten können eingeladen werden."
+
+msgid "Only delete at the patient's explicit request (Art. 17 GDPR) and first check whether statutory retention periods (e.g. for treatment records) prevent it. Your treatment documentation outside this website is not affected. If needed, create a <a href=\"%(export_url)s\">data export</a> first."
+msgstr "Löschen Sie nur auf ausdrücklichen Wunsch des Patienten (Art. 17 DSGVO) und prüfen Sie vorher, ob gesetzliche Aufbewahrungsfristen (z. B. für Behandlungsunterlagen) entgegenstehen. Ihre Behandlungsdokumentation außerhalb dieser Website ist davon nicht betroffen. Erstellen Sie bei Bedarf vorher eine <a href=\"%(export_url)s\">Datenauskunft</a>."
+
+msgid "Only for blocked time; appointments end automatically after the duration of the appointment type."
+msgstr "Nur für Blockierungen; Termine enden automatisch nach der Dauer der Terminart."
+
+msgid "Only texts without a German translation"
+msgstr "Nur Texte ohne deutsche Übersetzung"
+
+msgid "Open the app and add a new account."
+msgstr "Öffnen Sie die App und fügen Sie ein neues Konto hinzu."
+
+msgid "Order"
+msgstr "Reihenfolge"
+
+msgid "Page"
+msgstr "Seite"
+
+msgid "Paragraph"
+msgstr "Absatz"
+
+msgid "Paragraphs"
+msgstr "Absätze"
+
+msgid "Past appointments (including cancelled ones and blocked time) are deleted at night once they are older than this number of months. Empty = do not delete automatically. Set the period after a legal review and name it in the privacy notice."
+msgstr "Vergangene Termine (auch abgesagte und Blockzeiten) werden nachts gelöscht, wenn sie länger als diese Zahl Monate zurückliegen. Leer = nicht automatisch löschen. Legen Sie die Frist nach rechtlicher Prüfung fest und nennen Sie sie in den Datenschutzhinweisen."
+
+msgid "Patient"
+msgstr "Patient"
+
+msgid "Patient #%(patient)s was deleted with %(count)s appointment(s)."
+msgstr "Patient #%(patient)s wurde mit %(count)s Termin(en) gelöscht."
+
+msgid "Patient approved"
+msgstr "Patient freigegeben"
+
+msgid "Patient approved."
+msgstr "Patient freigegeben."
+
+msgid "Patient blocked"
+msgstr "Patient gesperrt"
+
+msgid "Patient blocked."
+msgstr "Patient gesperrt."
+
+msgid "Patient created"
+msgstr "Patient angelegt"
+
+msgid "Patient deleted on request"
+msgstr "Patient auf Wunsch gelöscht"
+
+msgid "Patient rejected"
+msgstr "Patient abgelehnt"
+
+msgid "Patient:"
+msgstr "Patient:"
+
+msgid "Patients"
+msgstr "Patienten"
+
+msgid "Permissions"
+msgstr "Rechte"
+
+msgid "Phone"
+msgstr "Telefon"
+
+msgid "Phone hours"
+msgstr "Telefonzeiten"
+
+msgid "Phone not at hand? Enter one of your backup codes. Without phone and backup codes, the practice management resets two-factor login for you."
+msgstr "Telefon nicht zur Hand? Geben Sie einen Ihrer Backup-Codes ein. Ohne Telefon und Backup-Codes setzt die Praxisleitung die Zwei-Faktor-Anmeldung für Sie zurück."
+
+msgid "Phone note"
+msgstr "Hinweis zum Telefon"
+
+msgid "Placeholders must be kept: %(expected)s. They are replaced when the text is shown."
+msgstr "Platzhalter müssen erhalten bleiben: %(expected)s. Sie werden beim Anzeigen ersetzt."
+
+msgid "Please choose a PDF document."
+msgstr "Bitte ein PDF-Dokument auswählen."
+
+msgid "Please choose an appointment type."
+msgstr "Bitte eine Terminart wählen."
+
+msgid "Please confirm the sign-in with your code."
+msgstr "Bitte bestätigen Sie die Anmeldung mit Ihrem Code."
+
+msgid "Please enter a colour in the format #RRGGBB."
+msgstr "Bitte eine Farbe im Format #RRGGBB angeben."
+
+msgid "Please enter an e-mail address first."
+msgstr "Bitte zuerst eine E-Mail-Adresse eintragen."
+
+msgid "Please enter the end for blocked time."
+msgstr "Für eine Blockierung bitte das Ende angeben."
+
+msgid "Plum"
+msgstr "Pflaume"
+
+msgid "Portrait (about me)"
+msgstr "Porträt (Über mich)"
+
+msgid "Possible match"
+msgstr "Mögliche Übereinstimmung"
+
+msgid "Possible match:"
+msgstr "Mögliche Übereinstimmung:"
+
+msgid "Postcode"
+msgstr "PLZ"
+
+msgid "Practice"
+msgstr "Praxis"
+
+msgid "Practice administration"
+msgstr "Praxis-Verwaltung"
+
+msgid "Practice pictures"
+msgstr "Praxisbilder"
+
+msgid "Practice settings"
+msgstr "Praxis-Einstellungen"
+
+msgid "Previous week"
+msgstr "Vorherige Woche"
+
+msgid "Print"
+msgstr "Drucken"
+
+msgid "Print day list"
+msgstr "Tagesliste drucken"
+
+msgid "Print day list %(day)s"
+msgstr "Tagesliste %(day)s drucken"
+
+msgid "Privacy information for patients"
+msgstr "Patienteninformation zum Datenschutz"
+
+msgid "Privacy notice acknowledged on"
+msgstr "Datenschutzhinweise zur Kenntnis genommen am"
+
+msgid "Privacy notice version"
+msgstr "Fassung der Datenschutzhinweise"
+
+msgid "Privacy policy"
+msgstr "Datenschutz"
+
+msgid "Question"
+msgstr "Frage"
+
+msgid "Received"
+msgstr "Eingang"
+
+msgid "Registered on"
+msgstr "Registriert am"
+
+msgid "Registration (no longer exists)"
+msgstr "Registrierung (nicht mehr vorhanden)"
+
+msgid "Registration rejected."
+msgstr "Registrierung abgelehnt."
+
+msgid "Registration via the website"
+msgstr "Registrierung über die Website"
+
+msgid "Reject registration"
+msgstr "Registrierung ablehnen"
+
+msgid "Rejected"
+msgstr "Abgelehnt"
+
+msgid "Reminder sent on"
+msgstr "Erinnerung gesendet am"
+
+msgid "Request"
+msgstr "Anfrage"
+
+msgid "Request not confirmed"
+msgstr "Anfrage nicht bestätigt"
+
+msgid "requested"
+msgstr "angefragt"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Reset 2FA"
+msgstr "2FA zurücksetzen"
+
+msgid "Reset two-factor login"
+msgstr "Zwei-Faktor-Anmeldung zurücksetzen"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "Review"
+msgstr "Freigabe"
+
+msgid "Reviewed by"
+msgstr "Geprüft von"
+
+msgid "Reviewed by the practice on"
+msgstr "Von der Praxis geprüft am"
+
+msgid "Saturday"
+msgstr "Samstag"
+
+msgid "Scan this QR code:"
+msgstr "Scannen Sie diesen QR-Code:"
+
+msgid "Section"
+msgstr "Abschnitt"
+
+msgid "Sections"
+msgstr "Abschnitte"
+
+msgid "Send invitation again"
+msgstr "Einladung erneut senden"
+
+msgid "Session expired. Please sign in again."
+msgstr "Sitzung abgelaufen. Bitte erneut anmelden."
+
+msgid "Set up"
+msgstr "Einrichten"
+
+msgid "Set up two-factor login"
+msgstr "Zwei-Faktor-Anmeldung einrichten"
+
+msgid "Show"
+msgstr "Anzeigen"
+
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgid "Source"
+msgstr "Herkunft"
+
+msgid "Special consultation time"
+msgstr "Abweichende Sprechzeit"
+
+msgid "Special consultation times"
+msgstr "Abweichende Sprechzeiten"
+
+msgid "Specialty"
+msgstr "Fachrichtung"
+
+msgid "Start"
+msgstr "Beginn"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Status:"
+msgstr "Status:"
+
+msgid "Steel blue"
+msgstr "Stahlblau"
+
+msgid "Street and number"
+msgstr "Straße und Hausnummer"
+
+msgid "Successful"
+msgstr "Erfolgreich"
+
+msgid "successful"
+msgstr "erfolgreich"
+
+msgid "Sunday"
+msgstr "Sonntag"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Texts"
+msgstr "Texte"
+
+msgid "The authenticator app and the backup codes of <strong>%(full_name)s</strong> will be removed. At the next sign-in %(short_name)s sets up two-factor login again. Only do this if you have reliably identified the person (e.g. in person at the practice)."
+msgstr "Die Authenticator-App und die Backup-Codes von <strong>%(full_name)s</strong> werden entfernt. Bei der nächsten Anmeldung richtet %(short_name)s die Zwei-Faktor-Anmeldung neu ein. Tun Sie das nur, wenn Sie die Person sicher erkannt haben (z. B. persönlich in der Praxis)."
+
+msgid "The change is saved, but the e-mail could not be sent. Please inform the patient by phone."
+msgstr "Die Änderung ist gespeichert, aber die E-Mail konnte nicht gesendet werden. Bitte informieren Sie den Patienten telefonisch."
+
+msgid "The change is saved. The patient has not yet confirmed their e-mail address and receives no e-mail. Please inform them by phone."
+msgstr "Die Änderung ist gespeichert. Der Patient hat seine E-Mail-Adresse noch nicht bestätigt und erhält keine E-Mail. Bitte informieren Sie ihn telefonisch."
+
+msgid "The code is not correct."
+msgstr "Der Code stimmt nicht."
+
+msgid "The code is not correct. Please check the time on your phone and try again."
+msgstr "Der Code stimmt nicht. Bitte prüfen Sie die Uhrzeit Ihres Telefons und versuchen Sie es erneut."
+
+msgid "The end date must not be before the start date."
+msgstr "Das Enddatum darf nicht vor dem Startdatum liegen."
+
+msgid "The end must be after the start."
+msgstr "Das Ende muss nach dem Beginn liegen."
+
+msgid "The last name does not match. Nothing was deleted."
+msgstr "Der Nachname stimmt nicht überein. Es wurde nichts gelöscht."
+
+msgid "The log keeps only “Patient #%(pk)s” without a name."
+msgstr "Im Protokoll bleibt nur „Patient #%(pk)s“ ohne Namen."
+
+msgid "The patient already has a website account."
+msgstr "Der Patient hat bereits ein Website-Konto."
+
+msgid "The patient receives a link at %(email)s and sets their password there."
+msgstr "Der Patient erhält einen Link an %(email)s und legt dort sein Passwort fest."
+
+msgid "The PDF may be at most 5 MB."
+msgstr "Das PDF darf höchstens 5 MB groß sein."
+
+msgid "There are existing patient records with the same last name and date of birth or the same e-mail. Please check whether it is the same person."
+msgstr "Es gibt bestehende Patientenakten mit gleichem Nachnamen und Geburtsdatum oder gleicher E-Mail. Bitte prüfen Sie, ob es dieselbe Person ist."
+
+msgid "This browser does not support desktop notifications."
+msgstr "Dieser Browser unterstützt keine Desktop-Benachrichtigungen."
+
+msgid "This cannot be undone."
+msgstr "Das kann nicht rückgängig gemacht werden."
+
+msgid "This deletes the patient record, the website account (none) and all %(n)s appointment(s)."
+msgstr "Gelöscht werden die Patientenakte, das Website-Konto (nicht vorhanden) und alle %(n)s Termin(e)."
+
+msgid "This deletes the patient record, the website account and all %(n)s appointment(s)."
+msgstr "Gelöscht werden die Patientenakte, das Website-Konto und alle %(n)s Termin(e)."
+
+msgid "Thursday"
+msgstr "Donnerstag"
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "Time blocked"
+msgstr "Zeit blockiert"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "To protect patient data, you also sign in with a code from an authenticator app (e.g. your smartphone maker's app, Microsoft Authenticator or FreeOTP)."
+msgstr "Zum Schutz der Patientendaten melden Sie sich zusätzlich mit einem Code aus einer Authenticator-App an (z. B. die App Ihres Smartphone-Herstellers, Microsoft Authenticator oder FreeOTP)."
+
+msgid "Today"
+msgstr "Heute"
+
+msgid "Today at the practice"
+msgstr "Heute in der Praxis"
+
+msgid "Tuesday"
+msgstr "Dienstag"
+
+msgid "Two-factor login is set up"
+msgstr "Zwei-Faktor-Anmeldung ist eingerichtet"
+
+msgid "Two-factor login of %(name)s has been reset."
+msgstr "Zwei-Faktor-Anmeldung von %(name)s wurde zurückgesetzt."
+
+msgid "Two-factor login reset"
+msgstr "Zwei-Faktor-Anmeldung zurückgesetzt"
+
+msgid "Two-factor login set up"
+msgstr "Zwei-Faktor-Anmeldung eingerichtet"
+
+msgid "Unfortunately this appointment is not possible, please choose another one."
+msgstr "Termin leider nicht möglich, bitte anderen Termin wählen."
+
+msgid "Until"
+msgstr "Bis"
+
+msgid "User"
+msgstr "Benutzer"
+
+msgid "Users"
+msgstr "Benutzer"
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "Values (home page)"
+msgstr "Werte (Startseite)"
+
+msgid "Website"
+msgstr "Website"
+
+msgid "Website access"
+msgstr "Website-Zugang"
+
+msgid "Website account"
+msgstr "Website-Konto"
+
+msgid "Website account deleted"
+msgstr "Website-Konto gelöscht"
+
+msgid "Website account deleted by the patient"
+msgstr "Website-Konto vom Patienten gelöscht"
+
+msgid "Website account:"
+msgstr "Website-Konto:"
+
+msgid "Website content"
+msgstr "Website-Inhalte"
+
+msgid "Website texts"
+msgstr "Texte der Website"
+
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+msgid "Week from"
+msgstr "Woche ab"
+
+msgid "Weekday"
+msgstr "Wochentag"
+
+msgid "Yes"
+msgstr "Ja"

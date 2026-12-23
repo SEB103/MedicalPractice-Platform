@@ -19,6 +19,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django_otp import login as otp_login
 from django_otp.plugins.otp_static.models import StaticDevice, StaticToken
 from django_otp.plugins.otp_totp.models import TOTPDevice
+from django.utils.translation import gettext as _
 from wagtail.log_actions import log
 
 from . import login_guard
@@ -66,7 +67,7 @@ class StaffTwoFactorMiddleware:
         if needs_second_factor(request) and not request.path.startswith(ALLOWED_PREFIXES):
             if request.path.startswith("/api/") or "application/json" in request.headers.get("Accept", ""):
                 return JsonResponse(
-                    {"code": "two_factor_required", "message": "Bitte bestätigen Sie die Anmeldung mit Ihrem Code."},
+                    {"code": "two_factor_required", "message": _("Please confirm the sign-in with your code.")},
                     status=403,
                 )
             target = "staff_2fa_verify" if has_confirmed_device(request.user) else "staff_2fa_setup"
@@ -84,9 +85,9 @@ def secret_text(device: TOTPDevice) -> str:
 
 
 def create_backup_codes(user) -> list[str]:
-    device, _ = StaticDevice.objects.get_or_create(user=user, name=BACKUP_NAME)
+    device, _created = StaticDevice.objects.get_or_create(user=user, name=BACKUP_NAME)
     device.token_set.all().delete()
-    codes = [StaticToken.random_token() for _ in range(BACKUP_CODE_COUNT)]
+    codes = [StaticToken.random_token() for _index in range(BACKUP_CODE_COUNT)]
     StaticToken.objects.bulk_create(StaticToken(device=device, token=code) for code in codes)
     return codes
 
@@ -119,7 +120,7 @@ def setup_view(request):
                 "accounts/2fa/backup_codes.html",
                 {"codes": codes, "next": _safe_next(request, reverse("wagtailadmin_home"))},
             )
-        error = "Der Code stimmt nicht. Bitte prüfen Sie die Uhrzeit Ihres Telefons und versuchen Sie es erneut."
+        error = _("The code is not correct. Please check the time on your phone and try again.")
     return render(
         request,
         "accounts/2fa/setup.html",
@@ -156,7 +157,7 @@ def verify_view(request):
                 log(instance=request.user, action="accounts.2fa_backup_code_used", user=request.user)
             return redirect(_safe_next(request, reverse("wagtailadmin_home")))
         login_guard.record_attempt(request, email, user=None, succeeded=False)
-        error = "Der Code stimmt nicht."
+        error = _("The code is not correct.")
     return render(
         request,
         "accounts/2fa/verify.html",

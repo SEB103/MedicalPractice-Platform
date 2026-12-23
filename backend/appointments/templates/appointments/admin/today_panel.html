@@ -1,14 +1,14 @@
-<section class="w-mb-8">
-    <h2>Heute in der Praxis · {{ today|date:"l, d.m.Y" }}</h2>
+{% load i18n %}<section class="w-mb-8">
+    <h2>{% translate "Today at the practice" %} · {{ today|date:"l, d.m.Y" }}</h2>
     <p>
-        <a class="button {% if open_requests %}button-primary{% else %}button-secondary{% endif %}" href="{{ requests_url }}">Terminanfragen: {{ open_requests }}</a>
-        <a class="button {% if pending_patients %}button-primary{% else %}button-secondary{% endif %}" href="{{ patients_url }}">Neue Registrierungen: {{ pending_patients }}</a>
-        <a class="button button-secondary" href="{% url 'appointments_day_list' today|date:'Y-m-d' %}" target="_blank" rel="noopener">Tagesliste drucken</a>
+        <a class="button {% if open_requests %}button-primary{% else %}button-secondary{% endif %}" href="{{ requests_url }}">{% translate "Appointment requests:" %} {{ open_requests }}</a>
+        <a class="button {% if pending_patients %}button-primary{% else %}button-secondary{% endif %}" href="{{ patients_url }}">{% translate "New registrations:" %} {{ pending_patients }}</a>
+        <a class="button button-secondary" href="{% url 'appointments_day_list' today|date:'Y-m-d' %}" target="_blank" rel="noopener">{% translate "Print day list" %}</a>
     </p>
-    <h3>Termine der nächsten 7 Tage</h3>
+    <h3>{% translate "Appointments in the next 7 days" %}</h3>
     {% if upcoming %}
         <table class="listing">
-            <thead><tr><th>Zeit</th><th>Patient</th><th>Terminart</th><th>Status</th></tr></thead>
+            <thead><tr><th>{% translate "Time" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Appointment type" %}</th><th>{% translate "Status" %}</th></tr></thead>
             <tbody>
             {% for appointment in upcoming %}
                 {% ifchanged appointment.start.date %}
@@ -16,7 +16,7 @@
                 {% endifchanged %}
                 <tr>
                     <td><a href="{% url 'appointments:inspect' appointment.pk %}">{{ appointment.start|date:"H:i" }}–{{ appointment.end|date:"H:i" }}</a></td>
-                    <td>{% if appointment.patient %}{{ appointment.patient.last_name }}, {{ appointment.patient.first_name }}{% else %}— Zeit blockiert{% endif %}</td>
+                    <td>{% if appointment.patient %}{{ appointment.patient.last_name }}, {{ appointment.patient.first_name }}{% else %}— {% translate "Time blocked" %}{% endif %}</td>
                     <td>{{ appointment.service|default:"—" }}</td>
                     <td>{% include "practice/admin/status_badge.html" with tone=appointment.status_tone label=appointment.display_label %}</td>
                 </tr>
@@ -24,6 +24,6 @@
             </tbody>
         </table>
     {% else %}
-        <p>Keine Termine in den nächsten 7 Tagen.</p>
+        <p>{% translate "No appointments in the next 7 days." %}</p>
     {% endif %}
 </section>

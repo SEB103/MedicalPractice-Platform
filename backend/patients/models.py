@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Patient(models.Model):
@@ -11,60 +12,60 @@ class Patient(models.Model):
     """
 
     class Status(models.TextChoices):
-        PENDING = "pending", "Freigabe ausstehend"
-        APPROVED = "approved", "Freigegeben"
-        REJECTED = "rejected", "Abgelehnt"
-        BLOCKED = "blocked", "Gesperrt"
+        PENDING = "pending", _("Approval pending")
+        APPROVED = "approved", _("Approved")
+        REJECTED = "rejected", _("Rejected")
+        BLOCKED = "blocked", _("Blocked")
 
     class Source(models.TextChoices):
-        WEBSITE = "website", "Registrierung über die Website"
-        PRACTICE = "practice", "Von der Praxis angelegt"
+        WEBSITE = "website", _("Registration via the website")
+        PRACTICE = "practice", _("Created by the practice")
 
-    first_name = models.CharField("Vorname", max_length=100)
-    last_name = models.CharField("Nachname", max_length=100)
-    birth_date = models.DateField("Geburtsdatum")
-    email = models.EmailField("E-Mail", blank=True)
-    phone = models.CharField("Telefon", max_length=40, blank=True)
-    street = models.CharField("Straße und Hausnummer", max_length=200, blank=True)
-    postal_code = models.CharField("PLZ", max_length=10, blank=True)
-    city = models.CharField("Ort", max_length=100, blank=True)
+    first_name = models.CharField(_("First name"), max_length=100)
+    last_name = models.CharField(_("Last name"), max_length=100)
+    birth_date = models.DateField(_("Date of birth"))
+    email = models.EmailField(_("E-mail"), blank=True)
+    phone = models.CharField(_("Phone"), max_length=40, blank=True)
+    street = models.CharField(_("Street and number"), max_length=200, blank=True)
+    postal_code = models.CharField(_("Postcode"), max_length=10, blank=True)
+    city = models.CharField(_("City"), max_length=100, blank=True)
 
-    status = models.CharField("Status", max_length=20, choices=Status.choices, default=Status.PENDING)
-    source = models.CharField("Herkunft", max_length=20, choices=Source.choices)
+    status = models.CharField(_("Status"), max_length=20, choices=Status.choices, default=Status.PENDING)
+    source = models.CharField(_("Source"), max_length=20, choices=Source.choices)
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
-        verbose_name="Website-Konto",
+        verbose_name=_("Website account"),
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
         related_name="patient",
     )
 
-    created_at = models.DateTimeField("Angelegt am", auto_now_add=True)
+    created_at = models.DateTimeField(_("Created on"), auto_now_add=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
-    approved_at = models.DateTimeField("Freigegeben am", null=True, blank=True)
+    approved_at = models.DateTimeField(_("Approved on"), null=True, blank=True)
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
-    account_linked_at = models.DateTimeField("Konto verbunden am", null=True, blank=True)
-    invited_at = models.DateTimeField("Zur Website eingeladen am", null=True, blank=True)
-    reminders_enabled = models.BooleanField("Terminerinnerungen per E-Mail", default=True)
+    account_linked_at = models.DateTimeField(_("Account linked on"), null=True, blank=True)
+    invited_at = models.DateTimeField(_("Invited to the website on"), null=True, blank=True)
+    reminders_enabled = models.BooleanField(_("Appointment reminders by e-mail"), default=True)
     privacy_noticed_at = models.DateTimeField(
-        "Datenschutzhinweise zur Kenntnis genommen am", null=True, blank=True
+        _("Privacy notice acknowledged on"), null=True, blank=True
     )
-    privacy_notice_version = models.CharField("Fassung der Datenschutzhinweise", max_length=40, blank=True)
+    privacy_notice_version = models.CharField(_("Privacy notice version"), max_length=40, blank=True)
 
     class Meta:
-        verbose_name = "Patient"
-        verbose_name_plural = "Patienten"
+        verbose_name = _("Patient")
+        verbose_name_plural = _("Patients")
         indexes = [models.Index(Lower("last_name"), "birth_date", name="patients_name_birth_idx")]
         permissions = [
-            ("approve_patient", "Kann Patienten freigeben, ablehnen und verbinden"),
-            ("block_patient", "Kann Patienten sperren"),
-            ("export_patient", "Kann die Datenauskunft eines Patienten erstellen"),
-            ("erase_patient", "Kann einen Patienten mit allen Daten löschen"),
+            ("approve_patient", _("Can approve, reject and link patients")),
+            ("block_patient", _("Can block patients")),
+            ("export_patient", _("Can create a patient's data export")),
+            ("erase_patient", _("Can delete a patient with all data")),
         ]
 
     @property

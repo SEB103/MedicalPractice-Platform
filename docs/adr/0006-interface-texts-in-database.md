@@ -46,8 +46,16 @@ Option 1.
   invitation and login, and on every switch while signed in (`PATCH /api/v1/me/`). E-mails and
   calendar files use it; patients without an account get German. API messages follow the request's
   `X-Language` (German without it).
-- **Not covered here:** admin labels (gettext with a German `.po`, stage E6), practice content in the
-  CMS (EN/DE fields, stage E5). Demo content in `frontend/src/mocks/` stays German until E5.
+- **Admin labels** (stage E6) use Django's gettext instead of database texts: the admin is for the
+  practice team, and its labels change with the code. Code and admin templates contain English
+  (`_("...")`, `{% translate %}`); `backend/locale/de/LC_MESSAGES/django.po` holds the German
+  translation and the compiled `django.mo` is committed, so neither builds nor servers need GNU
+  gettext (`manage.py compile_translations` compiles it; `compilemessages` works too). The admin is
+  German; a staff member can choose English in the Wagtail account settings. Tests fail when a label
+  has no German translation or the `.mo` file is out of date. Patient documents the admin produces
+  (data export) stay German.
+- **Not covered here:** practice content in the CMS (EN/DE fields, stage E5), legal page templates and
+  management command output. Demo content in `frontend/src/mocks/` stays German until E5.
 
 ## Consequences
 

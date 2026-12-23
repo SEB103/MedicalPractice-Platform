@@ -30,7 +30,7 @@
   function showPopup(data) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const popup = new Notification(data.latest_kind, {
-      body: 'Praxis-Verwaltung',
+      body: script.dataset.appName,
       tag: `event-${data.latest_event}`,
     });
     popup.onclick = () => {
@@ -76,14 +76,13 @@
     const describe = () => {
       if (!('Notification' in window)) {
         enable.hidden = true;
-        status.textContent = 'Dieser Browser unterstützt keine Desktop-Benachrichtigungen.';
+        status.textContent = status.dataset.unsupported;
       } else if (Notification.permission === 'granted') {
         enable.hidden = true;
-        status.textContent = 'Desktop-Benachrichtigungen sind aktiv, solange die Verwaltung geöffnet ist.';
+        status.textContent = status.dataset.active;
       } else if (Notification.permission === 'denied') {
         enable.hidden = true;
-        status.textContent =
-          'Im Browser blockiert? Über das Schloss-Symbol in der Adresszeile erlauben und die Seite neu laden.';
+        status.textContent = status.dataset.denied;
       }
     };
     describe();

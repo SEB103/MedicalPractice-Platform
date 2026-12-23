@@ -11,6 +11,7 @@ from typing import Literal
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
+from django.utils.translation import gettext_lazy as _
 
 from practice.models import Closure, Service
 
@@ -80,7 +81,7 @@ def _end_minutes(block: "Block") -> int:
 
 def _appointment_block(appointment: Appointment) -> Block:
     if appointment.status == Appointment.Status.BLOCKED:
-        kind, label = "blocked", "Zeit blockiert"
+        kind, label = "blocked", _("Time blocked")
     else:
         patient = appointment.patient
         label = f"{patient.last_name}, {patient.first_name}" if patient else "—"
@@ -154,7 +155,7 @@ def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> W
             Day(
                 date=day,
                 windows=[
-                    Block("window", local_dt(day, s), local_dt(day, e), "Sprechzeit", None) for s, e in windows
+                    Block("window", local_dt(day, s), local_dt(day, e), _("Consultation time"), None) for s, e in windows
                 ],
                 blocks=[_appointment_block(a) for a in todays] + _free_blocks(day, windows, busy, shortest, now),
                 closed=(f"Geschlossen · {closure.reason}" if closure.reason else "Geschlossen") if closure else None,

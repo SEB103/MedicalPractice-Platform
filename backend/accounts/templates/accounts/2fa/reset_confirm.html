@@ -1,13 +1,14 @@
 {% extends "wagtailadmin/base.html" %}
-{% block titletag %}Zwei-Faktor-Anmeldung zurücksetzen{% endblock %}
+{% load i18n %}
+{% block titletag %}{% translate "Reset two-factor login" %}{% endblock %}
 {% block content %}
-    {% include "wagtailadmin/shared/header.html" with title="Zwei-Faktor-Anmeldung zurücksetzen" icon="key" %}
+    {% include "wagtailadmin/shared/header.html" with title=_("Reset two-factor login") icon="key" %}
     <div class="nice-padding">
-        <p>Die Authenticator-App und die Backup-Codes von <strong>{{ target.get_full_name }}</strong> werden entfernt. Bei der nächsten Anmeldung richtet {{ target.get_short_name }} die Zwei-Faktor-Anmeldung neu ein. Tun Sie das nur, wenn Sie die Person sicher erkannt haben (z. B. persönlich in der Praxis).</p>
+        <p>{% with full_name=target.get_full_name short_name=target.get_short_name %}{% blocktranslate trimmed %}The authenticator app and the backup codes of <strong>{{ full_name }}</strong> will be removed. At the next sign-in {{ short_name }} sets up two-factor login again. Only do this if you have reliably identified the person (e.g. in person at the practice).{% endblocktranslate %}{% endwith %}</p>
         <form method="post">
             {% csrf_token %}
-            <button type="submit" class="button no">Zurücksetzen</button>
-            <a class="button button-secondary" href="{% url 'wagtailusers_users:index' %}">Abbrechen</a>
+            <button type="submit" class="button no">{% translate "Reset" %}</button>
+            <a class="button button-secondary" href="{% url 'wagtailusers_users:index' %}">{% translate "Cancel" %}</a>
         </form>
     </div>
 {% endblock %}

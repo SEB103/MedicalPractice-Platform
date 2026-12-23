@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from wagtail.models import ModelLogEntry
 
 from appointments.models import Appointment
@@ -17,11 +18,11 @@ from .models import NewsSeen
 
 STAFF_PERMISSION = "appointments.view_appointment"
 EVENT_KINDS = {
-    "appointments.request": "Neue Terminanfrage",
-    "appointments.patient_cancel": "Absage durch Patient",
-    "patients.register": "Neue Registrierung",
-    "patients.account_deleted": "Konto gelöscht",
-    "patients.invitation_accepted": "Einladung angenommen",
+    "appointments.request": _("New appointment request"),
+    "appointments.patient_cancel": _("Cancelled by patient"),
+    "patients.register": _("New registration"),
+    "patients.account_deleted": _("Account deleted"),
+    "patients.invitation_accepted": _("Invitation accepted"),
 }
 FIRST_VISIT_WINDOW = timedelta(hours=24)
 NEWS_LIMIT = 50
@@ -61,7 +62,7 @@ def counts(user) -> dict:
         "registrations": pending_registrations(),
         "unseen": unseen_count(user),
         "latest_event": latest.pk if latest else None,
-        "latest_kind": EVENT_KINDS[latest.action] if latest else None,
+        "latest_kind": str(EVENT_KINDS[latest.action]) if latest else None,
     }
 
 
@@ -94,22 +95,22 @@ def news(user) -> list[NewsEntry]:
         if event.action.startswith("patients."):
             patient = patients.get(int(event.object_id))
             if event.action == "patients.account_deleted":
-                label = "Website-Konto gelöscht"
+                label = _("Website account deleted")
             elif event.action == "patients.invitation_accepted":
-                label = "Einladung angenommen"
+                label = _("Invitation accepted")
             else:
-                label = "Registrierung über die Website" if patient else "Registrierung (nicht mehr vorhanden)"
+                label = _("Registration via the website") if patient else _("Registration (no longer exists)")
             url = reverse("patients:inspect", args=[patient.pk]) if patient else None
             start = None
         else:
             appointment = appointments.get(int(event.object_id))
             patient = appointment.patient if appointment else None
             if event.action == "appointments.patient_cancel":
-                label = "Absage durch Patient"
+                label = _("Cancelled by patient")
             elif appointment and appointment.replaces_id:
-                label = "Verschiebung angefragt"
+                label = _("Move requested")
             else:
-                label = "Terminanfrage"
+                label = _("Appointment request")
             url = reverse("appointments:inspect", args=[appointment.pk]) if appointment else None
             start = timezone.localtime(appointment.start) if appointment else None
         entries.append(

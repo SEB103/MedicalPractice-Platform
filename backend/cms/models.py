@@ -5,6 +5,7 @@ import re
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
 from wagtail.fields import StreamField
@@ -17,21 +18,21 @@ IMAGE_FK = dict(null=True, blank=True, on_delete=models.SET_NULL, related_name="
 
 @register_setting(icon="home")
 class SiteContent(BaseGenericSetting):
-    specialty = models.CharField("Fachrichtung", max_length=120, blank=True)
-    headline = models.CharField("Leitsatz", max_length=160, blank=True)
-    intro = models.TextField("Einleitung (Startseite)", blank=True)
-    hero_eyebrow = models.CharField("Startseite: Kopfzeile", max_length=120, blank=True)
-    hero_lead = models.CharField("Startseite: Titel", max_length=120, blank=True)
-    hero_emphasis = models.CharField("Startseite: Hervorhebung", max_length=120, blank=True)
-    hero_note = models.CharField("Startseite: Hinweis unter dem Bild", max_length=160, blank=True)
-    hero_image = models.ForeignKey("wagtailimages.Image", verbose_name="Startseite: Bild", **IMAGE_FK)
-    portrait = models.ForeignKey("wagtailimages.Image", verbose_name="Porträt (Über mich)", **IMAGE_FK)
-    values = StreamField([("value", ValueBlock())], blank=True, verbose_name="Werte (Startseite)")
-    about = StreamField([("section", SectionBlock())], blank=True, verbose_name="Über mich")
-    gallery = StreamField([("image", GalleryImageBlock())], blank=True, verbose_name="Praxisbilder")
+    specialty = models.CharField(_("Specialty"), max_length=120, blank=True)
+    headline = models.CharField(_("Motto"), max_length=160, blank=True)
+    intro = models.TextField(_("Introduction (home page)"), blank=True)
+    hero_eyebrow = models.CharField(_("Home page: header line"), max_length=120, blank=True)
+    hero_lead = models.CharField(_("Home page: title"), max_length=120, blank=True)
+    hero_emphasis = models.CharField(_("Home page: highlight"), max_length=120, blank=True)
+    hero_note = models.CharField(_("Home page: note below the image"), max_length=160, blank=True)
+    hero_image = models.ForeignKey("wagtailimages.Image", verbose_name=_("Home page: image"), **IMAGE_FK)
+    portrait = models.ForeignKey("wagtailimages.Image", verbose_name=_("Portrait (about me)"), **IMAGE_FK)
+    values = StreamField([("value", ValueBlock())], blank=True, verbose_name=_("Values (home page)"))
+    about = StreamField([("section", SectionBlock())], blank=True, verbose_name=_("About me"))
+    gallery = StreamField([("image", GalleryImageBlock())], blank=True, verbose_name=_("Practice pictures"))
 
     panels = [
-        MultiFieldPanel([FieldPanel("specialty"), FieldPanel("headline"), FieldPanel("intro")], "Praxis"),
+        MultiFieldPanel([FieldPanel("specialty"), FieldPanel("headline"), FieldPanel("intro")], _("Practice")),
         MultiFieldPanel(
             [
                 FieldPanel("hero_eyebrow"),
@@ -40,7 +41,7 @@ class SiteContent(BaseGenericSetting):
                 FieldPanel("hero_note"),
                 FieldPanel("hero_image"),
             ],
-            "Startseite",
+            _("Home page"),
         ),
         FieldPanel("values"),
         FieldPanel("portrait"),
@@ -49,24 +50,24 @@ class SiteContent(BaseGenericSetting):
     ]
 
     class Meta:
-        verbose_name = "Website-Inhalte"
+        verbose_name = _("Website content")
 
 
 @register_setting(icon="mail")
 class PracticeContact(BaseGenericSetting):
-    location_label = models.CharField("Standortbezeichnung", max_length=160, blank=True)
-    address = models.CharField("Adresse", max_length=200, blank=True)
+    location_label = models.CharField(_("Location name"), max_length=160, blank=True)
+    address = models.CharField(_("Address"), max_length=200, blank=True)
     address_verified = models.BooleanField(
-        "Adresse geprüft (Kartenlinks anzeigen)", default=False
+        _("Address checked (show map links)"), default=False
     )
-    place_id = models.CharField("Google Place ID (optional)", max_length=200, blank=True)
-    phone = models.CharField("Telefon", max_length=40, blank=True)
-    phone_notice = models.CharField("Hinweis zum Telefon", max_length=200, blank=True)
-    email = models.EmailField("E-Mail", blank=True)
-    telephone_hours = models.CharField("Telefonzeiten", max_length=200, blank=True)
+    place_id = models.CharField(_("Google Place ID (optional)"), max_length=200, blank=True)
+    phone = models.CharField(_("Phone"), max_length=40, blank=True)
+    phone_notice = models.CharField(_("Phone note"), max_length=200, blank=True)
+    email = models.EmailField(_("E-mail"), blank=True)
+    telephone_hours = models.CharField(_("Phone hours"), max_length=200, blank=True)
 
     class Meta:
-        verbose_name = "Kontakt"
+        verbose_name = _("Contact")
 
 
 FIRST_VISIT_HINT = (
@@ -82,18 +83,17 @@ FORM_MAX_BYTES = 5 * 1024 * 1024
 class FirstVisit(BaseGenericSetting):
     """Hint and blank questionnaire for new patients. The website never receives filled-in forms."""
 
-    hint = models.TextField("Hinweis für den ersten Besuch", default=FIRST_VISIT_HINT)
+    hint = models.TextField(_("Hint for the first visit"), default=FIRST_VISIT_HINT)
     form_document = models.ForeignKey(
         "wagtaildocs.Document",
-        verbose_name="Leerer Anamnesebogen (PDF)",
-        help_text="Nur ein leeres Formular ohne Patientendaten, PDF bis 5 MB. Patienten drucken es aus "
-        "und bringen es ausgefüllt mit.",
+        verbose_name=_("Blank medical history form (PDF)"),
+        help_text=_("Only a blank form without patient data, PDF up to 5 MB. Patients print it and bring it filled in."),
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
         related_name="+",
     )
-    form_label = models.CharField("Bezeichnung des Formulars", max_length=80, default="Anamnesebogen (PDF)")
+    form_label = models.CharField(_("Form name"), max_length=80, default="Anamnesebogen (PDF)")
 
     panels = [FieldPanel("hint"), FieldPanel("form_document"), FieldPanel("form_label")]
 
@@ -102,43 +102,43 @@ class FirstVisit(BaseGenericSetting):
         if document is None:
             return
         if document.file_extension.lower() != "pdf":
-            raise ValidationError({"form_document": "Bitte ein PDF-Dokument auswählen."})
+            raise ValidationError({"form_document": _("Please choose a PDF document.")})
         if (document.get_file_size() or 0) > FORM_MAX_BYTES:
-            raise ValidationError({"form_document": "Das PDF darf höchstens 5 MB groß sein."})
+            raise ValidationError({"form_document": _("The PDF may be at most 5 MB.")})
 
     class Meta:
-        verbose_name = "Erstbesuch"
+        verbose_name = _("First visit")
 
 
 @register_setting(icon="view")
 class Appearance(BaseGenericSetting):
     class Palette(models.TextChoices):
-        WALDGRUEN = "waldgruen", "Waldgrün"
-        PFLAUME = "pflaume", "Pflaume"
-        STAHLBLAU = "stahlblau", "Stahlblau"
-        CUSTOM = "custom", "Eigene Farbe"
+        WALDGRUEN = "waldgruen", _("Forest green")
+        PFLAUME = "pflaume", _("Plum")
+        STAHLBLAU = "stahlblau", _("Steel blue")
+        CUSTOM = "custom", _("Custom colour")
 
-    palette = models.CharField("Farbpalette", max_length=20, choices=Palette.choices, default=Palette.WALDGRUEN)
+    palette = models.CharField(_("Colour palette"), max_length=20, choices=Palette.choices, default=Palette.WALDGRUEN)
     custom_primary = models.CharField(
-        "Eigene Farbe (HEX, z. B. #356653)", max_length=7, default="#356653"
+        _("Custom colour (hex, e.g. #356653)"), max_length=7, default="#356653"
     )
 
     def clean(self):
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", self.custom_primary or ""):
-            raise ValidationError({"custom_primary": "Bitte eine Farbe im Format #RRGGBB angeben."})
+            raise ValidationError({"custom_primary": _("Please enter a colour in the format #RRGGBB.")})
 
     class Meta:
-        verbose_name = "Erscheinungsbild"
+        verbose_name = _("Appearance")
 
 
 class FaqItem(models.Model):
-    question = models.CharField("Frage", max_length=200)
-    answer = models.TextField("Antwort")
-    sort_order = models.PositiveSmallIntegerField("Reihenfolge", default=0)
+    question = models.CharField(_("Question"), max_length=200)
+    answer = models.TextField(_("Answer"))
+    sort_order = models.PositiveSmallIntegerField(_("Order"), default=0)
 
     class Meta:
-        verbose_name = "FAQ-Eintrag"
-        verbose_name_plural = "FAQ"
+        verbose_name = _("FAQ entry")
+        verbose_name_plural = _("FAQ")
         ordering = ["sort_order", "id"]
 
     def __str__(self):
@@ -147,32 +147,34 @@ class FaqItem(models.Model):
 
 class LegalPage(models.Model):
     class Slug(models.TextChoices):
-        IMPRESSUM = "impressum", "Impressum"
-        DATENSCHUTZ = "datenschutz", "Datenschutz"
-        PATIENTENDATENSCHUTZ = "patientendatenschutz", "Patienteninformation zum Datenschutz"
-        BARRIEREFREIHEIT = "barrierefreiheit", "Barrierefreiheit"
+        IMPRESSUM = "impressum", _("Legal notice")
+        DATENSCHUTZ = "datenschutz", _("Privacy policy")
+        PATIENTENDATENSCHUTZ = "patientendatenschutz", _("Privacy information for patients")
+        BARRIEREFREIHEIT = "barrierefreiheit", _("Accessibility")
 
-    slug = models.CharField("Seite", max_length=40, choices=Slug.choices, unique=True)
-    title = models.CharField("Titel", max_length=160)
-    intro = models.TextField("Einleitung", blank=True)
-    sections = StreamField([("section", LegalSectionBlock())], blank=True, verbose_name="Abschnitte")
+    slug = models.CharField(_("Page"), max_length=40, choices=Slug.choices, unique=True)
+    title = models.CharField(_("Title"), max_length=160)
+    intro = models.TextField(_("Introduction"), blank=True)
+    sections = StreamField([("section", LegalSectionBlock())], blank=True, verbose_name=_("Sections"))
     reviewed_at = models.DateField(
-        "Von der Praxis geprüft am",
+        _("Reviewed by the practice on"),
         null=True,
         blank=True,
-        help_text="Erst eintragen, wenn alle Platzhalter ersetzt und der Text (z. B. mit Rechtsberatung "
-        "oder Ärztekammer) geprüft ist. Ohne Datum zeigt die Website „Entwurf“ und der "
-        "Produktionsstart wird blockiert.",
+        help_text=_(
+            "Enter only when every placeholder is replaced and the text has been reviewed (e.g. with legal "
+            "advice or the medical association). Without a date the website shows “Draft” and the "
+            "production start is blocked."
+        ),
     )
-    reviewed_by = models.CharField("Geprüft von", max_length=160, blank=True)
-    updated_at = models.DateTimeField("Geändert am", auto_now=True)
+    reviewed_by = models.CharField(_("Reviewed by"), max_length=160, blank=True)
+    updated_at = models.DateTimeField(_("Changed on"), auto_now=True)
 
     panels = [
         FieldPanel("slug"),
         FieldPanel("title"),
         FieldPanel("intro"),
         FieldPanel("sections"),
-        MultiFieldPanel([FieldPanel("reviewed_at"), FieldPanel("reviewed_by")], "Freigabe"),
+        MultiFieldPanel([FieldPanel("reviewed_at"), FieldPanel("reviewed_by")], _("Review")),
     ]
 
     @property
@@ -193,8 +195,8 @@ class LegalPage(models.Model):
         return f"datenschutz@{timezone.localtime(page.updated_at):%Y-%m-%dT%H:%M}"
 
     class Meta:
-        verbose_name = "Rechtliche Seite"
-        verbose_name_plural = "Rechtliche Seiten"
+        verbose_name = _("Legal page")
+        verbose_name_plural = _("Legal pages")
         ordering = ["slug"]
 
     def __str__(self):

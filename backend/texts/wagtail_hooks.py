@@ -5,6 +5,7 @@ from django import forms
 from django.conf import settings
 from django.db.models import Exists, OuterRef
 from django.utils.text import Truncator
+from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.filters import WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
@@ -20,12 +21,12 @@ def sections():
 
 
 class TextFilterSet(WagtailFilterSet):
-    language = django_filters.ChoiceFilter(choices=settings.LANGUAGES, label="Sprache")
-    section = django_filters.ChoiceFilter(choices=sections, label="Bereich")
+    language = django_filters.ChoiceFilter(choices=settings.LANGUAGES, label=_("Language"))
+    section = django_filters.ChoiceFilter(choices=sections, label=_("Area"))
     untranslated = django_filters.BooleanFilter(
-        label="Nur Texte ohne deutsche Übersetzung", method="filter_untranslated", widget=forms.CheckboxInput
+        label=_("Only texts without a German translation"), method="filter_untranslated", widget=forms.CheckboxInput
     )
-    edited_by_practice = django_filters.BooleanFilter(label="Von der Praxis geändert")
+    edited_by_practice = django_filters.BooleanFilter(label=_("Changed by the practice"))
 
     class Meta:
         model = Text
@@ -52,9 +53,10 @@ class TextForm(WagtailAdminModelForm):
             .first()
         )
         if source is not None and placeholders(value) != placeholders(source):
-            expected = ", ".join(f"{{{p}}}" for p in sorted(placeholders(source))) or "keine"
+            expected = ", ".join(f"{{{p}}}" for p in sorted(placeholders(source))) or _("none")
             raise forms.ValidationError(
-                f"Platzhalter müssen erhalten bleiben: {expected}. Sie werden beim Anzeigen ersetzt."
+                _("Placeholders must be kept: %(expected)s. They are replaced when the text is shown.")
+                % {"expected": expected}
             )
         return value
 
@@ -70,7 +72,7 @@ def short_value(text: Text) -> str:
 class TextViewSet(ModelViewSet):
     model = Text
     icon = "doc-full"
-    menu_label = "Texte der Website"
+    menu_label = _("Website texts")
     add_to_settings_menu = True
     form_fields = ["value"]
     copy_view_enabled = False
@@ -79,10 +81,10 @@ class TextViewSet(ModelViewSet):
     search_fields = ["key", "value"]
     list_per_page = 50
     list_display = [
-        TitleColumn("key", label="Schlüssel"),
-        Column("language", label="Sprache"),
-        Column("value", label="Text", accessor=short_value),
-        BooleanColumn("edited_by_practice", label="Geändert"),
+        TitleColumn("key", label=_("Key")),
+        Column("language", label=_("Language")),
+        Column("value", label=_("Text"), accessor=short_value),
+        BooleanColumn("edited_by_practice", label=_("Changed")),
     ]
 
     def get_form_class(self, for_update=False):

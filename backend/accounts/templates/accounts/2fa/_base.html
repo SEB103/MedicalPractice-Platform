@@ -1,5 +1,5 @@
 {% extends "wagtailadmin/skeleton.html" %}
-{% load practice_admin wagtailadmin_tags %}
+{% load practice_admin wagtailadmin_tags i18n %}
 {# Only the admin styles: the admin scripts (sidebar, live counters) are not loaded before the second factor. #}
 {% block branding_title %}{% practice_admin_name %}{% endblock %}
 {% block css %}<link rel="stylesheet" href="{% versioned_static 'wagtailadmin/css/core.css' %}">{% endblock %}
@@ -12,7 +12,7 @@
         </div>
         {% block body %}{% endblock %}
         <form method="post" action="{% url 'wagtailadmin_logout' %}" style="margin-top: 1.5rem; text-align: center;">
-            {% csrf_token %}<button type="submit" class="button button-small button-secondary">Abmelden</button>
+            {% csrf_token %}<button type="submit" class="button button-small button-secondary">{% translate "Sign out" %}</button>
         </form>
     </main>
 {% endblock %}

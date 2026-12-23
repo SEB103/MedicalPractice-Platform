@@ -1,5 +1,5 @@
 {% extends "wagtailadmin/login.html" %}
-{% load practice_admin %}
+{% load practice_admin i18n %}
 {% block branding_login %}{% practice_admin_name %}{% endblock %}
-{% block below_login %}<nav aria-label="Rechtliches" style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem;"><a href="{% frontend_url "/impressum" %}">Impressum</a> · <a href="{% frontend_url "/datenschutz" %}">Datenschutz</a> · <a href="{% frontend_url "/rechtliches" %}">Rechtliches</a></nav>{% endblock %}
+{% block below_login %}<nav aria-label="{% translate "Legal" %}" style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem;"><a href="{% frontend_url "/impressum" %}">{% translate "Legal notice" %}</a> · <a href="{% frontend_url "/datenschutz" %}">{% translate "Privacy policy" %}</a> · <a href="{% frontend_url "/rechtliches" %}">{% translate "Legal" %}</a></nav>{% endblock %}
 {% block branding_logo %}<div style="width: 6rem; margin: 2rem auto 0; color: #356653;">{% include "wagtailadmin/includes/practice_logo.html" %}</div>{% endblock %}
