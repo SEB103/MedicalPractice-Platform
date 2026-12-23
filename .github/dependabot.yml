@@ -1,22 +1,56 @@
 version: 2
+# Policy: one weekly pull request per ecosystem with all minor and patch updates.
+# Major versions (Django 6, Wagtail 8, Python 3.13+, Node 26, TypeScript 7, ...) are planned upgrades
+# with their own compatibility check, so Dependabot ignores them. Security updates are not affected
+# by these rules and still arrive as separate pull requests.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-  # Python: Dependabot updates the pins in requirements*.txt; regenerate the .lock files on Linux
-  # (backend/README.md) before merging - CI fails while they disagree.
+    groups:
+      actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # Python: Dependabot updates the pins in requirements*.txt only. Before merging, regenerate the
+  # .lock files on Linux (backend/README.md, "Dependency lock files") - CI fails while they disagree.
   - package-ecosystem: pip
     directory: /backend
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    groups:
+      python:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    groups:
+      npm:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # Base images: stay on Python 3.12 and Node 24 (patch releases only).
   - package-ecosystem: docker
     directories: [/backend, /deployment/caddy]
     schedule:
       interval: weekly
+    groups:
+      images:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "caddy"
+        update-types: ["version-update:semver-major"]
