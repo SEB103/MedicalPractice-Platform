@@ -1,35 +1,35 @@
 {% extends "wagtailadmin/base.html" %}
-{% load static %}
-{% block titletag %}Kalender{% endblock %}
+{% load static i18n %}
+{% block titletag %}{% translate "Calendar" %}{% endblock %}
 {% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'appointments/admin-calendar.css' %}">{% endblock %}
 
 {% block content %}
-    {% include "wagtailadmin/shared/header.html" with title="Kalender" icon="calendar" %}
+    {% include "wagtailadmin/shared/header.html" with title=_("Calendar") icon="calendar" %}
     <div class="nice-padding">
-        <nav class="mp-cal-nav" aria-label="Woche wählen">
-            <a class="button button-small button-secondary" href="?week={{ previous }}">‹ Vorherige Woche</a>
-            {% if not this_week %}<a class="button button-small button-secondary" href="?">Heute</a>{% endif %}
-            <a class="button button-small button-secondary" href="?week={{ next }}">Nächste Woche ›</a>
+        <nav class="mp-cal-nav" aria-label="{% translate "Choose week" %}">
+            <a class="button button-small button-secondary" href="?week={{ previous }}">‹ {% translate "Previous week" %}</a>
+            {% if not this_week %}<a class="button button-small button-secondary" href="?">{% translate "Today" %}</a>{% endif %}
+            <a class="button button-small button-secondary" href="?week={{ next }}">{% translate "Next week" %} ›</a>
             <form method="get" class="mp-cal-jump">
-                <label for="mp-week">Woche ab</label>
+                <label for="mp-week">{% translate "Week from" %}</label>
                 <input id="mp-week" type="date" name="week" value="{{ week.monday|date:'Y-m-d' }}">
-                <button type="submit" class="button button-small">Anzeigen</button>
+                <button type="submit" class="button button-small">{% translate "Show" %}</button>
             </form>
         </nav>
 
-        <ul class="mp-cal-legend" aria-label="Legende">
-            <li><span class="mp-cal-swatch mp-cal-block--confirmed"></span> Termin</li>
-            <li><span class="mp-cal-swatch mp-cal-block--requested"></span> Anfrage</li>
-            <li><span class="mp-cal-swatch mp-cal-block--blocked"></span> Blockiert</li>
-            <li><span class="mp-cal-swatch mp-cal-block--free"></span> Frei (klicken zum Eintragen)</li>
+        <ul class="mp-cal-legend" aria-label="{% translate "Legend" %}">
+            <li><span class="mp-cal-swatch mp-cal-block--confirmed"></span> {% translate "Appointment" %}</li>
+            <li><span class="mp-cal-swatch mp-cal-block--requested"></span> {% translate "Request" %}</li>
+            <li><span class="mp-cal-swatch mp-cal-block--blocked"></span> {% translate "Blocked time" %}</li>
+            <li><span class="mp-cal-swatch mp-cal-block--free"></span> {% translate "Free (click to book)" %}</li>
         </ul>
 
         <div class="mp-cal" style="--mp-cal-days: {{ week.days|length }}; --mp-cal-height: {{ week.height }};">
             <div class="mp-cal-head mp-cal-corner"></div>
             {% for day in week.days %}
                 <div class="mp-cal-head{% if day.date == today %} mp-cal-today{% endif %}">
-                    {{ day.date|date:"D d.m." }}{% if day.date == today %} · Heute{% endif %}
-                    <a class="mp-cal-print" href="{% url 'appointments_day_list' day.date|date:'Y-m-d' %}" target="_blank" rel="noopener" aria-label="Tagesliste {{ day.date|date:'d.m.Y' }} drucken" title="Tagesliste drucken">Drucken</a>
+                    {{ day.date|date:"D d.m." }}{% if day.date == today %} · {% translate "Today" %}{% endif %}
+                    <a class="mp-cal-print" href="{% url 'appointments_day_list' day.date|date:'Y-m-d' %}" target="_blank" rel="noopener" aria-label="{% blocktranslate with day=day.date|date:'d.m.Y' %}Print day list {{ day }}{% endblocktranslate %}" title="{% translate "Print day list" %}">{% translate "Print" %}</a>
                 </div>
             {% endfor %}
 

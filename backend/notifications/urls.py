@@ -3,6 +3,7 @@
 from django.http import HttpResponse, JsonResponse
 from django.templatetags.static import static
 from django.urls import path
+from django.utils.translation import gettext as _
 
 # No fetch handler and no cache: patient data shown in the admin must never be stored by the browser.
 SERVICE_WORKER = """self.addEventListener("install", () => self.skipWaiting());
@@ -16,8 +17,8 @@ self.addEventListener("notificationclick", (event) => {
 
 def manifest(request):
     data = {
-        "name": "Praxis-Verwaltung",
-        "short_name": "Praxis",
+        "name": _("Practice administration"),
+        "short_name": _("Practice"),
         "start_url": "/cms/",
         "scope": "/cms/",
         "display": "standalone",

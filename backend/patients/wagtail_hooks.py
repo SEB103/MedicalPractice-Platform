@@ -8,6 +8,7 @@ from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.log_actions import log
 from wagtail.admin.ui.tables import Column, TitleColumn
@@ -30,26 +31,26 @@ FORM_FIELDS = [
 
 @hooks.register("register_log_actions")
 def register_patient_log_actions(actions):
-    actions.register_action("patients.create", "Patient angelegt", "Patient angelegt")
-    actions.register_action("patients.approve", "Patient freigegeben", "Patient freigegeben")
-    actions.register_action("patients.reject", "Patient abgelehnt", "Patient abgelehnt")
-    actions.register_action("patients.block", "Patient gesperrt", "Patient gesperrt")
+    actions.register_action("patients.create", _("Patient created"), _("Patient created"))
+    actions.register_action("patients.approve", _("Patient approved"), _("Patient approved"))
+    actions.register_action("patients.reject", _("Patient rejected"), _("Patient rejected"))
+    actions.register_action("patients.block", _("Patient blocked"), _("Patient blocked"))
     actions.register_action(
-        "patients.register", "Registrierung über die Website", "Registrierung über die Website"
+        "patients.register", _("Registration via the website"), _("Registration via the website")
     )
     for key, label in (
-        ("patients.invite", "Zur Website eingeladen"),
-        ("patients.invitation_accepted", "Einladung angenommen"),
+        ("patients.invite", _("Invited to the website")),
+        ("patients.invitation_accepted", _("Invitation accepted")),
     ):
         actions.register_action(key, label, label)
     actions.register_action(
-        "patients.account_deleted", "Website-Konto vom Patienten gelöscht", "Website-Konto vom Patienten gelöscht"
+        "patients.account_deleted", _("Website account deleted by the patient"), _("Website account deleted by the patient")
     )
     actions.register_action(
-        "patients.link", "Konto mit Patient verbunden", "Konto mit Patient verbunden"
+        "patients.link", _("Account linked to patient"), _("Account linked to patient")
     )
-    actions.register_action("patients.data_export", "Datenauskunft erstellt", "Datenauskunft erstellt")
-    actions.register_action("patients.erased", "Patient auf Wunsch gelöscht", "Patient auf Wunsch gelöscht")
+    actions.register_action("patients.data_export", _("Data export created"), _("Data export created"))
+    actions.register_action("patients.erased", _("Patient deleted on request"), _("Patient deleted on request"))
 
 
 def record_url(patient: Patient) -> str:
@@ -59,7 +60,7 @@ def record_url(patient: Patient) -> str:
 def match_label(patient: Patient) -> str:
     if patient.source == Patient.Source.WEBSITE and patient.status == Patient.Status.PENDING:
         if services.possible_matches(patient).exists():
-            return "Mögliche Übereinstimmung"
+            return _("Possible match")
     return ""
 
 
@@ -85,7 +86,7 @@ class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
     template_name = "patients/admin/record.html"
 
     def get_reminders_enabled_display_value(self):
-        return "Ja" if self.object.reminders_enabled else "Nein"
+        return _("Yes") if self.object.reminders_enabled else _("No")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -115,7 +116,7 @@ class PatientViewSet(ModelViewSet):
     model = Patient
     name = "patients"
     icon = "user"
-    menu_label = "Patienten"
+    menu_label = _("Patients")
     menu_order = 110
     add_to_admin_menu = True
     form_fields = FORM_FIELDS
@@ -128,12 +129,12 @@ class PatientViewSet(ModelViewSet):
     search_fields = ["last_name", "first_name", "email"]
     list_filter = ["status", "source"]
     list_display = [
-        TitleColumn("last_name", label="Nachname", get_url=record_url),
+        TitleColumn("last_name", label=_("Last name"), get_url=record_url),
         "first_name",
         "birth_date",
-        StatusBadgeColumn("status", label="Status", accessor="get_status_display"),
-        Column("source", label="Herkunft", accessor="get_source_display"),
-        Column("match", label="Hinweis", accessor=match_label),
+        StatusBadgeColumn("status", label=_("Status"), accessor="get_status_display"),
+        Column("source", label=_("Source"), accessor="get_source_display"),
+        Column("match", label=_("Note"), accessor=match_label),
     ]
 
     @cached_property
@@ -163,9 +164,9 @@ def register_patient_viewset():
 
 
 ACTIONS = {
-    "approve": ("patients.approve_patient", services.approve, "Patient freigegeben."),
-    "reject": ("patients.approve_patient", services.reject, "Registrierung abgelehnt."),
-    "block": ("patients.block_patient", services.block, "Patient gesperrt."),
+    "approve": ("patients.approve_patient", services.approve, _("Patient approved.")),
+    "reject": ("patients.approve_patient", services.reject, _("Registration rejected.")),
+    "block": ("patients.block_patient", services.block, _("Patient blocked.")),
 }
 
 
@@ -196,7 +197,7 @@ def patient_link(request, pk):
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
         return redirect(record_url(registration))
-    messages.success(request, "Konto mit der bestehenden Patientenakte verbunden.")
+    messages.success(request, _("Account linked to the existing patient record."))
     warn_if_email_failed(request, target)
     return redirect(record_url(target))
 
@@ -211,7 +212,7 @@ def patient_invite(request, pk):
     except invitations.InvitationError as error:
         messages.error(request, str(error))
         return redirect(record_url(patient))
-    messages.success(request, "Einladung gesendet.")
+    messages.success(request, _("Invitation sent."))
     warn_if_email_failed(request, patient)
     return redirect(record_url(patient))
 
@@ -251,12 +252,15 @@ def patient_erase(request, pk):
     if request.method == "POST":
         if erasure.confirmation_matches(patient, request.POST.get("last_name", "")):
             result = erasure.erase_patient(patient, by=request.user)
-            text = f"Patient #{result.patient_id} wurde mit {result.appointments_deleted} Termin(en) gelöscht."
+            text = _("Patient #%(patient)s was deleted with %(count)s appointment(s).") % {
+                "patient": result.patient_id,
+                "count": result.appointments_deleted,
+            }
             if result.cancelled:
-                text += f" {result.cancelled} künftige(r) Termin(e) wurden vorher abgesagt."
+                text += " " + _("%(count)s future appointment(s) were cancelled first.") % {"count": result.cancelled}
             messages.success(request, text)
             return redirect("patients:index")
-        error = "Der Nachname stimmt nicht überein. Es wurde nichts gelöscht."
+        error = _("The last name does not match. Nothing was deleted.")
     context = {
         "patient": patient,
         "error": error,

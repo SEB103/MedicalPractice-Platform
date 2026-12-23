@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from wagtail.log_actions import log
 
 from notifications.services import notify_patient
@@ -193,7 +194,7 @@ def book_by_staff(patient: Patient, service: Service, start: datetime, *, by) ->
 @transaction.atomic
 def block_time(start: datetime, end: datetime, *, by) -> Appointment:
     if end <= start:
-        raise NotChangeable("Das Ende muss nach dem Beginn liegen.")
+        raise NotChangeable(_("The end must be after the start."))
     appointment = _create(status=S.BLOCKED, start=start, end=end, occupied_until=end, created_by=by)
     _log(appointment, "block", by)
     return appointment

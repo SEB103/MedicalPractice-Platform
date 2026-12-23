@@ -1,9 +1,9 @@
-<!DOCTYPE html>
-<html lang="de">
+{% load i18n %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8">
     <meta name="robots" content="noindex,nofollow">
-    <title>Tagesliste {{ day|date:"d.m.Y" }}</title>
+    <title>{% translate "Day list" %} {{ day|date:"d.m.Y" }}</title>
     <style>
         body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #000; max-width: 60rem; margin: 1.5rem auto; padding: 0 1rem; }
         h1 { font-size: 1.35rem; margin: 0 0 .15rem; }
@@ -19,12 +19,12 @@
     </style>
 </head>
 <body>
-    <h1>Tagesliste · {{ day|date:"l, d.m.Y" }}</h1>
+    <h1>{% translate "Day list" %} · {{ day|date:"l, d.m.Y" }}</h1>
     <div>{{ practice_name }}</div>
-    <div class="actions"><button type="button" onclick="window.print()">Drucken</button></div>
+    <div class="actions"><button type="button" onclick="window.print()">{% translate "Print" %}</button></div>
     {% if appointments %}
         <table>
-            <thead><tr><th scope="col">Zeit</th><th scope="col">Patient</th><th scope="col">Geburtsdatum</th><th scope="col">Telefon</th><th scope="col">Terminart</th><th scope="col">Status</th></tr></thead>
+            <thead><tr><th scope="col">{% translate "Time" %}</th><th scope="col">{% translate "Patient" %}</th><th scope="col">{% translate "Date of birth" %}</th><th scope="col">{% translate "Phone" %}</th><th scope="col">{% translate "Appointment type" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
             <tbody>
             {% for a in appointments %}
                 {% if a.patient %}
@@ -34,17 +34,17 @@
                         <td>{{ a.patient.birth_date|date:"d.m.Y" }}</td>
                         <td>{{ a.patient.phone|default:"—" }}</td>
                         <td>{{ a.service|default:"—" }}</td>
-                        <td>{% if a.status == "requested" %}angefragt <span class="note">(noch nicht bestätigt)</span>{% else %}bestätigt{% endif %}</td>
+                        <td>{% if a.status == "requested" %}{% translate "requested" %} <span class="note">{% translate "(not yet confirmed)" %}</span>{% else %}{% translate "confirmed" %}{% endif %}</td>
                     </tr>
                 {% else %}
-                    <tr class="blocked"><td>{{ a.start|date:"H:i" }}–{{ a.end|date:"H:i" }}</td><td colspan="5">geblockt</td></tr>
+                    <tr class="blocked"><td>{{ a.start|date:"H:i" }}–{{ a.end|date:"H:i" }}</td><td colspan="5">{% translate "blocked" %}</td></tr>
                 {% endif %}
             {% endfor %}
             </tbody>
         </table>
     {% else %}
-        <p>Keine Termine an diesem Tag.</p>
+        <p>{% translate "No appointments on this day." %}</p>
     {% endif %}
-    <footer>Vertraulich — nach Gebrauch vernichten.</footer>
+    <footer>{% translate "Confidential — destroy after use." %}</footer>
 </body>
 </html>

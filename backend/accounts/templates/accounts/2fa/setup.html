@@ -1,23 +1,24 @@
 {% extends "accounts/2fa/_base.html" %}
-{% block titletag %}Zwei-Faktor-Anmeldung einrichten{% endblock %}
-{% block heading %}Zwei-Faktor-Anmeldung einrichten{% endblock %}
+{% load i18n %}
+{% block titletag %}{% translate "Set up two-factor login" %}{% endblock %}
+{% block heading %}{% translate "Set up two-factor login" %}{% endblock %}
 {% block body %}
-    <p>Zum Schutz der Patientendaten melden Sie sich zusätzlich mit einem Code aus einer Authenticator-App an (z. B. die App Ihres Smartphone-Herstellers, Microsoft Authenticator oder FreeOTP).</p>
+    <p>{% translate "To protect patient data, you also sign in with a code from an authenticator app (e.g. your smartphone maker's app, Microsoft Authenticator or FreeOTP)." %}</p>
     <ol>
-        <li>Öffnen Sie die App und fügen Sie ein neues Konto hinzu.</li>
-        <li>Scannen Sie diesen QR-Code:</li>
+        <li>{% translate "Open the app and add a new account." %}</li>
+        <li>{% translate "Scan this QR code:" %}</li>
     </ol>
     <figure style="text-align: center; margin: 1rem 0;">
         <div aria-hidden="true">{{ qr_svg|safe }}</div>
-        <figcaption>Kein Scan möglich? Schlüssel manuell eingeben:<br><code style="font-size: 1.1rem; letter-spacing: 0.05em;">{{ secret }}</code><br>Konto: {{ issuer }}</figcaption>
+        <figcaption>{% translate "Cannot scan? Enter the key manually:" %}<br><code style="font-size: 1.1rem; letter-spacing: 0.05em;">{{ secret }}</code><br>{% translate "Account:" %} {{ issuer }}</figcaption>
     </figure>
     <form class="login-form" method="post" autocomplete="off" novalidate>
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next }}">
         <div class="w-field__wrapper">
-            <label class="w-field__label" for="id_code">3. Angezeigten 6-stelligen Code eingeben</label>
+            <label class="w-field__label" for="id_code">{% translate "3. Enter the 6-digit code shown" %}</label>
             <div class="w-field__input"><input id="id_code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></div>
         </div>
-        <footer class="form-actions"><button type="submit" class="button">Einrichten</button></footer>
+        <footer class="form-actions"><button type="submit" class="button">{% translate "Set up" %}</button></footer>
     </form>
 {% endblock %}

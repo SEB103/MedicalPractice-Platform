@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class NewsSeen(models.Model):
@@ -9,4 +10,4 @@ class NewsSeen(models.Model):
     seen_at = models.DateTimeField()
 
     def __str__(self) -> str:
-        return f"Neuigkeiten gesehen #{self.user_id}"
+        return _("News seen #%(user)s") % {"user": self.user_id}

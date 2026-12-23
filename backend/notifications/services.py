@@ -12,6 +12,7 @@ from django.core.mail import EmailMessage
 from django.db import models, transaction
 from django.template.loader import render_to_string
 from django.utils import timezone, translation
+from django.utils.translation import gettext_lazy as _
 
 from cms.models import FirstVisit, PracticeContact
 from config.language import patient_language
@@ -22,7 +23,7 @@ from . import ics
 
 logger = logging.getLogger(__name__)
 
-# Confirmations of a new patient's appointment repeat the first-visit hint ("Erstbesuch").
+# Confirmations of a new patient's appointment repeat the first-visit hint (admin: "First visit").
 FIRST_VISIT_KINDS = {"appointment_confirmed", "appointment_booked"}
 
 KINDS = {
@@ -109,12 +110,13 @@ def warn_if_email_failed(request, source: models.Model) -> None:
     if getattr(source, "email_failed", False):
         messages.warning(
             request,
-            "Die Änderung ist gespeichert, aber die E-Mail konnte nicht gesendet werden. "
-            "Bitte informieren Sie den Patienten telefonisch.",
+            _("The change is saved, but the e-mail could not be sent. Please inform the patient by phone."),
         )
     elif getattr(source, "email_unconfirmed", False):
         messages.warning(
             request,
-            "Die Änderung ist gespeichert. Der Patient hat seine E-Mail-Adresse noch nicht bestätigt "
-            "und erhält keine E-Mail. Bitte informieren Sie ihn telefonisch.",
+            _(
+                "The change is saved. The patient has not yet confirmed their e-mail address and receives "
+                "no e-mail. Please inform them by phone."
+            ),
         )

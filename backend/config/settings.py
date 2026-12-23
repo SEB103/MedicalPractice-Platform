@@ -170,6 +170,10 @@ LANGUAGES = [("en", "English"), ("de", "Deutsch")]
 SOURCE_LANGUAGE = "en"
 DEFAULT_SITE_LANGUAGE = "de"
 TEXT_CATALOG_DIR = Path(os.getenv("TEXT_CATALOG_DIR", BASE_DIR.parent / "i18n" / "catalog"))
+# Admin labels are English in code (gettext) with a German translation in locale/de (compiled .mo is
+# committed). The admin is German unless a staff member picks English in their account settings.
+LOCALE_PATHS = [BASE_DIR / "locale"]
+WAGTAILADMIN_PERMITTED_LANGUAGES = [("de", "Deutsch"), ("en", "English")]
 USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = Path(os.getenv("DJANGO_STATIC_ROOT", BASE_DIR / "staticfiles"))

@@ -13,6 +13,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core import signing
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from wagtail.log_actions import log
 
 from accounts.mail import send_account_mail
@@ -37,17 +38,16 @@ def _address_taken(email: str) -> bool:
 
 
 def can_invite(patient: Patient) -> str | None:
-    """Why this patient cannot be invited (German, for the admin), or ``None``."""
+    """Why this patient cannot be invited (in the admin language), or ``None``."""
     if patient.user_id is not None:
-        return "Der Patient hat bereits ein Website-Konto."
+        return _("The patient already has a website account.")
     if patient.status != Patient.Status.APPROVED:
-        return "Nur freigegebene Patienten können eingeladen werden."
+        return _("Only approved patients can be invited.")
     if not patient.email:
-        return "Bitte zuerst eine E-Mail-Adresse eintragen."
+        return _("Please enter an e-mail address first.")
     if _address_taken(patient.email):
-        return (
-            "Für diese Adresse gibt es bereits ein Website-Konto. "
-            "Bitte die Registrierung über „Mögliche Übereinstimmung“ verbinden."
+        return _(
+            "A website account already exists for this address. Please link the registration via “Possible match”."
         )
     return None
 

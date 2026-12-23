@@ -1,22 +1,23 @@
 {% extends "wagtailadmin/base.html" %}
-{% block titletag %}Patient löschen{% endblock %}
+{% load i18n %}
+{% block titletag %}{% translate "Delete patient" %}{% endblock %}
 {% block content %}
-    {% include "wagtailadmin/shared/header.html" with title="Patient mit allen Daten löschen" icon="bin" %}
+    {% include "wagtailadmin/shared/header.html" with title=_("Delete patient with all data") icon="bin" %}
     <div class="nice-padding">
-        <p><strong>{{ patient.last_name }}, {{ patient.first_name }}</strong> · geboren {{ patient.birth_date|date:"d.m.Y" }}</p>
-        <p>Gelöscht werden die Patientenakte, das Website-Konto{% if not patient.user %} (nicht vorhanden){% endif %} und alle {{ appointment_count }} Termin(e).
-            {% if future_count %}Vorher werden {{ future_count }} künftige(r) Termin(e) abgesagt; der Patient erhält dazu die übliche E-Mail.{% endif %}
-            Im Protokoll bleibt nur „Patient #{{ patient.pk }}“ ohne Namen.</p>
+        <p><strong>{{ patient.last_name }}, {{ patient.first_name }}</strong> · {% translate "born" %} {{ patient.birth_date|date:"d.m.Y" }}</p>
+        <p>{% if patient.user %}{% blocktranslate trimmed with n=appointment_count %}This deletes the patient record, the website account and all {{ n }} appointment(s).{% endblocktranslate %}{% else %}{% blocktranslate trimmed with n=appointment_count %}This deletes the patient record, the website account (none) and all {{ n }} appointment(s).{% endblocktranslate %}{% endif %}
+            {% if future_count %}{% blocktranslate trimmed with n=future_count %}First {{ n }} future appointment(s) are cancelled; the patient receives the usual e-mail.{% endblocktranslate %}{% endif %}
+            {% blocktranslate trimmed with pk=patient.pk %}The log keeps only “Patient #{{ pk }}” without a name.{% endblocktranslate %}</p>
         <div class="help-block help-warning">
-            <p><strong>Das kann nicht rückgängig gemacht werden.</strong> Löschen Sie nur auf ausdrücklichen Wunsch des Patienten (Art. 17 DSGVO) und prüfen Sie vorher, ob gesetzliche Aufbewahrungsfristen (z. B. für Behandlungsunterlagen) entgegenstehen. Ihre Behandlungsdokumentation außerhalb dieser Website ist davon nicht betroffen. Erstellen Sie bei Bedarf vorher eine <a href="{% url 'patients_export' patient.pk %}">Datenauskunft</a>.</p>
+            {% url 'patients_export' patient.pk as export_url %}<p><strong>{% translate "This cannot be undone." %}</strong> {% blocktranslate trimmed with export_url=export_url %}Only delete at the patient's explicit request (Art. 17 GDPR) and first check whether statutory retention periods (e.g. for treatment records) prevent it. Your treatment documentation outside this website is not affected. If needed, create a <a href="{{ export_url }}">data export</a> first.{% endblocktranslate %}</p>
         </div>
         <form method="post">
             {% csrf_token %}
-            <p><label for="id_last_name">Zur Bestätigung den Nachnamen eingeben</label><br>
+            <p><label for="id_last_name">{% translate "Enter the last name to confirm" %}</label><br>
                 <input id="id_last_name" name="last_name" type="text" autocomplete="off" required aria-describedby="erase-error"></p>
             {% if error %}<p id="erase-error" class="error-message" role="alert">{{ error }}</p>{% endif %}
-            <button type="submit" class="button no">Endgültig löschen</button>
-            <a class="button button-secondary" href="{% url 'patients:inspect' patient.pk %}">Abbrechen</a>
+            <button type="submit" class="button no">{% translate "Delete permanently" %}</button>
+            <a class="button button-secondary" href="{% url 'patients:inspect' patient.pk %}">{% translate "Cancel" %}</a>
         </form>
     </div>
 {% endblock %}

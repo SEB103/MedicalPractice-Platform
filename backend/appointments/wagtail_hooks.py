@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.filters import DateRangePickerWidget, WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
@@ -31,16 +32,16 @@ from .calendar import build_week, week_start
 from .models import ACTIVE_STATUSES, Appointment
 
 ACTIONS_LOG = {
-    "request": "Termin angefragt",
-    "cancel": "Termin abgesagt",
-    "confirm": "Termin bestätigt",
-    "decline": "Termin abgelehnt",
-    "no_show": "Nicht erschienen",
-    "book": "Termin durch die Praxis eingetragen",
-    "block": "Zeit blockiert",
-    "reschedule": "Termin verschoben",
-    "patient_cancel": "Termin vom Patienten abgesagt",
-    "purged": "Alte Termine automatisch gelöscht",
+    "request": _("Appointment requested"),
+    "cancel": _("Appointment cancelled"),
+    "confirm": _("Appointment confirmed"),
+    "decline": _("Appointment declined"),
+    "no_show": _("No-show"),
+    "book": _("Appointment entered by the practice"),
+    "block": _("Time blocked"),
+    "reschedule": _("Appointment moved"),
+    "patient_cancel": _("Appointment cancelled by the patient"),
+    "purged": _("Old appointments deleted automatically"),
 }
 
 
@@ -60,9 +61,9 @@ def patient_name(appointment: Appointment) -> str:
 
 
 class AppointmentFilterSet(WagtailFilterSet):
-    status = django_filters.ChoiceFilter(choices=Appointment.Status.choices, label="Status")
+    status = django_filters.ChoiceFilter(choices=Appointment.Status.choices, label=_("Status"))
     start = django_filters.DateFromToRangeFilter(
-        field_name="start__date", label="Datum", widget=DateRangePickerWidget
+        field_name="start__date", label=_("Date"), widget=DateRangePickerWidget
     )
 
     class Meta:
@@ -82,17 +83,17 @@ class StaffBookingForm(WagtailAdminModelForm):
         super().__init__(*args, **kwargs)
         self.fields["patient"].queryset = Patient.objects.filter(status=Patient.Status.APPROVED)
         self.fields["patient"].required = False
-        self.fields["patient"].help_text = "Leer lassen, um nur eine Zeit zu blockieren."
+        self.fields["patient"].help_text = _("Leave empty to only block time.")
         self.fields["service"].required = False
         self.fields["end"].required = False
-        self.fields["end"].help_text = "Nur für Blockierungen; Termine enden automatisch nach der Dauer der Terminart."
+        self.fields["end"].help_text = _("Only for blocked time; appointments end automatically after the duration of the appointment type.")
 
     def clean(self):
         data = super().clean()
         if data.get("patient") and not data.get("service"):
-            self.add_error("service", "Bitte eine Terminart wählen.")
+            self.add_error("service", _("Please choose an appointment type."))
         if not data.get("patient") and not data.get("end"):
-            self.add_error("end", "Für eine Blockierung bitte das Ende angeben.")
+            self.add_error("end", _("Please enter the end for blocked time."))
         return data
 
 
@@ -153,7 +154,7 @@ class AppointmentViewSet(ModelViewSet):
     model = Appointment
     name = "appointments"
     icon = "date"
-    menu_label = "Termine"
+    menu_label = _("Appointments")
     menu_order = 101
     add_to_admin_menu = True
     add_view_class = AppointmentCreateView
@@ -164,10 +165,10 @@ class AppointmentViewSet(ModelViewSet):
     copy_view_enabled = False
     filterset_class = AppointmentFilterSet
     list_display = [
-        TitleColumn("start", label="Beginn", get_url=detail_url),
-        Column("patient", label="Patient", accessor=patient_name),
-        Column("service", label="Terminart"),
-        StatusBadgeColumn("status", label="Status", accessor="display_label"),
+        TitleColumn("start", label=_("Start"), get_url=detail_url),
+        Column("patient", label=_("Patient"), accessor=patient_name),
+        Column("service", label=_("Appointment type")),
+        StatusBadgeColumn("status", label=_("Status"), accessor="display_label"),
     ]
 
     def get_form_class(self, for_update=False):
@@ -195,7 +196,7 @@ class RequestsMenuItem(CountedMenuItem):
 @hooks.register("register_admin_menu_item")
 def register_requests_menu_item():
     return RequestsMenuItem(
-        "Terminanfragen",
+        _("Appointment requests"),
         reverse("appointments:index") + "?status=requested",
         icon_name="mail",
         order=99,
@@ -225,7 +226,7 @@ def appointment_action(request, pk, action):
     except (services.BookingError, forms.ValidationError) as error:
         messages.error(request, " ".join(getattr(error, "messages", [str(error)])))
         return redirect(detail_url(appointment))
-    messages.success(request, "Termin aktualisiert.")
+    messages.success(request, _("Appointment updated."))
     warn_if_email_failed(request, appointment)
     return redirect(detail_url(appointment))
 
@@ -290,7 +291,7 @@ class CalendarMenuItem(MenuItem):
 
 @hooks.register("register_admin_menu_item")
 def register_calendar_menu_item():
-    return CalendarMenuItem("Kalender", reverse("appointments_calendar"), icon_name="calendar", order=100)
+    return CalendarMenuItem(_("Calendar"), reverse("appointments_calendar"), icon_name="calendar", order=100)
 
 
 class TodayPanel(Component):

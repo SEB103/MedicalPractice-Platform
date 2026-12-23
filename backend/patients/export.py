@@ -7,7 +7,7 @@ patient learns *that* the practice acted, not which employee did.
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
-from django.utils import timezone
+from django.utils import timezone, translation
 from wagtail.log_actions import registry
 from wagtail.models import ModelLogEntry
 
@@ -47,7 +47,15 @@ def _history(patient: Patient, appointment_ids: list[int]) -> list[dict]:
 
 
 def patient_data(patient: Patient) -> dict:
-    """Everything stored about ``patient``, grouped in sections with German labels."""
+    """Everything stored about ``patient``, grouped in sections with German labels.
+
+    The export is a German document for the patient, whatever language the staff member uses.
+    """
+    with translation.override("de"):
+        return _patient_data(patient)
+
+
+def _patient_data(patient: Patient) -> dict:
     user = patient.user
     appointments = list(patient.appointments.select_related("service").order_by("start"))
     return {
@@ -81,7 +89,7 @@ def patient_data(patient: Patient) -> dict:
                 "beginn": _local(appointment.start),
                 "ende": _local(appointment.end),
                 "terminart": appointment.service.title if appointment.service else "",
-                "status": appointment.display_label,
+                "status": str(appointment.display_label),
                 "angelegt_ueber": "Praxis" if appointment.created_by_id and appointment.created_by_id != patient.user_id else "Website",
                 "hinweis_an_patient": appointment.decline_reason,
             }

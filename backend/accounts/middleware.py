@@ -15,6 +15,7 @@ from django.dispatch import receiver
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 LAST_ACTIVITY = "staff_last_activity"
 WRITE_INTERVAL_SECONDS = 30  # avoid a session write on every single request
@@ -49,7 +50,7 @@ class StaffIdleTimeoutMiddleware:
                 logout(request)
                 if _wants_json(request):
                     return JsonResponse(
-                        {"code": "session_expired", "message": "Sitzung abgelaufen. Bitte erneut anmelden."},
+                        {"code": "session_expired", "message": _("Session expired. Please sign in again.")},
                         status=401,
                     )
                 query = urlencode({"next": request.get_full_path()})

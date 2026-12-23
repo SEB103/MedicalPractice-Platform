@@ -3,6 +3,7 @@ from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateTimeRangeField, RangeOperators
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 ACTIVE_STATUSES = ("requested", "confirmed", "blocked")
 
@@ -16,42 +17,42 @@ class Appointment(models.Model):
     """One booked, requested or blocked time span. ``occupied_until`` includes the pause after it."""
 
     class Status(models.TextChoices):
-        REQUESTED = "requested", "Termin angefragt"
-        CONFIRMED = "confirmed", "Termin bestätigt"
-        DECLINED = "declined", "Termin abgelehnt"
-        CANCELLED = "cancelled", "Termin abgesagt"
-        NO_SHOW = "no_show", "Nicht erschienen"
-        BLOCKED = "blocked", "Zeit blockiert"
+        REQUESTED = "requested", _("Appointment requested")
+        CONFIRMED = "confirmed", _("Appointment confirmed")
+        DECLINED = "declined", _("Appointment declined")
+        CANCELLED = "cancelled", _("Appointment cancelled")
+        NO_SHOW = "no_show", _("No-show")
+        BLOCKED = "blocked", _("Time blocked")
 
     patient = models.ForeignKey(
         "patients.Patient",
-        verbose_name="Patient",
+        verbose_name=_("Patient"),
         null=True,
         blank=True,
         on_delete=models.PROTECT,
         related_name="appointments",
     )
     service = models.ForeignKey(
-        "practice.Service", verbose_name="Terminart", null=True, blank=True, on_delete=models.PROTECT
+        "practice.Service", verbose_name=_("Appointment type"), null=True, blank=True, on_delete=models.PROTECT
     )
-    start = models.DateTimeField("Beginn")
-    end = models.DateTimeField("Ende")
-    occupied_until = models.DateTimeField("Belegt bis")
-    status = models.CharField("Status", max_length=20, choices=Status.choices)
-    decline_reason = models.CharField("Hinweis an den Patienten", max_length=200, blank=True)
+    start = models.DateTimeField(_("Start"))
+    end = models.DateTimeField(_("End"))
+    occupied_until = models.DateTimeField(_("Occupied until"))
+    status = models.CharField(_("Status"), max_length=20, choices=Status.choices)
+    decline_reason = models.CharField(_("Note to the patient"), max_length=200, blank=True)
     replaces = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="replaced_by"
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
-    reminder_sent_at = models.DateTimeField("Erinnerung gesendet am", null=True, blank=True)
-    created_at = models.DateTimeField("Angelegt am", auto_now_add=True)
-    updated_at = models.DateTimeField("Geändert am", auto_now=True)
+    reminder_sent_at = models.DateTimeField(_("Reminder sent on"), null=True, blank=True)
+    created_at = models.DateTimeField(_("Created on"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("Changed on"), auto_now=True)
 
     class Meta:
-        verbose_name = "Termin"
-        verbose_name_plural = "Termine"
+        verbose_name = _("Appointment")
+        verbose_name_plural = _("Appointments")
         ordering = ["start"]
         constraints = [
             ExclusionConstraint(
@@ -88,7 +89,7 @@ class Appointment(models.Model):
 
     @property
     def display_label(self) -> str:
-        extra = {"completed": "Termin wahrgenommen", "expired": "Anfrage nicht bestätigt"}
+        extra = {"completed": _("Appointment attended"), "expired": _("Request not confirmed")}
         return extra.get(self.display_status) or self.get_status_display()
 
     def __str__(self):

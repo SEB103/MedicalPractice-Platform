@@ -10,6 +10,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 from wagtail.admin.widgets.button import Button
@@ -73,7 +74,7 @@ def reset_2fa_view(request, pk):
     if request.method == "POST":
         two_factor.reset_devices(target)
         log(instance=target, action="accounts.2fa_reset", user=request.user)
-        messages.success(request, f"Zwei-Faktor-Anmeldung von {target.get_full_name()} wurde zurückgesetzt.")
+        messages.success(request, _("Two-factor login of %(name)s has been reset.") % {"name": target.get_full_name()})
         return redirect("wagtailusers_users:index")
     return render(request, "accounts/2fa/reset_confirm.html", {"target": target})
 
@@ -92,15 +93,15 @@ def register_account_admin_urls():
 def user_2fa_reset_button(user, request_user):
     if can_reset_2fa(request_user, user) and two_factor.has_confirmed_device(user):
         yield Button(
-            "2FA zurücksetzen", reverse("staff_2fa_reset", args=[user.pk]), icon_name="key", priority=60
+            _("Reset 2FA"), reverse("staff_2fa_reset", args=[user.pk]), icon_name="key", priority=60
         )
 
 
 @hooks.register("register_log_actions")
 def register_account_log_actions(actions):
-    actions.register_action("accounts.2fa_enabled", "Zwei-Faktor-Anmeldung eingerichtet", "Zwei-Faktor-Anmeldung eingerichtet")
-    actions.register_action("accounts.2fa_reset", "Zwei-Faktor-Anmeldung zurückgesetzt", "Zwei-Faktor-Anmeldung zurückgesetzt")
-    actions.register_action("accounts.2fa_backup_code_used", "Backup-Code verwendet", "Backup-Code verwendet")
+    actions.register_action("accounts.2fa_enabled", _("Two-factor login set up"), _("Two-factor login set up"))
+    actions.register_action("accounts.2fa_reset", _("Two-factor login reset"), _("Two-factor login reset"))
+    actions.register_action("accounts.2fa_backup_code_used", _("Backup code used"), _("Backup code used"))
 
 
 class LoginReportMenuItem(MenuItem):
@@ -110,4 +111,4 @@ class LoginReportMenuItem(MenuItem):
 
 @hooks.register("register_reports_menu_item")
 def register_login_report_menu_item():
-    return LoginReportMenuItem("Anmeldungen", reverse("login_report"), icon_name="key", order=900)
+    return LoginReportMenuItem(_("Logins"), reverse("login_report"), icon_name="key", order=900)

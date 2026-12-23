@@ -1,11 +1,12 @@
 {% extends "accounts/2fa/_base.html" %}
-{% block titletag %}Backup-Codes{% endblock %}
-{% block heading %}Zwei-Faktor-Anmeldung ist eingerichtet{% endblock %}
+{% load i18n %}
+{% block titletag %}{% translate "Backup codes" %}{% endblock %}
+{% block heading %}{% translate "Two-factor login is set up" %}{% endblock %}
 {% block body %}
-    <p><strong>Bewahren Sie diese Backup-Codes sicher auf</strong> (ausgedruckt, nicht am Bildschirm). Jeder Code funktioniert einmal, falls Ihr Telefon nicht verfügbar ist. Sie werden nur jetzt angezeigt.</p>
-    <ul style="columns: 2; font-family: monospace; font-size: 1.1rem; list-style: none; padding: 0;" aria-label="Backup-Codes">
+    <p><strong>{% translate "Keep these backup codes safe" %}</strong> {% translate "(printed, not on screen). Each code works once if your phone is not available. They are shown only now." %}</p>
+    <ul style="columns: 2; font-family: monospace; font-size: 1.1rem; list-style: none; padding: 0;" aria-label="{% translate "Backup codes" %}">
         {% for code in codes %}<li>{{ code }}</li>{% endfor %}
     </ul>
-    <p><button type="button" class="button button-secondary" onclick="window.print()">Drucken</button></p>
-    <p><a class="button" href="{{ next }}">Weiter zur Verwaltung</a></p>
+    <p><button type="button" class="button button-secondary" onclick="window.print()">{% translate "Print" %}</button></p>
+    <p><a class="button" href="{{ next }}">{% translate "Continue to the administration" %}</a></p>
 {% endblock %}

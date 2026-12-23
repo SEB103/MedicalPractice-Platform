@@ -4,6 +4,7 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.urls import path, reverse
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 
 from practice.admin_ui import CountedMenuItem
@@ -48,7 +49,7 @@ class NewsMenuItem(CountedMenuItem):
 
 @hooks.register("register_admin_menu_item")
 def register_news_menu_item():
-    return NewsMenuItem("Neuigkeiten", reverse("notifications_news"), icon_name="info-circle", order=98)
+    return NewsMenuItem(_("News"), reverse("notifications_news"), icon_name="info-circle", order=98)
 
 
 @hooks.register("insert_global_admin_css")
@@ -62,8 +63,9 @@ def app_manifest_link():
 @hooks.register("insert_global_admin_js")
 def live_notifications_script():
     return format_html(
-        '<script src="{}" data-counts-url="{}" data-news-url="{}" defer></script>',
+        '<script src="{}" data-counts-url="{}" data-news-url="{}" data-app-name="{}" defer></script>',
         static("notifications/admin-live.js"),
         reverse("notifications_counts"),
         reverse("notifications_news"),
+        _("Practice administration"),
     )

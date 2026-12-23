@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Text(models.Model):
@@ -9,16 +10,16 @@ class Text(models.Model):
     in the admin, which marks them so that a newer catalog never overwrites the edit.
     """
 
-    key = models.CharField("Schlüssel", max_length=200)
-    section = models.CharField("Bereich", max_length=60, db_index=True, editable=False)
-    language = models.CharField("Sprache", max_length=5, choices=settings.LANGUAGES)
-    value = models.TextField("Text")
-    edited_by_practice = models.BooleanField("Von der Praxis geändert", default=False, editable=False)
-    updated_at = models.DateTimeField("Geändert am", auto_now=True)
+    key = models.CharField(_("Key"), max_length=200)
+    section = models.CharField(_("Area"), max_length=60, db_index=True, editable=False)
+    language = models.CharField(_("Language"), max_length=5, choices=settings.LANGUAGES)
+    value = models.TextField(_("Text"))
+    edited_by_practice = models.BooleanField(_("Changed by the practice"), default=False, editable=False)
+    updated_at = models.DateTimeField(_("Changed on"), auto_now=True)
 
     class Meta:
-        verbose_name = "Text"
-        verbose_name_plural = "Texte"
+        verbose_name = _("Text")
+        verbose_name_plural = _("Texts")
         ordering = ["key", "language"]
         constraints = [models.UniqueConstraint(fields=["key", "language"], name="texts_unique_key_language")]
 

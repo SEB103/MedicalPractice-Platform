@@ -1,33 +1,34 @@
 {% extends "wagtailadmin/base.html" %}
-{% block titletag %}Neuigkeiten{% endblock %}
+{% load i18n %}
+{% block titletag %}{% translate "News" %}{% endblock %}
 
 {% block content %}
-    {% include "wagtailadmin/shared/header.html" with title="Neuigkeiten" icon="info-circle" %}
+    {% include "wagtailadmin/shared/header.html" with title=_("News") icon="info-circle" %}
     <div class="nice-padding">
-        <p>Neue Terminanfragen, Absagen durch Patienten und Registrierungen über die Website. Fett = neu seit Ihrem letzten Besuch dieser Seite.</p>
+        <p>{% translate "New appointment requests, cancellations by patients and registrations via the website. Bold = new since your last visit to this page." %}</p>
 
         <div class="w-mb-8" data-live-desktop hidden>
-            <button type="button" class="button button-small button-secondary" data-live-enable>Desktop-Benachrichtigungen aktivieren</button>
-            <button type="button" class="button button-small button-secondary" data-live-install hidden>Als App installieren</button>
-            <p data-live-status></p>
+            <button type="button" class="button button-small button-secondary" data-live-enable>{% translate "Enable desktop notifications" %}</button>
+            <button type="button" class="button button-small button-secondary" data-live-install hidden>{% translate "Install as app" %}</button>
+            <p data-live-status data-unsupported="{% translate "This browser does not support desktop notifications." %}" data-active="{% translate "Desktop notifications are active while the administration is open." %}" data-denied="{% translate "Blocked in the browser? Allow them via the lock icon in the address bar and reload the page." %}"></p>
         </div>
 
         {% if entries %}
             <table class="listing">
-                <thead><tr><th>Ereignis</th><th>Patient</th><th>Termin</th><th>Eingang</th></tr></thead>
+                <thead><tr><th>{% translate "Event" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Appointment" %}</th><th>{% translate "Received" %}</th></tr></thead>
                 <tbody>
                     {% for entry in entries %}
                         <tr{% if entry.new %} style="font-weight: 700"{% endif %}>
                             <td>{% if entry.url %}<a href="{{ entry.url }}">{{ entry.label }}</a>{% else %}{{ entry.label }}{% endif %}</td>
                             <td>{{ entry.patient|default:"—" }}</td>
-                            <td>{% if entry.start %}{{ entry.start|date:"D d.m.Y, H:i" }} Uhr{% else %}—{% endif %}</td>
-                            <td title="{{ entry.timestamp|date:'d.m.Y H:i' }}">vor {{ entry.timestamp|timesince }}</td>
+                            <td>{% if entry.start %}{% blocktranslate with start=entry.start|date:"D d.m.Y, H:i" %}{{ start }}{% endblocktranslate %}{% else %}—{% endif %}</td>
+                            <td title="{{ entry.timestamp|date:'d.m.Y H:i' }}">{% blocktranslate with since=entry.timestamp|timesince %}{{ since }} ago{% endblocktranslate %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         {% else %}
-            <p>Keine neuen Ereignisse.</p>
+            <p>{% translate "No new events." %}</p>
         {% endif %}
     </div>
 {% endblock %}
