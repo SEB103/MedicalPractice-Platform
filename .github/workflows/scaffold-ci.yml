@@ -14,5 +14,10 @@ jobs:
           python-version: '3.12'
       - name: Validate scaffold metadata and clean Product structure
         run: python scripts/validate_scaffold.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check documentation links and images
+        run: node scripts/check-doc-links.mjs
       - name: Clarify validation scope
-        run: echo 'This job checks only the Product scaffold; Quasar build/tests are handled by pages.yml. Django backend remains scaffold-only.'
+        run: echo 'This job checks the Product structure and documentation links; Quasar, Django and E2E tests run in their own workflows.'

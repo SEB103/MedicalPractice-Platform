@@ -1,0 +1,68 @@
+# Practice guide
+
+[Documentation](README.md) · [Deutsch](../de/practice-guide.md)
+
+For the practice team. The administration is at `https://<your domain>/cms/` and is German by
+default; each staff member can switch to English under "Konto → Einstellungen → Sprache".
+Screenshots show the German administration with fictional data.
+
+On every screen, **F1** or the round **?** button at the bottom right opens the help for that
+screen. "Hilfe → Praxishandbuch" contains all help chapters on one page. The practice can adapt these
+texts under "Texte der Website" (area `admin`).
+
+## First sign-in
+
+1. Sign in with e-mail and password.
+2. The first time, scan the QR code with an authenticator app on your phone and enter the 6-digit
+   code. Write down the ten backup codes and keep them safe.
+3. Later sign-ins ask for the current code from the app.
+
+Lost phone: Praxisleitung resets the second factor in "Benutzer" ("2FA zurücksetzen").
+
+## Setting up the practice (Praxisleitung)
+
+The home page shows "Einrichtung der Praxis" until every step is done:
+
+![Admin home page with setup checklist](../images/admin/admin-home.png)
+
+1. **Contact**: address, phone and e-mail ("Einstellungen → Kontakt").
+2. **Consultation times**: regular weekly times; add closures and special times when needed
+   ("Praxis-Einstellungen").
+3. **Appointment types**: at least one bookable type with its duration.
+4. **Legal pages**: replace every placeholder "[… ergänzen]", have the texts reviewed and enter
+   "Von der Praxis geprüft am". Without this the website shows drafts and the production start is
+   blocked.
+5. **Reception account**: create an account in the role "Empfang" for each team member.
+6. **Two-factor login**: every staff member sets it up at the first sign-in.
+
+Also check the appointment rules ("Terminregeln": grid, break, how far ahead, reminders) and the
+website content (home page, about me, first visit, FAQ, colours).
+
+## Daily work
+
+- **Overview**: open requests and new registrations, today's appointments, "Tagesliste drucken".
+- **Terminanfragen**: confirm or decline requests; the patient gets an e-mail either way.
+- **Kalender**: the week at a glance; click a free time to enter an appointment (for example after
+  a phone call) or block time.
+- **Patienten → neue Registrierungen**: check and approve new patients, or link the account to an
+  existing patient record.
+- **Neuigkeiten**: what patients did since your last visit; optional desktop notifications.
+
+![Week calendar](../images/admin/admin-calendar.png)
+
+![Help panel for the current screen](../images/admin/admin-help.png)
+
+## Patient requests about their data (Praxisleitung)
+
+- **Data export** (Art. 15 DSGVO): on the patient's page, "Datenauskunft" downloads everything
+  stored. Hand it over securely.
+- **Deletion** (Art. 17 DSGVO): "Patient löschen …" removes record, account and appointments after
+  you type the last name; future appointments are cancelled with the usual e-mail. Check statutory
+  retention obligations first. It cannot be undone.
+
+## Rules for everyone
+
+- Never write findings, diagnoses or other health details into notes or free-text fields.
+- Use your own account; never share sign-in data.
+- Log out on shared computers. The administration logs you out after 60 minutes without activity.
+- Never upload documents with patient data to the website (the first-visit form must be blank).
