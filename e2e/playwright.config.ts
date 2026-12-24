@@ -20,6 +20,8 @@ const djangoEnv = {
 
 export default defineConfig({
   testDir: './tests',
+  // Documentation screenshots run only with playwright.docs.config.ts (npm run docs:screenshots).
+  testIgnore: /docs-screenshots\.spec\.ts/,
   // One shared practice calendar: run tests one after another.
   workers: 1,
   fullyParallel: false,

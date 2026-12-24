@@ -1,0 +1,73 @@
+# Handbuch für die Praxis
+
+[Dokumentation](README.md) · [English](../en/practice-guide.md)
+
+Für das Praxisteam. Die Verwaltung liegt unter `https://<Ihre Domain>/cms/` und ist standardmäßig
+deutsch; alle Mitarbeitenden können unter „Konto → Einstellungen → Sprache“ auf Englisch wechseln.
+Die Bildschirmfotos zeigen die deutsche Verwaltung mit erfundenen Daten.
+
+Auf jeder Seite öffnet **F1** oder der runde **?**-Knopf unten rechts die Hilfe zu dieser Seite.
+„Hilfe → Praxishandbuch“ enthält alle Hilfekapitel auf einer Seite. Die Praxis kann diese Texte unter
+„Texte der Website“ (Bereich `admin`) anpassen.
+
+## Erste Anmeldung
+
+1. Mit E-Mail und Passwort anmelden.
+2. Beim ersten Mal den QR-Code mit einer Authenticator-App auf dem Telefon scannen und den
+   6-stelligen Code eingeben. Die zehn Ersatzcodes notieren und sicher aufbewahren.
+3. Spätere Anmeldungen fragen nach dem aktuellen Code aus der App.
+
+Telefon verloren: Die Praxisleitung setzt den zweiten Faktor unter „Benutzer“ zurück
+(„2FA zurücksetzen“).
+
+## Einrichtung der Praxis (Praxisleitung)
+
+Die Startseite zeigt „Einrichtung der Praxis“, bis alle Schritte erledigt sind:
+
+![Startseite der Verwaltung mit Einrichtungs-Checkliste](../images/admin/admin-home.png)
+
+1. **Kontakt**: Adresse, Telefon und E-Mail („Einstellungen → Kontakt“).
+2. **Sprechzeiten**: die regelmäßigen Zeiten der Woche; bei Bedarf Schließzeiten und abweichende
+   Sprechzeiten („Praxis-Einstellungen“).
+3. **Terminarten**: mindestens eine buchbare Terminart mit ihrer Dauer.
+4. **Rechtliche Seiten**: jeden Platzhalter „[… ergänzen]“ ersetzen, die Texte prüfen lassen und
+   „Von der Praxis geprüft am“ eintragen. Ohne das zeigt die Website Entwürfe, und der Produktivstart
+   ist gesperrt.
+5. **Konto für den Empfang**: für jedes Teammitglied ein Konto mit der Rolle „Empfang“ anlegen.
+6. **Zwei-Faktor-Anmeldung**: alle Mitarbeitenden richten sie bei der ersten Anmeldung ein.
+
+Prüfen Sie außerdem die Terminregeln (Raster, Pause, wie weit im Voraus, Erinnerungen) und die
+Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
+
+## Tägliche Arbeit
+
+- **Übersicht**: offene Anfragen und neue Registrierungen, heutige Termine, „Tagesliste drucken“.
+- **Terminanfragen**: Anfragen bestätigen oder ablehnen; der Patient erhält in beiden Fällen eine
+  E-Mail.
+- **Kalender**: die Woche auf einen Blick; auf eine freie Zeit klicken, um einen Termin einzutragen
+  (zum Beispiel nach einem Anruf) oder Zeit zu blockieren.
+- **Patienten → neue Registrierungen**: neue Patienten prüfen und freigeben oder das Konto mit einer
+  vorhandenen Patientenakte verbinden.
+- **Neuigkeiten**: was Patienten seit Ihrem letzten Besuch getan haben; auf Wunsch
+  Desktop-Benachrichtigungen.
+
+![Wochenkalender](../images/admin/admin-calendar.png)
+
+![Hilfe zur aktuellen Seite](../images/admin/admin-help.png)
+
+## Anfragen von Patienten zu ihren Daten (Praxisleitung)
+
+- **Datenauskunft** (Art. 15 DSGVO): Auf der Seite des Patienten lädt „Datenauskunft“ alles
+  Gespeicherte herunter. Sicher übergeben.
+- **Löschung** (Art. 17 DSGVO): „Patient löschen …“ entfernt Akte, Konto und Termine, nachdem Sie den
+  Nachnamen eingegeben haben; künftige Termine werden mit der üblichen E-Mail abgesagt. Vorher
+  gesetzliche Aufbewahrungspflichten prüfen. Das lässt sich nicht rückgängig machen.
+
+## Regeln für alle
+
+- Nie Befunde, Diagnosen oder andere Gesundheitsangaben in Notizen oder Freitextfelder schreiben.
+- Das eigene Konto nutzen; Zugangsdaten nie teilen.
+- An gemeinsam genutzten Computern abmelden. Die Verwaltung meldet nach 60 Minuten ohne Aktivität
+  automatisch ab.
+- Nie Dokumente mit Patientendaten auf die Website hochladen (das Formular zum Erstbesuch muss leer
+  sein).

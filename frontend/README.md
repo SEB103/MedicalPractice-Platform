@@ -11,7 +11,10 @@ npm run dev --workspace frontend
 
 For validation: `npm run check`, `npm run lint --workspace frontend`, `npm test`, `npm run build`.
 
-The application is a demonstration with synthetic data and localStorage state, **not a production medical service**. Django/Wagtail and secure server-side authorization are not implemented. See [`docs/quasar/README.md`](../docs/quasar/README.md) and [`docs/quasar/ARCHITECTURE.md`](../docs/quasar/ARCHITECTURE.md).
+Without a backend (the default `mock` build, also the GitHub Pages demo) the app runs on synthetic data in
+the browser. With the Django API it is the real practice website; see
+[`docs/en/architecture.md`](../docs/en/architecture.md). The original prototype notes are archived in
+[`docs/archive/quasar-prototype/`](../docs/archive/quasar-prototype/README.md).
 
 ## Real API mode (Django backend)
 

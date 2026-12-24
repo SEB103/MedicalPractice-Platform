@@ -1,0 +1,62 @@
+# Anleitung für Patienten
+
+[Dokumentation](README.md) · [English](../en/patient-guide.md)
+
+So nutzen Patienten die Website. Sie ist standardmäßig deutsch; „DE | EN“ in der Kopfzeile wechselt
+auf Englisch. Jede Seite hat eine Hilfe: **F1** oder der **?**-Knopf in der Kopfzeile; alle Themen
+stehen auf der Seite „Hilfe“ (`/#/hilfe`).
+
+## Informationen finden
+
+Ohne Konto können Sie alles über Praxis, Leistungen, Sprechzeiten, Kontakt und Erstbesuch lesen und
+freie Termine sehen. Bei dringenden medizinischen Problemen außerhalb der Sprechzeiten rufen Sie den
+ärztlichen Bereitschaftsdienst 116117 an, im Notfall 112. Bitte senden Sie keine
+Gesundheitsinformationen per E-Mail.
+
+## Konto anlegen
+
+1. „Registrieren“: Name, Geburtsdatum, E-Mail-Adresse und ein Passwort (mindestens 8 Zeichen, nicht
+   zu gebräuchlich, nirgends sonst verwendet).
+2. Die E-Mail-Adresse mit dem zugeschickten Link bestätigen.
+3. Die Praxis prüft die Registrierung. Sie erhalten eine E-Mail, sobald sie freigegeben ist; bis
+   dahin können Sie sich anmelden und freie Zeiten ansehen.
+
+Hat die Praxis Sie selbst angelegt, kann sie eine Einladung per E-Mail schicken: Link öffnen,
+Passwort wählen, und das Konto ist sofort bereit.
+
+## Termin anfragen
+
+![Termin auswählen](../images/de/booking.png)
+
+1. „Termin vereinbaren“: Terminart wählen, dann einen Tag und eine freie Uhrzeit. Buchbar sind Tage
+   ab morgen.
+2. Auswahl prüfen und die Anfrage senden.
+3. Die Anfrage ist noch kein Termin. Die Praxis bestätigt oder lehnt sie ab, und Sie erhalten eine
+   E-Mail; eine Bestätigung kommt mit einer Kalenderdatei.
+
+## Ihre Termine
+
+![Übersicht im Patientenbereich](../images/de/dashboard.png)
+
+- **Übersicht** zeigt den nächsten Termin oder die offene Anfrage und was als Nächstes zu tun ist.
+  Tippen Sie auf einen Status wie „Termin angefragt“, um zu sehen, was er bedeutet.
+- **Meine Termine** listet alle Termine. Öffnen Sie einen, um ihn in Ihren Kalender einzutragen,
+  abzusagen oder zu verschieben. Beim Verschieben wird die alte Zeit frei; die neue Zeit ist eine
+  Anfrage, bis die Praxis sie bestätigt.
+- Online-Änderungen sind bis zum Vortag möglich; am Tag selbst rufen Sie bitte an.
+
+![Hilfe-Panel](../images/de/help.png)
+
+## Profil und Einstellungen
+
+- **Profil**: Telefonnummer und Adresse ändern. Name und Geburtsdatum ändert die Praxis.
+- **Einstellungen**: Sprache (auch für E-Mails und Kalenderdateien), Anzeige und
+  Erinnerungs-E-Mails.
+- Neues Passwort: „Passwort vergessen“ auf der Anmeldeseite.
+- Eine Kopie Ihrer Daten oder die Löschung Ihres Kontos: Bitte wenden Sie sich an die Praxis.
+
+## Datenschutz
+
+Die Website speichert nur, was für Termine nötig ist. Einige Einstellungen bleiben in Ihrem Browser
+(Sprache, Anzeige, Anmeldesitzung); die Seite „Cookies & Speicher“ listet sie auf. Termine werden nie
+im Browser gespeichert.

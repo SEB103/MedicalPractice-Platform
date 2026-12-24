@@ -1,44 +1,35 @@
-# Medical Practice Platform — Quasar demo and Django development baseline
+# MedicalPractice Platform
 
-**Status: working MVP (patient registration, booking, practice admin, website content) with CI tests, plus a static demo on GitHub Pages. Not a production medical application.**
+The website of **one** medical practice: practice information, online appointment requests for
+approved patients and an administration for the practice team.
+Django, Django REST Framework, Wagtail and PostgreSQL on the server; Vue 3, Quasar and TypeScript in
+the browser, connected through the versioned REST API `/api/v1/`.
 
-This repository is intended to become a reusable, open-source, **single-practice** web platform:
-- Backend: Python, Django, Django REST Framework, Wagtail, PostgreSQL.
-- Frontend: Vue 3 + Quasar CLI (Vite) + TypeScript, independently consuming REST/JSON.
-- API: planned versioned `/api/v1/` with OpenAPI contract.
-- Tests: Django/pytest, Quasar/Vitest, Playwright later; GitHub CI/CD grows with implementation.
-- Demo: entirely fictional people and content; **not for real patient/health data before security, legal and operational review**.
+**Documentation:** [English](docs/en/README.md) · [Deutsch](docs/de/README.md)
 
-The product repository is **independent from AI tools**. It builds, tests and deploys without Claude Code. Claude Code workspace is a separate GitHub repository, locally checked out one directory above as `../`.
+| | |
+|---|---|
+| What it does, roles, workflows | [Overview](docs/en/overview.md) · [Überblick](docs/de/overview.md) |
+| For the practice team | [Practice guide](docs/en/practice-guide.md) · [Handbuch für die Praxis](docs/de/practice-guide.md) |
+| For patients | [Patient guide](docs/en/patient-guide.md) · [Anleitung für Patienten](docs/de/patient-guide.md) |
+| For developers | [Architecture](docs/en/architecture.md) · [Architektur](docs/de/architecture.md) |
+| Server operation | [Operations](docs/en/operations.md) · [Betrieb](docs/de/operations.md), [`deployment/README.md`](deployment/README.md) |
+| Languages and texts | [Translations](docs/en/translations.md) · [Übersetzungen](docs/de/translations.md) |
 
-## Already cloned this repository from GitHub?
+**Status:** working application with tests and CI, plus a static demo on
+[GitHub Pages](docs/GITHUB_PAGES.md). It is not certified medical software. Before patients use it,
+the practice needs a data protection review (DSGVO), data processing agreements and reviewed legal
+texts. All people and data in this repository are fictional; never put real patient data into
+source, tests, demos or screenshots.
 
-Copy the **contents** of the scaffold archive's `MedicalPractice-Platform/` directory
-into your existing `project/` checkout. Keep the existing `.git/` directory and
-GitHub-generated `LICENSE`; do not initialize a new Git repository. Review staged
-files before committing. See `docs/REPOSITORY_POLICY.md`.
-
-## Starting from this scaffold
-
-1. Establish your two GitHub repositories independently; do not use Git submodules.
-2. Extend the initial Django/DRF/Wagtail backend under `backend/`; see `backend/README.md`. Docker images install the hashed lock file `backend/requirements.lock`.
-3. Develop the existing Quasar frontend under `frontend/` using Quasar CLI and TypeScript; keep its package lockfile.
-4. Use the existing local PostgreSQL Compose service and backend tests; extend the API contract and test fixtures as features are implemented.
-5. Do not enable production deployment until security, DSGVO, backup and authorization reviews have passed. The server stack (Docker Compose with Caddy, backups, release workflow) is described in `deployment/README.md`.
-
-CI validates the scaffold, builds and tests Quasar, and runs Django/DRF/Wagtail tests against PostgreSQL. See `backend/README.md` and `docs/GITHUB_PAGES.md`.
-
-## Repository convention
-
-`backend/`, `frontend/`, `.github/`, `deployment/`, `packaging/`, `docs/`, `tests/` belong to this repo. `.claude`, local AI tickets/generated docs, database and secrets never do. See `.gitignore` and `docs/REPOSITORY_POLICY.md`.
-
-## Versioning
-
-`packaging/product.json` is planned as the single source of **product** version `0.0.1`. API version `/api/v1/` is independent. The application may be released only when real builds and tests have been implemented and verified; the scaffold version is not a release.
+This repository builds, tests and deploys on its own; AI tooling lives in a separate repository and
+is never part of it ([`docs/REPOSITORY_POLICY.md`](docs/REPOSITORY_POLICY.md)). The product version is
+kept in `packaging/product.json`; the API version `/api/v1/` is independent. Changes are listed in
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 
-Starter template is distributed under MIT for reusability. Reassess license dependencies and policies before distributing full Wagtail/Quasar application; do not copy ReqDeck GPL project code into it.
+MIT. Reassess the licenses of dependencies before distributing the full application.
 
 ## Run locally from VS Code (one click)
 
@@ -60,6 +51,10 @@ entry in the dropdown at the top and press ▶:
 **Practice admin notifications:** open `/cms/` → "Neuigkeiten" → "Desktop-Benachrichtigungen aktivieren" to get Windows pop-ups for new requests, cancellations and registrations while the admin is open. In Chrome or Edge, "Als App installieren" on the same page (or the install icon in the address bar) installs the admin as its own window with the number of open tasks on its taskbar icon.
 
 **Staff two-factor login:** the first admin login asks to scan a QR code with an authenticator app and shows ten backup codes; later logins ask for the 6-digit code. For local development only you may start Django with `STAFF_2FA_REQUIRED=0` (together with `DJANGO_DEBUG=1`) to skip it.
+
+**Documentation:** `npm run docs:links` checks the relative links and images of all Markdown files (CI
+does the same). `npm run docs:screenshots` renews the pictures in `docs/images/` from the fictional e2e data
+(needs the same PostgreSQL and Mailpit as the browser tests).
 
 **Browser tests (Playwright):** with PostgreSQL and Mailpit running (step 3 or
 `docker compose -f deployment/compose.dev.yml up -d`) run `npx playwright install chromium` once in `e2e/`, then
