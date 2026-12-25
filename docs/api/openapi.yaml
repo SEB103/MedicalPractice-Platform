@@ -682,7 +682,9 @@ components:
           title: Bis
         reason:
           type: string
-          title: Hinweis
+          title: Text für die Website
+          description: Für alle Besucher sichtbar, z. B. „Praxisurlaub“. Leer lassen,
+            um nur die Tage zu zeigen.
           maxLength: 120
       required:
       - end_date

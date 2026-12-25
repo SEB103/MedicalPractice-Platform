@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- Closures have two texts: "Text für die Website" (public) and the new "Interne Notiz" (team only, shown in the admin calendar). The old note was public without saying so; the migration moves existing notes to the internal field and clears the public one, so the practice enters public texts again where wanted.
+- The admin calendar, appointment list and admin title are fully English for staff who chose English.
 - Go-live: `deployment/go-live.sh` checks legal pages, practice names and server settings; until `SITE_PUBLIC=1` search engines are kept out (`X-Robots-Tag`), afterwards the Praxisleitung sees a red warning if something becomes incomplete. The server still starts with unfinished texts. Links from the admin and login page to the legal pages work again (they lacked `#`).
 - A real practice website never shows texts of the fictional demo practice: interface texts are neutral, blocks without content are hidden, and the setup checklist asks for the names of the practice and the doctor and for the website texts. Weekday names follow the language.
 - Patients can be unblocked, and a declined registration can be reopened. Blocking asks whether future appointments should be cancelled.

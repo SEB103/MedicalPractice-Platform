@@ -439,7 +439,10 @@ export interface components {
              * Format: date
              */
             end_date: string;
-            /** Hinweis */
+            /**
+             * Text für die Website
+             * @description Für alle Besucher sichtbar, z. B. „Praxisurlaub“. Leer lassen, um nur die Tage zu zeigen.
+             */
             reason?: string;
         };
         EmailVerification: {

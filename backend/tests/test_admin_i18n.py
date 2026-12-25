@@ -2,7 +2,7 @@
 
 import gettext
 import re
-from datetime import date
+from datetime import date, time, timedelta
 from pathlib import Path
 
 import pytest
@@ -10,9 +10,13 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.roles import EMPFANG
+from appointments import services as booking
+from appointments.availability import local_dt
 from patients import services as patients
+from practice.models import Closure, Service, WeeklyWindow
 from texts.management.commands.compile_translations import read_po
 
 BACKEND = Path(settings.BASE_DIR)
@@ -94,3 +98,43 @@ def test_admin_english_for_staff_preference(client, reception):
     html = client.get(reverse("patients:index")).content.decode()
     assert "Last name" in html and "Created by the practice" in html
     assert "Nachname" not in html
+
+
+GERMAN = re.compile(r"[äöüß]|\b(Anfrage|Geschlossen|frei|Zeit blockiert|Verwaltung|Termine?|Uhr|Heute|Hinweis|Notiz|Praxisleitung)\b")
+
+
+def test_english_admin_has_no_german_calendar_labels(client, reception):
+    """Calendar, lists and title in English; only names and texts typed by the practice stay as they are."""
+    from wagtail.users.models import UserProfile
+
+    UserProfile.objects.update_or_create(user=reception, defaults={"preferred_language": "en"})
+    service = Service.objects.create(title="Consultation", duration_minutes=30)
+    monday = timezone.localdate() + timedelta(days=14 - timezone.localdate().weekday())
+    for weekday in range(5):
+        WeeklyWindow.objects.create(weekday=weekday, start=time(9), end=time(12))
+    person = patients.register_from_website(
+        email="max@example.invalid", password="Demo-Passwort-2026!", first_name="Max", last_name="Mustermann",
+        birth_date=date(1980, 5, 17),
+    )
+    booking.request_appointment(patients.approve(person, by=None), service, local_dt(monday, time(9)))
+    booking.block_time(local_dt(monday, time(10)), local_dt(monday, time(11)), by=reception)
+    Closure.objects.create(start_date=monday + timedelta(days=1), end_date=monday + timedelta(days=1))
+    client.force_login(reception)
+
+    def visible(url):
+        html = client.get(url).content.decode()
+        html = re.sub(r"(?s)<(script|style|template)\b.*?</\1>|<!--.*?-->", " ", html)
+        labels = " ".join(re.findall(r'(?:title|aria-label|placeholder)="([^"]*)"', html))
+        return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html) + labels)
+
+    calendar = visible(f"{reverse('appointments_calendar')}?week={monday.isoformat()}")
+    for label in ("Request · Mustermann, Max", "Time blocked", "free", "Closed"):
+        assert label in calendar
+    urls = [
+        f"{reverse('appointments_calendar')}?week={monday.isoformat()}", reverse("appointments:index"),
+        reverse("wagtailadmin_home"), reverse("closure:index"), reverse("closure:add"),
+        reverse("appointments_day_list", args=[monday.isoformat()]),
+    ]
+    found = {url: GERMAN.search(visible(url)) for url in urls}
+    assert {url: hit.group() for url, hit in found.items() if hit} == {}
+    assert "· Administration" in visible(reverse("wagtailadmin_home"))

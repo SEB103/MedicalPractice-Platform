@@ -32,7 +32,8 @@ Die Startseite zeigt „Einrichtung der Praxis“, bis alle Schritte erledigt si
 3. **Website**: Startseite und „Über mich“. Leere Felder und Texte in eckigen Klammern bleiben auf
    der Website verborgen.
 4. **Sprechzeiten**: die regelmäßigen Zeiten der Woche; bei Bedarf Schließzeiten und abweichende
-   Sprechzeiten („Praxis-Einstellungen“).
+   Sprechzeiten („Praxis-Einstellungen“). Bei Schließzeiten lesen alle Besucher den „Text für die
+   Website“; private Gründe gehören in „Interne Notiz“.
 5. **Terminarten**: mindestens eine buchbare Terminart mit ihrer Dauer.
 6. **Rechtliche Seiten**: jeden Platzhalter „[… ergänzen]“ ersetzen, die Texte prüfen lassen und
    „Von der Praxis geprüft am“ eintragen. Ohne das zeigt die Website Entwürfe und wird nicht
