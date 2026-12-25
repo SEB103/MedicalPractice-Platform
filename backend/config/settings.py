@@ -212,7 +212,7 @@ SITE_PUBLIC = os.getenv("SITE_PUBLIC", "0") == "1"
 
 # Shown in the admin title, sidebar and login page.
 PRACTICE_NAME = os.getenv("PRACTICE_NAME", "Praxis Linden")
-WAGTAIL_SITE_NAME = f"{PRACTICE_NAME} · Verwaltung"
+WAGTAIL_SITE_NAME = PRACTICE_NAME  # the admin title adds a translated "Administration" (practice_admin_name)
 WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL", "http://localhost:8000")
 WAGTAILDOCS_EXTENSIONS = ["pdf", "docx", "txt", "odt"]
 # Privacy: the admin must not contact third parties. Without these, every admin page sends a hash of

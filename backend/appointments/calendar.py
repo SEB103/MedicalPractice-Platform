@@ -87,7 +87,7 @@ def _appointment_block(appointment: Appointment) -> Block:
         label = f"{patient.last_name}, {patient.first_name}" if patient else "—"
         kind = "requested" if appointment.status == Appointment.Status.REQUESTED else "confirmed"
         if kind == "requested":
-            label = f"Anfrage · {label}"
+            label = f"{_('Request')} · {label}"
     return Block(
         kind=kind,
         start=appointment.start,
@@ -117,7 +117,7 @@ def _free_blocks(day: date, windows, busy, shortest: timedelta | None, now: date
                         kind="free",
                         start=cursor,
                         end=gap_end,
-                        label="frei",
+                        label=_("free"),
                         url=f"{add_url}?{urlencode({'start': local.strftime('%Y-%m-%dT%H:%M')})}",
                     )
                 )
@@ -125,6 +125,11 @@ def _free_blocks(day: date, windows, busy, shortest: timedelta | None, now: date
             if cursor >= limit:
                 break
     return blocks
+
+
+def _closed_label(closure: Closure) -> str:
+    note = closure.internal_note or closure.reason
+    return f"{_('Closed')} · {note}" if note else str(_("Closed"))
 
 
 def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> Week:
@@ -159,7 +164,7 @@ def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> W
                     Block("window", local_dt(day, s), local_dt(day, e), _("Consultation time"), None) for s, e in windows
                 ],
                 blocks=[_appointment_block(a) for a in todays] + _free_blocks(day, windows, busy, shortest, now),
-                closed=(f"Geschlossen · {closure.reason}" if closure.reason else "Geschlossen") if closure else None,
+                closed=_closed_label(closure) if closure else None,
             )
         )
 

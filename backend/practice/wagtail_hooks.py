@@ -31,8 +31,8 @@ class ClosureViewSet(ModelViewSet):
     model = Closure
     icon = "warning"
     menu_label = _("Closures & holidays")
-    form_fields = ["start_date", "end_date", "reason"]
-    list_display = ["start_date", "end_date", "reason"]
+    form_fields = ["start_date", "end_date", "reason", "internal_note"]
+    list_display = ["start_date", "end_date", "reason", "internal_note"]
 
 
 class SpecialHoursViewSet(ModelViewSet):

@@ -57,7 +57,7 @@ def detail_url(appointment: Appointment) -> str:
 
 def patient_name(appointment: Appointment) -> str:
     patient = appointment.patient
-    return f"{patient.last_name}, {patient.first_name}" if patient else "— (Zeit blockiert)"
+    return f"{patient.last_name}, {patient.first_name}" if patient else f"— ({_('Time blocked')})"
 
 
 class AppointmentFilterSet(WagtailFilterSet):

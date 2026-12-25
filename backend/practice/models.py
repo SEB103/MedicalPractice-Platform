@@ -96,11 +96,19 @@ class WeeklyWindow(models.Model):
 
 
 class Closure(models.Model):
-    """Closed day(s): holidays, vacation, absences."""
+    """Closed day(s): holidays, vacation, absences. ``reason`` is public, ``internal_note`` never leaves the admin."""
 
     start_date = models.DateField(_("From"))
     end_date = models.DateField(_("Until"))
-    reason = models.CharField(_("Note"), max_length=120, blank=True)
+    reason = models.CharField(
+        _("Text for the website"),
+        max_length=120,
+        blank=True,
+        help_text=_("Visible to every visitor, e.g. “Practice holiday”. Leave empty to show only the dates."),
+    )
+    internal_note = models.CharField(
+        _("Internal note"), max_length=120, blank=True, help_text=_("Only visible to the practice team.")
+    )
 
     class Meta:
         verbose_name = _("Closure")
@@ -112,7 +120,7 @@ class Closure(models.Model):
             raise ValidationError(_("The end date must not be before the start date."))
 
     def __str__(self):
-        return f"{self.start_date}–{self.end_date} {self.reason}".strip()
+        return f"{self.start_date}–{self.end_date} {self.internal_note or self.reason}".strip()
 
 
 class SpecialHours(models.Model):

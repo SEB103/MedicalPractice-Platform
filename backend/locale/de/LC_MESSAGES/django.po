@@ -1221,3 +1221,21 @@ msgstr "%(n)s zukünftige Termine und Anfragen absagen; der Patient erhält die 
 
 msgid "There are no future appointments."
 msgstr "Es gibt keine zukünftigen Termine."
+
+msgid "Text for the website"
+msgstr "Text für die Website"
+
+msgid "Visible to every visitor, e.g. “Practice holiday”. Leave empty to show only the dates."
+msgstr "Für alle Besucher sichtbar, z. B. „Praxisurlaub“. Leer lassen, um nur die Tage zu zeigen."
+
+msgid "Internal note"
+msgstr "Interne Notiz"
+
+msgid "Only visible to the practice team."
+msgstr "Nur für das Praxisteam sichtbar."
+
+msgid "Closed"
+msgstr "Geschlossen"
+
+msgid "free"
+msgstr "frei"

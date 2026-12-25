@@ -30,7 +30,8 @@ The home page shows "Einrichtung der Praxis" until every step is done:
 3. **Website**: home page and "Über mich". Empty fields and texts in square brackets stay hidden on
    the website.
 4. **Consultation times**: regular weekly times; add closures and special times when needed
-   ("Praxis-Einstellungen").
+   ("Praxis-Einstellungen"). For closures every visitor can read "Text für die Website"; private
+   reasons belong in "Interne Notiz".
 5. **Appointment types**: at least one bookable type with its duration.
 6. **Legal pages**: replace every placeholder "[… ergänzen]", have the texts reviewed and enter
    "Von der Praxis geprüft am". Without this the website shows drafts and is not opened to
