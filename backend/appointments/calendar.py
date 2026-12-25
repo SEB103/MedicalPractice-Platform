@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 from practice.models import Closure, Service
 
-from .availability import local_dt, windows_for
+from .availability import ScheduleData, local_dt
 from .models import ACTIVE_STATUSES, Appointment
 
 DEFAULT_HOURS = (8, 18)
@@ -139,6 +139,7 @@ def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> W
     )
     durations = Service.objects.filter(is_active=True).values_list("duration_minutes", flat=True)
     shortest = timedelta(minutes=min(durations)) if can_add and durations else None
+    schedule = ScheduleData.load(monday, week_end - timedelta(days=1))
     closures = list(Closure.objects.filter(start_date__lt=week_end, end_date__gte=monday))
 
     days = []
@@ -146,7 +147,7 @@ def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> W
         day = monday + timedelta(days=offset)
         start, end = local_dt(day, time.min), local_dt(day + timedelta(days=1), time.min)
         todays = [a for a in appointments if start <= a.start < end]
-        windows = windows_for(day)
+        windows = schedule.windows(day)
         closure = next((c for c in closures if c.start_date <= day <= c.end_date), None)
         if offset >= 5 and not windows and not todays:
             continue

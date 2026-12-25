@@ -101,6 +101,16 @@ DATABASES = {
     }
 }
 
+# Shared by all gunicorn processes, so request limits are counted once per server and not once per
+# process. The table is created by migration accounts.0006; expired rows are purged every night.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        "OPTIONS": {"MAX_ENTRIES": 10_000},
+    }
+}
+
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = ["accounts.backends.ThrottledModelBackend"]
 
@@ -137,7 +147,12 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "config.api_errors.api_exception_handler",
-    "DEFAULT_THROTTLE_RATES": {"auth": os.getenv("API_AUTH_THROTTLE_RATE", "10/min")},
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": os.getenv("API_AUTH_THROTTLE_RATE", "10/min"),
+        "availability": os.getenv("API_AVAILABILITY_THROTTLE_RATE", "60/min"),
+    },
+    # Same source for the client address as the login limits (never a header the client can invent).
+    "NUM_PROXIES": TRUSTED_PROXY_COUNT,
 }
 SPECTACULAR_SETTINGS = {
     "TITLE": "MedicalPractice API",

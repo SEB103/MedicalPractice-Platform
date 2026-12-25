@@ -30,5 +30,5 @@ for `/api`). A mobile app is not planned yet.
   only registrations that were never approved are deleted.
 
 ## Consequences
-The rate limiter uses the default cache (per process); production needs a shared cache. Token auth for a
+The rate limiter uses the default cache, a database table shared by all server processes (`django_cache`). Token auth for a
 future mobile app requires a new ADR.

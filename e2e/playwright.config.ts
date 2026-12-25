@@ -16,6 +16,7 @@ const djangoEnv = {
   EMAIL_PORT: process.env.EMAIL_PORT ?? '1025',
   FRONTEND_BASE_URL: FRONTEND,
   API_AUTH_THROTTLE_RATE: '1000/min',
+  API_AVAILABILITY_THROTTLE_RATE: '1000/min',
 } as Record<string, string>
 
 export default defineConfig({

@@ -959,10 +959,10 @@ export interface operations {
     availability_retrieve: {
         parameters: {
             query: {
-                /** @description YYYY-MM-DD, default: tomorrow */
+                /** @description Default: tomorrow (earlier dates count as tomorrow) */
                 from?: string;
                 service: number;
-                /** @description YYYY-MM-DD, default: end of booking horizon */
+                /** @description Default and maximum: end of booking horizon */
                 to?: string;
             };
             header?: never;
