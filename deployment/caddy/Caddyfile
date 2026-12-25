@@ -30,8 +30,14 @@
 		?Strict-Transport-Security "max-age={$HSTS_SECONDS:3600}"
 	}
 
+	# Search engines stay out until the practice is ready (deployment/go-live.sh, then SITE_PUBLIC=1).
+	@not_public expression `"{$SITE_PUBLIC:0}" != "1"`
+	header @not_public X-Robots-Tag "noindex, nofollow"
+
 	@django path /api/* /cms /cms/* /cms-app/* /documents/* /django-admin/*
 	handle @django {
+		# Never in a search engine: administration, API and documents.
+		header X-Robots-Tag "noindex, nofollow"
 		# The admin (Wagtail) uses inline scripts and shows page previews in a frame of itself.
 		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
 		reverse_proxy django:8000

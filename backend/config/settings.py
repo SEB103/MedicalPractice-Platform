@@ -161,7 +161,7 @@ SPECTACULAR_SETTINGS = {
     "PREPROCESSING_HOOKS": ["config.api_schema.only_public_api"],
 }
 
-# Links in e-mails point to the Quasar frontend (hash routing).
+# Links in e-mails and in the admin point to the Quasar website (config/site.py).
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:9000").rstrip("/")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "praxis@example.invalid")
 if DEBUG and not os.getenv("EMAIL_HOST"):
@@ -206,6 +206,9 @@ LOGGING = {
     "loggers": {"django.request": {"level": "WARNING", "propagate": True}},
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# 1 only after deployment/go-live.sh succeeded: Caddy then lets search engines index the website.
+SITE_PUBLIC = os.getenv("SITE_PUBLIC", "0") == "1"
 
 # Shown in the admin title, sidebar and login page.
 PRACTICE_NAME = os.getenv("PRACTICE_NAME", "Praxis Linden")

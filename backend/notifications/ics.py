@@ -12,6 +12,7 @@ from django.conf import settings
 
 from appointments.models import Appointment
 from cms.models import PracticeContact
+from config.site import site_url
 from texts.catalog import t
 
 Method = Literal["PUBLISH", "CANCEL"]
@@ -70,7 +71,7 @@ def _utc(moment: datetime) -> str:
 
 def calendar_file(appointment: Appointment, *, method: Method, now: datetime, language: str) -> str:
     contact = PracticeContact.load()
-    description = t("calendar.appointments", language, url=f"{settings.FRONTEND_BASE_URL}/#/patient/appointments")
+    description = t("calendar.appointments", language, url=site_url("/patient/appointments"))
     if contact.phone:
         description = t("calendar.phone", language, phone=contact.phone) + "\n" + description
     lines = [

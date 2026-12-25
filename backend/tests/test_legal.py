@@ -8,16 +8,17 @@ from django.contrib.auth.models import Group
 from django.urls import reverse
 from django.utils import timezone
 
-from accounts.roles import EMPFANG
+from accounts.roles import EMPFANG, PRAXISLEITUNG
 from appointments import services as booking
 from appointments.availability import local_dt
-from cms.checks import legal_pages_reviewed
+from cms.checks import legal_pages_reviewed, practice_names_entered
 from cms.legal_templates import TEMPLATES
 from cms.models import LegalPage
 from patients import invitations, retention
 from patients import services as patients
 from patients.models import Patient
 from practice.models import Service, WeeklyWindow
+from texts.models import Text
 
 pytestmark = pytest.mark.django_db
 PASSWORD = "Demo-Passwort-2026!"
@@ -126,7 +127,49 @@ def test_purge_keeps_registration_with_appointment_history():
     assert Patient.objects.filter(pk=patient.pk).exists()
 
 
-def test_admin_login_links_to_legal_pages(client, settings):
+def test_admin_legal_links_use_hash_route(client, settings):
     body = client.get(reverse("wagtailadmin_login")).content.decode()
     for path in ("/impressum", "/datenschutz", "/rechtliches"):
-        assert f'href="{settings.FRONTEND_BASE_URL}{path}"' in body
+        assert f'href="{settings.FRONTEND_BASE_URL}/#{path}"' in body
+    lead = get_user_model().objects.create_user("dr.linden@example.invalid", PASSWORD)
+    lead.groups.add(Group.objects.get(name=PRAXISLEITUNG))
+    client.force_login(lead)
+    assert f"{settings.FRONTEND_BASE_URL}/#/rechtliches" in client.get(reverse("wagtailadmin_home")).content.decode()
+
+
+def _finish_go_live():
+    LegalPage.objects.update(
+        reviewed_at=date(2026, 12, 22), sections=[("section", {"heading": "Anbieter", "text": "Beispielweg 1"})]
+    )
+    for text in Text.objects.filter(key__in=("brand.name", "brand.doctor_name"), language="de"):
+        text.value, text.edited_by_practice = "Praxis am Park", True
+        text.save()
+
+
+def test_unreviewed_legal_pages_banner_when_public(client, settings):
+    lead, reception = (get_user_model().objects.create_user(f"{n}@example.invalid", PASSWORD) for n in ("lead", "empfang"))
+    lead.groups.add(Group.objects.get(name=PRAXISLEITUNG))
+    reception.groups.add(Group.objects.get(name=EMPFANG))
+
+    def banner(user):
+        client.force_login(user)
+        return 'data-testid="go-live-warning"' in client.get(reverse("wagtailadmin_home")).content.decode()
+
+    settings.PRACTICE_NAME = "Praxis am Park"
+    settings.SITE_PUBLIC = False
+    assert not banner(lead)
+    settings.SITE_PUBLIC = True
+    assert banner(lead) and not banner(reception)
+    _finish_go_live()
+    assert not banner(lead)
+
+
+def test_deploy_check_requires_real_practice_names(settings):
+    _finish_go_live()
+    settings.PRACTICE_NAME = "Praxis am Park"
+    assert practice_names_entered() == []
+    settings.PRACTICE_NAME = "Praxis Beispiel"  # value of .env.prod.example
+    assert [e.id for e in practice_names_entered()] == ["cms.E003"]
+    settings.PRACTICE_NAME = "Praxis am Park"
+    Text.objects.filter(key="brand.name").update(edited_by_practice=False)
+    assert [e.id for e in practice_names_entered()] == ["cms.E004"]

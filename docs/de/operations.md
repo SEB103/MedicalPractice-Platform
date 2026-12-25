@@ -9,8 +9,8 @@ Für die technische Administration. Die genauen Befehle stehen in
 
 - Datenschutz-Folgenabschätzung und Verzeichnis der Verarbeitungstätigkeiten (DSGVO).
 - Verträge zur Auftragsverarbeitung (AVV) mit Hosting- und Mail-Anbieter.
-- Rechtliche Seiten vervollständigt und in der Verwaltung als geprüft markiert; bis dahin verweigert
-  `manage.py check --deploy` den Produktivstart.
+- Rechtliche Seiten vervollständigt und in der Verwaltung als geprüft markiert; bis dahin
+  meldet `deployment/go-live.sh` „NOT READY“ und Suchmaschinen bleiben ausgesperrt (`SITE_PUBLIC=0`).
 - Eine verschlüsselte Kopie der Sicherungen außerhalb des Servers und eine getestete
   Wiederherstellung.
 - Die Aufbewahrungsfrist für vergangene Termine nach rechtlicher Prüfung festgelegt (leer = behalten).
@@ -28,8 +28,18 @@ Ein Server mit Docker Compose, eine Domain und die Ports 80 und 443. Kurz gefass
    Zwei-Faktor-Anmeldung ein.
 4. Nach einigen Tagen mit funktionierendem HTTPS `DJANGO_HSTS_SECONDS` erhöhen.
 
+Der Server startet auch mit unfertigen Texten, denn die Praxis füllt sie in der Verwaltung aus.
 Danach arbeitet die Praxis „Einrichtung der Praxis“ auf der Startseite der Verwaltung ab (siehe
 [Handbuch für die Praxis](practice-guide.md)).
+
+## Freigabe für Patienten
+
+1. Alle Punkte der „Einrichtung der Praxis“ sind erledigt, `PRACTICE_NAME` enthält den echten Namen.
+2. `sh deployment/go-live.sh` prüft das und endet mit „READY“.
+3. `SITE_PUBLIC=1` setzen und neu starten: erst jetzt dürfen Suchmaschinen die Website aufnehmen.
+
+Wird später ein rechtlicher Text wieder unvollständig, läuft die Website weiter; die Praxisleitung
+sieht auf der Startseite der Verwaltung eine rote Warnung.
 
 ## Was von selbst läuft
 

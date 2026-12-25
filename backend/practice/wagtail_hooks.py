@@ -1,10 +1,13 @@
+from django.conf import settings
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from wagtail import hooks
 from wagtail.admin.viewsets.model import ModelViewSet, ModelViewSetGroup
 
-from .admin_setup import SetupPanel, is_practice_lead, setup_checklist
+from cms.checks import go_live_problems
+
+from .admin_setup import GoLiveWarning, SetupPanel, is_practice_lead, setup_checklist
 from .models import Closure, Service, SpecialHours, WeeklyWindow
 
 
@@ -65,3 +68,5 @@ def add_setup_panel(request, panels):
     items = setup_checklist()
     if not all(item.done for item in items):
         panels.insert(0, SetupPanel(items))
+    if settings.SITE_PUBLIC and (problems := go_live_problems()):
+        panels.insert(0, GoLiveWarning(problems))

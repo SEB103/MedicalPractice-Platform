@@ -17,3 +17,6 @@
 .mp-setup { list-style: none; padding: 0; }
 .mp-setup__item { margin: 0.35rem 0; }
 .mp-setup__item--done { color: var(--w-color-text-meta, #555); }
+.mp-warning { border: 2px solid var(--w-color-critical-200, #b3261e); border-radius: 0.5rem; padding: 1rem 1.25rem; }
+.mp-warning h2 { margin-top: 0; }
+.mp-warning ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 0; }

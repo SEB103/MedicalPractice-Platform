@@ -50,6 +50,17 @@ jobs:
           $COMPOSE ps
       - name: Smoke test
         run: sh deployment/smoke.sh https://localhost:8443 -k
+      - name: Go-live check refuses an unfinished practice
+        run: |
+          if sh deployment/go-live.sh > go-live.log 2>&1; then cat go-live.log; exit 1; fi
+          cat go-live.log
+          grep -q "cms.E001" go-live.log && grep -q "cms.E003" go-live.log && grep -q "NOT READY" go-live.log
+      - name: Public website is open for search engines
+        run: |
+          SITE_PUBLIC=1 $COMPOSE up -d --no-deps caddy
+          sleep 5
+          SITE_PUBLIC=1 sh deployment/smoke.sh https://localhost:8443 -k
+          $COMPOSE up -d --no-deps caddy
       - name: Backup and restore into a new database
         run: |
           $COMPOSE exec -T backup sh /scripts/backup.sh once

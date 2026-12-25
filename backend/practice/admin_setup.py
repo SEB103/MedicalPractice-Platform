@@ -43,7 +43,7 @@ class SetupItem:
         return str(LABELS[self.key])
 
 
-def _name_done() -> bool:
+def names_entered() -> bool:
     keys = ("brand.name", "brand.doctor_name")
     edited = Text.objects.filter(key__in=keys, language=settings.DEFAULT_SITE_LANGUAGE, edited_by_practice=True)
     return edited.count() == len(keys)
@@ -82,7 +82,7 @@ def setup_checklist() -> list[SetupItem]:
     users = reverse("wagtailusers_users:index")
     names = f"{reverse('texts:index')}?section=brand&language={settings.DEFAULT_SITE_LANGUAGE}"
     return [
-        SetupItem("name", _name_done(), names),
+        SetupItem("name", names_entered(), names),
         SetupItem("practice", _practice_data_done(), reverse("wagtailsettings:edit", args=["cms", "practicecontact"])),
         SetupItem("website", _website_done(), reverse("wagtailsettings:edit", args=["cms", "sitecontent"])),
         SetupItem("hours", WeeklyWindow.objects.exists(), reverse("weeklywindow:index")),
@@ -109,3 +109,17 @@ class SetupPanel(Component):
 
     def get_context_data(self, parent_context):
         return {"items": self.items, "open_count": sum(not item.done for item in self.items)}
+
+
+class GoLiveWarning(Component):
+    """Red home page notice: the website is public although a go-live check fails."""
+
+    name = "go_live_warning"
+    order = 1
+    template_name = "practice/admin/go_live_warning.html"
+
+    def __init__(self, problems: list[str]):
+        self.problems = problems
+
+    def get_context_data(self, parent_context):
+        return {"problems": self.problems}

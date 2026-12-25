@@ -1,0 +1,5 @@
+{% load i18n %}<section class="mp-warning w-mb-8" role="alert" aria-labelledby="mp-go-live-title" data-testid="go-live-warning">
+    <h2 id="mp-go-live-title">{% translate "The website is public but not finished" %}</h2>
+    <p>{% translate "Please complete these points or ask the technical administrator to set SITE_PUBLIC=0." %}</p>
+    <ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+</section>

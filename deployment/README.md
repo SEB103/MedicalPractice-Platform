@@ -10,6 +10,7 @@ PostgreSQL and a nightly backup (ADR 0005). Files in this folder:
 | `.env.prod.example` | All server settings with placeholders. Copy to `.env.prod` on the server; never commit it. |
 | `caddy/` | Caddy image with the built website, security headers and the access-log filter. |
 | `backup/backup.sh`, `backup/restore.sh` | Nightly backup; restore into a new database. |
+| `go-live.sh` | Checks whether the practice is ready for patients and search engines; changes nothing. |
 | `backup/test-backup.sh` | Test of the backup script in a throw-away container (runs in CI). |
 | `smoke.sh` | Checks a running stack (health, headers, hidden admin, cookies). |
 
@@ -46,7 +47,10 @@ Commands run from the repository root on the server; `C` stands for
 5. `$C up -d`, then `sh deployment/smoke.sh https://<domain>`.
 6. `$C exec django python manage.py createsuperuser` for the technical administrator, then create
    the practice accounts in the admin. Every staff member sets up two-factor login at first sign-in.
-7. Raise `DJANGO_HSTS_SECONDS` to `31536000` once HTTPS has worked for a few days, then `$C up -d`.
+7. When the practice has finished its setup: `sh deployment/go-live.sh`. It reports unreviewed legal pages
+   and missing names; on "READY" set `SITE_PUBLIC=1`, `$C up -d` and
+   `SITE_PUBLIC=1 sh deployment/smoke.sh https://<domain>`. Until then Caddy sends `X-Robots-Tag: noindex`.
+8. Raise `DJANGO_HSTS_SECONDS` to `31536000` once HTTPS has worked for a few days, then `$C up -d`.
 
 ## Updates and rollback
 

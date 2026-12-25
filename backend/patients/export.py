@@ -11,6 +11,8 @@ from django.utils import timezone, translation
 from wagtail.log_actions import registry
 from wagtail.models import ModelLogEntry
 
+from config.site import site_url
+
 from .models import Patient
 
 PERSONAL_FIELDS = [
@@ -98,6 +100,6 @@ def _patient_data(patient: Patient) -> dict:
         "verlauf": _history(patient, [a.pk for a in appointments]),
         "empfaenger_und_speicherdauer": (
             "Zwecke, Empfänger (z. B. Hosting- und E-Mail-Dienstleister) und Speicherdauer stehen in der "
-            f"Datenschutzerklärung der Website: {settings.FRONTEND_BASE_URL}/#/datenschutz"
+            f"Datenschutzerklärung der Website: {site_url('/datenschutz')}"
         ),
     }

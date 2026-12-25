@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
@@ -6,6 +5,8 @@ from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
+
+from config.site import site_url
 
 from .admin_branding import accent_css, admin_accent
 from .models import Appearance, FaqItem, LegalPage
@@ -50,7 +51,7 @@ def legal_menu_item():
     """Impressum, Datenschutz and licences of the website stay one click away for the team, too."""
     return MenuItem(
         _("Legal (website)"),
-        settings.FRONTEND_BASE_URL + "/rechtliches",
+        site_url("/rechtliches"),
         icon_name="doc-full",
         order=10000,
         attrs={"target": "_blank", "rel": "noopener"},
