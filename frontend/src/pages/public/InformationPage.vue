@@ -2,7 +2,6 @@
 import PageHeading from '../../components/PageHeading.vue'
 import FirstVisitCard from '../../components/FirstVisitCard.vue'
 import { patientInformation } from '../../mocks/patient-information'
-const faq = patientInformation.faq
 </script>
 <template>
   <q-page class="page-space">
@@ -27,8 +26,8 @@ const faq = patientInformation.faq
         />
         <q-btn flat no-caps to="/barrierefreiheit" :label="$t('legal.links.accessibility')" />
       </q-card>
-      <q-list bordered separator class="rounded-borders" role="presentation">
-        <q-expansion-item v-for="item in faq" :key="item.q" :label="item.q" header-class="q-py-md">
+      <q-list v-if="patientInformation.faq.length" bordered separator class="rounded-borders" role="presentation">
+        <q-expansion-item v-for="item in patientInformation.faq" :key="item.q" :label="item.q" header-class="q-py-md">
           <q-card>
             <q-card-section class="muted">{{ item.a }}</q-card-section>
           </q-card>

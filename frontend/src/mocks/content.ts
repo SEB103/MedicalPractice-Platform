@@ -281,3 +281,16 @@ export const contentByTheme: Record<PracticeTheme, PracticeContent> = contentFor
 export function setContentLanguage(lang: Language): void {
   Object.assign(contentByTheme, contentFor(lang))
 }
+/** No demo content (real API mode): everything comes from the CMS, empty parts hide their block. */
+export function clearContent(): void {
+  for (const theme of Object.keys(contentByTheme) as PracticeTheme[])
+    contentByTheme[theme] = {
+      theme,
+      hero: { lead: '', emphasis: '', eyebrow: '', note: '', image: null },
+      portrait: null,
+      gallery: [],
+      values: [],
+      about: [],
+      serviceDetails: [],
+    }
+}

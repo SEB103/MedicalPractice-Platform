@@ -6,6 +6,7 @@ disappears when every item is done.
 
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from django.urls import reverse
@@ -14,12 +15,15 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from wagtail.admin.ui.components import Component
 
 from accounts.roles import EMPFANG, PRAXISLEITUNG
-from cms.models import LegalPage, PracticeContact
+from cms.models import LegalPage, PracticeContact, SiteContent
+from texts.models import Text
 
 from .models import Service, WeeklyWindow
 
 LABELS = {
+    "name": _("Enter the names of the practice and the doctor"),
     "practice": _("Enter address, phone and e-mail of the practice"),
+    "website": _("Write the home page and the page about the doctor"),
     "hours": _("Enter consultation times"),
     "service": _("Make at least one appointment type bookable"),
     "legal": _("Complete and review the legal pages"),
@@ -37,6 +41,17 @@ class SetupItem:
     @property
     def label(self) -> str:
         return str(LABELS[self.key])
+
+
+def _name_done() -> bool:
+    keys = ("brand.name", "brand.doctor_name")
+    edited = Text.objects.filter(key__in=keys, language=settings.DEFAULT_SITE_LANGUAGE, edited_by_practice=True)
+    return edited.count() == len(keys)
+
+
+def _website_done() -> bool:
+    site = SiteContent.load()
+    return bool(site.hero_lead and site.intro and site.about)
 
 
 def _practice_data_done() -> bool:
@@ -65,8 +80,11 @@ def _two_factor_done() -> bool:
 
 def setup_checklist() -> list[SetupItem]:
     users = reverse("wagtailusers_users:index")
+    names = f"{reverse('texts:index')}?section=brand&language={settings.DEFAULT_SITE_LANGUAGE}"
     return [
+        SetupItem("name", _name_done(), names),
         SetupItem("practice", _practice_data_done(), reverse("wagtailsettings:edit", args=["cms", "practicecontact"])),
+        SetupItem("website", _website_done(), reverse("wagtailsettings:edit", args=["cms", "sitecontent"])),
         SetupItem("hours", WeeklyWindow.objects.exists(), reverse("weeklywindow:index")),
         SetupItem("service", Service.objects.filter(is_active=True).exists(), reverse("service:index")),
         SetupItem("legal", _legal_done(), reverse("wagtailsnippets_cms_legalpage:list")),

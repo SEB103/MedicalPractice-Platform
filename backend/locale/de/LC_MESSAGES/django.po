@@ -1149,3 +1149,9 @@ msgstr "So lange belegt der Termin den Kalender."
 
 msgid "Only bookable appointment types appear on the website."
 msgstr "Nur buchbare Terminarten erscheinen auf der Website."
+
+msgid "Enter the names of the practice and the doctor"
+msgstr "Namen der Praxis und der Ärztin oder des Arztes eintragen"
+
+msgid "Write the home page and the page about the doctor"
+msgstr "Startseite und Seite „Über mich“ verfassen"

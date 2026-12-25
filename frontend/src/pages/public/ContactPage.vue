@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { practiceContact, mapLinks, phoneLink } from '../../services/practice-config'
+import { computed } from 'vue'
+import { apiMode } from '../../config/api'
+import { consultationHours, practiceContact, mapLinks, phoneLink } from '../../services/practice-config'
 import PageHeading from '../../components/PageHeading.vue'
 import PracticeMedia from '../../components/PracticeMedia.vue'
 import { useDemoStore } from '../../stores/demo'
 const demo = useDemoStore()
 const contact = practiceContact
-const hours = contact.consultationHours
-const maps = mapLinks(contact)
+const maps = computed(() => mapLinks(contact))
 </script>
 <template>
   <q-page class="page-space">
@@ -23,12 +24,16 @@ const maps = mapLinks(contact)
             <p class="muted">
               {{ $t('brand.doctor_name') }}
               <br />
-              {{ contact.locationLabel }}
-              <br />
-              {{ contact.address }}
-              <br />
-              <a :href="'mailto:' + contact.email">{{ contact.email }}</a>
-              {{ $t('contact.email_demo') }}
+              <template v-if="contact.locationLabel">
+                {{ contact.locationLabel }}
+                <br />
+              </template>
+              <template v-if="contact.address">
+                {{ contact.address }}
+                <br />
+              </template>
+              <a v-if="contact.email" :href="'mailto:' + contact.email">{{ contact.email }}</a>
+              <template v-if="!apiMode">{{ $t('contact.email_demo') }}</template>
             </p>
             <q-btn
               v-if="contact.phone"
@@ -38,22 +43,26 @@ const maps = mapLinks(contact)
               :href="phoneLink(contact.phone)"
               :label="contact.phone"
             />
-            <p v-else class="muted">
+            <p v-else-if="!apiMode" class="muted">
               {{ $t('contact.no_phone') }}
             </p>
             <p v-if="contact.phone && contact.phoneNotice" class="muted">{{ contact.phoneNotice }}</p>
-            <h3 class="text-h6">{{ $t('contact.phone_hours') }}</h3>
-            <p>{{ contact.telephoneHours }}</p>
-            <q-separator class="q-my-lg" />
-            <h3 class="text-h6">{{ $t('contact.hours_demo') }}</h3>
-            <q-list separator>
-              <q-item v-for="[day, hour] in hours" :key="day">
-                <q-item-section>
-                  <q-item-label>{{ day }}</q-item-label>
-                  <q-item-label caption>{{ hour }}</q-item-label>
-                </q-item-section>
-              </q-item>
-            </q-list>
+            <template v-if="contact.telephoneHours">
+              <h3 class="text-h6 q-mt-lg">{{ $t('contact.phone_hours') }}</h3>
+              <p>{{ contact.telephoneHours }}</p>
+              <q-separator class="q-my-lg" />
+            </template>
+            <template v-if="consultationHours.length">
+              <h3 class="text-h6 q-mt-lg">{{ $t('contact.hours') }}</h3>
+              <q-list separator>
+                <q-item v-for="[day, hour] in consultationHours" :key="day">
+                  <q-item-section>
+                    <q-item-label>{{ day }}</q-item-label>
+                    <q-item-label caption>{{ hour }}</q-item-label>
+                  </q-item-section>
+                </q-item>
+              </q-list>
+            </template>
             <p class="text-caption muted q-mt-md">
               {{ $t('contact.by_appointment') }}
             </p>
@@ -62,7 +71,7 @@ const maps = mapLinks(contact)
         </div>
         <div class="col-12 col-md-6">
           <PracticeMedia :asset="demo.content.hero.image" :ratio="1.5" />
-          <q-card flat class="soft-panel q-pa-lg q-mt-lg">
+          <q-card v-if="maps" flat class="soft-panel q-pa-lg q-mt-lg">
             <q-icon name="location_on" color="primary" size="32px" />
             <h2 class="text-h6 q-mt-md">{{ $t('contact.directions.title') }}</h2>
             <p class="muted">
@@ -75,8 +84,7 @@ const maps = mapLinks(contact)
                 no-caps
                 icon="map"
                 :label="$t('contact.directions.map')"
-                :disable="!maps"
-                :href="maps?.map"
+                :href="maps.map"
                 target="_blank"
                 rel="noopener noreferrer"
               />
@@ -86,8 +94,7 @@ const maps = mapLinks(contact)
                 no-caps
                 icon="directions"
                 :label="$t('contact.directions.route')"
-                :disable="!maps"
-                :href="maps?.route"
+                :href="maps.route"
                 target="_blank"
                 rel="noopener noreferrer"
               />

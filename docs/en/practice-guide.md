@@ -25,15 +25,18 @@ The home page shows "Einrichtung der Praxis" until every step is done:
 
 ![Admin home page with setup checklist](../images/admin/admin-home.png)
 
-1. **Contact**: address, phone and e-mail ("Einstellungen → Kontakt").
-2. **Consultation times**: regular weekly times; add closures and special times when needed
+1. **Names**: name of the practice and of the doctor ("Einstellungen → Texte der Website", area "brand").
+2. **Contact**: address, phone and e-mail ("Einstellungen → Kontakt").
+3. **Website**: home page and "Über mich". Empty fields and texts in square brackets stay hidden on
+   the website.
+4. **Consultation times**: regular weekly times; add closures and special times when needed
    ("Praxis-Einstellungen").
-3. **Appointment types**: at least one bookable type with its duration.
-4. **Legal pages**: replace every placeholder "[… ergänzen]", have the texts reviewed and enter
+5. **Appointment types**: at least one bookable type with its duration.
+6. **Legal pages**: replace every placeholder "[… ergänzen]", have the texts reviewed and enter
    "Von der Praxis geprüft am". Without this the website shows drafts and the production start is
    blocked.
-5. **Reception account**: create an account in the role "Empfang" for each team member.
-6. **Two-factor login**: every staff member sets it up at the first sign-in.
+7. **Reception account**: create an account in the role "Empfang" for each team member.
+8. **Two-factor login**: every staff member sets it up at the first sign-in.
 
 Also check the appointment rules ("Terminregeln": grid, break, how far ahead, reminders) and the
 website content (home page, about me, first visit, FAQ, colours).

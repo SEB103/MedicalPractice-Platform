@@ -2,24 +2,6 @@ import { reactive } from 'vue'
 import type { Language } from '../i18n'
 // Fictional demo texts (German original; English translation below).
 const german = {
-  bookingSteps: [
-    {
-      title: 'Terminart wählen',
-      text: 'Öffnen Sie die freien Termine und wählen Sie den passenden Anlass. Eine Anmeldung ist zum Ansehen nicht nötig.',
-    },
-    {
-      title: 'Datum und Uhrzeit auswählen',
-      text: 'Sehen Sie die nächsten freien Tage oder wählen Sie im Kalender. Die Dauer und Pausen werden berücksichtigt.',
-    },
-    {
-      title: 'Anfrage prüfen',
-      text: 'Prüfen Sie Ihre Auswahl. Erst zum Absenden benötigen Sie in dieser Demo einen freigegebenen Demoaccount.',
-    },
-    {
-      title: 'Anfrage absenden und Status ansehen',
-      text: 'Nach dem Demo-Login können Sie Ihre Auswahl fortsetzen. Eine gespeicherte Anfrage ist noch kein bestätigter Termin.',
-    },
-  ],
   faq: [
     {
       q: 'Wie vereinbare ich einen Termin?',
@@ -49,24 +31,6 @@ const german = {
 }
 type PatientInformation = typeof german
 const english: PatientInformation = {
-  bookingSteps: [
-    {
-      title: 'Choose the appointment type',
-      text: 'Open the free appointments and choose the right reason for your visit. You do not need to sign in to look.',
-    },
-    {
-      title: 'Choose date and time',
-      text: 'See the next free days or pick a day in the calendar. Duration and breaks are taken into account.',
-    },
-    {
-      title: 'Check your request',
-      text: 'Check your choice. Only to send it do you need an approved demo account in this demo.',
-    },
-    {
-      title: 'Send the request and follow its status',
-      text: 'After the demo sign-in you can continue with your choice. A saved request is not yet a confirmed appointment.',
-    },
-  ],
   faq: [
     {
       q: 'How do I make an appointment?',

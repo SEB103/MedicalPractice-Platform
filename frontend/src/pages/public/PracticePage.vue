@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { patientInformation } from '../../mocks/patient-information'
+import { isFilled } from '../../i18n'
 import PageHeading from '../../components/PageHeading.vue'
 import PracticeMedia from '../../components/PracticeMedia.vue'
 import { useDemoStore } from '../../stores/demo'
 const demo = useDemoStore()
-const steps = patientInformation.bookingSteps
+const steps = ['service', 'date', 'check', 'send']
 </script>
 <template>
   <q-page class="page-space">
@@ -14,7 +14,7 @@ const steps = patientInformation.bookingSteps
         :eyebrow="$t('nav.public.practice')"
         :description="$t('practice.description')"
       />
-      <div class="row q-col-gutter-lg">
+      <div v-if="demo.content.gallery.length" class="row q-col-gutter-lg">
         <div
           v-for="(asset, i) in demo.content.gallery"
           :key="asset.id"
@@ -42,11 +42,11 @@ const steps = patientInformation.bookingSteps
           <q-timeline color="primary">
             <q-timeline-entry
               v-for="(step, i) in steps"
-              :key="step.title"
-              :title="step.title"
+              :key="step"
+              :title="$t(`practice.steps.${step}.title`)"
               :subtitle="$t('practice.steps.step', { n: i + 1 })"
             >
-              <p class="muted">{{ step.text }}</p>
+              <p class="muted">{{ $t(`practice.steps.${step}.text`) }}</p>
             </q-timeline-entry>
           </q-timeline>
         </div>
@@ -61,7 +61,7 @@ const steps = patientInformation.bookingSteps
             <q-btn flat no-caps color="primary" to="/patient/appointments" :label="$t('nav.patient.appointments')" />
           </q-card>
         </div>
-        <div class="col-12 col-md-6">
+        <div v-if="isFilled('practice.access.text')" class="col-12 col-md-6">
           <q-card flat bordered class="q-pa-lg full-height">
             <h2 class="text-h6">{{ $t('practice.access.title') }}</h2>
             <p class="muted">

@@ -1,5 +1,6 @@
-import { reactive } from 'vue'
-import { weeklyHours, describeHours } from './practice-hours'
+import { computed, reactive } from 'vue'
+import { apiMode } from '../config/api'
+import { weeklyHours, describeHours, type WorkingWindow } from './practice-hours'
 export interface PracticeContact {
   locationLabel: string
   address: string
@@ -8,11 +9,11 @@ export interface PracticeContact {
   phone: string | null
   phoneNotice?: string
   email: string
-  consultationHours: [string, string][]
+  /** Consultation windows by JavaScript weekday (0 = Sunday). */
+  weekly: Record<number, WorkingWindow[]>
   telephoneHours: string
 }
-// Reactive so that contact data loaded from the CMS (real API mode) updates every page.
-export const practiceContact = reactive<PracticeContact>({
+const demoContact: PracticeContact = {
   locationLabel: 'Rathaus Göppingen · Demostandort, keine Arztpraxis',
   address: 'Hauptstraße 1, 73033 Göppingen, Deutschland',
   addressVerified: true,
@@ -20,9 +21,22 @@ export const practiceContact = reactive<PracticeContact>({
   phone: '+49 (0)30 23125 000',
   phoneNotice: 'Demo-Telefonnummer · nicht erreichbar, kein Praxisanschluss.',
   email: 'praxis@example.invalid',
-  consultationHours: describeHours(weeklyHours),
+  weekly: weeklyHours,
   telephoneHours: 'Montag bis Freitag · 09:00–11:00 (Demo)',
-})
+}
+const emptyContact: PracticeContact = {
+  locationLabel: '',
+  address: '',
+  addressVerified: false,
+  phone: null,
+  email: '',
+  weekly: {},
+  telephoneHours: '',
+}
+// Reactive so that contact data loaded from the CMS (real API mode) updates every page.
+export const practiceContact = reactive<PracticeContact>(apiMode ? emptyContact : demoContact)
+/** [weekday, hours] rows; they follow the language. */
+export const consultationHours = computed(() => describeHours(practiceContact.weekly))
 export function mapLinks(config: PracticeContact) {
   if (!config.addressVerified || !config.address.trim()) return null
   const search = new URLSearchParams({ api: '1', query: config.address })

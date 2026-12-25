@@ -221,6 +221,11 @@ export const practices = reactive<Record<PracticeTheme, DemoPractice>>(structure
 export function setPracticeLanguage(lang: Language): void {
   Object.assign(practices, structuredClone(practicesByLanguage[lang]))
 }
+/** No demo texts (real API mode); only the colours of the design variants stay. */
+export function clearPractices(): void {
+  for (const practice of Object.values(practices))
+    Object.assign(practice, { specialty: '', headline: '', intro: '', services: [] })
+}
 /** All demo services in every language (stored demo appointments keep the title they were booked with). */
 export function allDemoServices(): DemoPractice['services'] {
   return Object.values(practicesByLanguage).flatMap((byTheme) => Object.values(byTheme).flatMap((p) => p.services))

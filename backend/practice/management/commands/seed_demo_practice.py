@@ -2,6 +2,7 @@ from datetime import time
 
 from django.core.management.base import BaseCommand
 
+from practice.demo_website import seed_demo_website
 from practice.models import Service, WeeklyWindow
 
 SERVICES = [
@@ -25,9 +26,10 @@ HOURS = {
 
 
 class Command(BaseCommand):
-    help = "Fill an empty development database with fictional services and consultation hours."
+    help = "Fill an empty development database with a fictional practice: website texts, services and hours."
 
     def handle(self, *args, **options):
+        seed_demo_website()
         if Service.objects.exists() or WeeklyWindow.objects.exists():
             self.stdout.write("Services or hours already exist; nothing changed.")
             return

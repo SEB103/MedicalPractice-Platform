@@ -1,5 +1,5 @@
-/** Applies CMS content (real API mode) over the prototype texts; empty CMS fields keep the prototype. */
-import { describeHours, type WorkingWindow } from './practice-hours'
+/** Applies CMS content (real API mode) over the built-in content, which is empty there (demo-language.ts). */
+import type { WorkingWindow } from './practice-hours'
 import { mapWagtailImage } from './content'
 import { practiceContact } from './practice-config'
 import { patientInformation } from '../mocks/patient-information'
@@ -22,7 +22,7 @@ export function mergeContent(base: PracticeContent, api: ContentDto | null): Pra
   const { site } = api
   const gallery = site.gallery.map(image).filter((item): item is MediaAsset => !!item)
   const details = api.services
-    .filter((d) => d.introduction || d.sections.length)
+    .filter((d) => d.introduction || d.sections.length || d.preparation.length)
     .map((d) => ({ ...d }))
   return {
     ...base,
@@ -78,6 +78,6 @@ export function applySharedContent(api: ContentDto | null, schedule: ScheduleDto
     // Server weekday 0 = Monday; prototype uses JavaScript getDay() (0 = Sunday).
     const weekly: Record<number, WorkingWindow[]> = {}
     for (const w of schedule.weekly) (weekly[(w.weekday + 1) % 7] ??= []).push({ start: w.start, end: w.end })
-    practiceContact.consultationHours = describeHours(weekly)
+    practiceContact.weekly = weekly
   }
 }

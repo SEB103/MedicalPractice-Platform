@@ -106,7 +106,7 @@ const demo = useDemoStore()
             <br />
             {{ $t('layout.footer.doctor_line') }}
           </p>
-          <p class="text-caption muted">{{ $t('layout.footer.fictional') }}</p>
+          <p v-if="!apiMode" class="text-caption muted">{{ $t('layout.footer.fictional') }}</p>
         </div>
         <div class="col-12 col-md-7 row q-gutter-sm items-start justify-end">
           <q-btn flat no-caps to="/patienteninformationen" :label="$t('nav.public.patient_info')" />

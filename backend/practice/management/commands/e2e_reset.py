@@ -22,6 +22,7 @@ from appointments import services as appointments
 from cms.models import FirstVisit, PracticeContact
 from cms.sample_forms import anamnesis_form_pdf
 from patients import services as patients
+from practice.demo_website import seed_demo_website
 from practice.models import ScheduleSettings, Service, WeeklyWindow
 
 # Test-only credentials for the fictional staff of the e2e practice (see e2e/support/users.ts).
@@ -66,6 +67,7 @@ def recreate_database(name: str) -> None:
 
 def seed_practice() -> None:
     """One 30-minute service, consultation hours every day 08–18, 30 days bookable, two staff."""
+    seed_demo_website()
     Service.objects.create(title="Beratung", icon="event", duration_minutes=30, description="Gespräch")
     for weekday in range(7):
         WeeklyWindow.objects.create(weekday=weekday, start=time(8, 0), end=time(18, 0))

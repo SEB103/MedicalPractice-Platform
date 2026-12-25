@@ -22,7 +22,7 @@ export interface ServiceContent {
 }
 export interface PracticeContent {
   theme: PracticeTheme
-  hero: { lead: string; emphasis: string; eyebrow: string; note: string; image: MediaAsset }
+  hero: { lead: string; emphasis: string; eyebrow: string; note: string; image: MediaAsset | null }
   portrait: MediaAsset | null
   gallery: MediaAsset[]
   values: { icon: string; title: string; text: string }[]

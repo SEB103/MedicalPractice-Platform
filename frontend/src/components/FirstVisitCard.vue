@@ -4,7 +4,7 @@ import { firstVisit } from '../mocks/first-visit'
 import { printPdf } from '../services/print'
 </script>
 <template>
-  <q-card flat bordered class="q-pa-lg" role="region" aria-labelledby="first-visit-title">
+  <q-card v-if="firstVisit.hint || firstVisit.form" flat bordered class="q-pa-lg" role="region" aria-labelledby="first-visit-title">
     <div class="row items-center no-wrap q-gutter-sm q-mb-sm">
       <q-icon name="assignment" color="primary" size="28px" />
       <h2 id="first-visit-title" class="text-h6 q-my-none">{{ $t('first_visit.title') }}</h2>
