@@ -49,6 +49,9 @@ website content (home page, about me, first visit, FAQ, colours).
   a phone call) or block time.
 - **Patienten → neue Registrierungen**: check and approve new patients, or link the account to an
   existing patient record.
+- **Block a patient** ("Patient sperren"): stops sign-in and online booking; future appointments are
+  cancelled if you wish. "Sperre aufheben" undoes it (both Praxisleitung). "Registrierung erneut
+  prüfen" reopens a registration that was rejected by mistake.
 - **Neuigkeiten**: what patients did since your last visit; optional desktop notifications.
 
 ![Week calendar](../images/admin/admin-calendar.png)

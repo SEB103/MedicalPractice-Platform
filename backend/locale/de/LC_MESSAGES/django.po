@@ -1170,3 +1170,54 @@ msgstr "Die Website ist öffentlich, aber noch nicht fertig"
 
 msgid "Please complete these points or ask the technical administrator to set SITE_PUBLIC=0."
 msgstr "Bitte erledigen Sie diese Punkte oder lassen Sie die technische Administration SITE_PUBLIC=0 setzen."
+
+msgid "The patient is blocked. Please lift the block first."
+msgstr "Der Patient ist gesperrt. Bitte heben Sie zuerst die Sperre auf."
+
+msgid "Only blocked patients can be unblocked."
+msgstr "Nur bei gesperrten Patienten kann die Sperre aufgehoben werden."
+
+msgid "Only rejected registrations can be reopened."
+msgstr "Nur abgelehnte Registrierungen können erneut geprüft werden."
+
+msgid "Patient unblocked"
+msgstr "Sperre aufgehoben"
+
+msgid "Patient unblocked."
+msgstr "Sperre aufgehoben."
+
+msgid "Registration reopened"
+msgstr "Registrierung erneut geöffnet"
+
+msgid "The registration is open again."
+msgstr "Die Registrierung ist wieder offen."
+
+msgid "This registration is older than six months and is deleted tonight unless you approve or link it today."
+msgstr "Diese Registrierung ist älter als sechs Monate und wird heute Nacht gelöscht, wenn Sie sie nicht heute freigeben oder verknüpfen."
+
+msgid "%(count)s future appointment(s) were cancelled."
+msgstr "%(count)s zukünftige(r) Termin(e) abgesagt."
+
+msgid "Check registration again"
+msgstr "Registrierung erneut prüfen"
+
+msgid "Registration rejected"
+msgstr "Registrierung abgelehnt"
+
+msgid "Afterwards you can approve the registration or link it to a patient record. The patient receives no e-mail about this step."
+msgstr "Danach können Sie die Registrierung freigeben oder mit einer Patientenkartei verknüpfen. Der Patient erhält über diesen Schritt keine E-Mail."
+
+msgid "Lift the block"
+msgstr "Sperre aufheben"
+
+msgid "The patient can sign in and book again. Cancelled appointments are not restored."
+msgstr "Der Patient kann sich wieder anmelden und buchen. Abgesagte Termine werden nicht wiederhergestellt."
+
+msgid "The person can no longer sign in or book online. You can lift the block at any time."
+msgstr "Die Person kann sich nicht mehr anmelden und nicht mehr online buchen. Sie können die Sperre jederzeit aufheben."
+
+msgid "Cancel %(n)s future appointment(s) and requests; the patient receives the usual e-mail."
+msgstr "%(n)s zukünftige Termine und Anfragen absagen; der Patient erhält die übliche E-Mail."
+
+msgid "There are no future appointments."
+msgstr "Es gibt keine zukünftigen Termine."
