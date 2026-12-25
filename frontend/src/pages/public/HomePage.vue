@@ -2,6 +2,7 @@
 import { useDemoStore } from '../../stores/demo'
 import ContactQuickLinks from '../../components/ContactQuickLinks.vue'
 import PracticeMedia from '../../components/PracticeMedia.vue'
+import { isFilled } from '../../i18n'
 const demo = useDemoStore()
 </script>
 <template>
@@ -11,7 +12,7 @@ const demo = useDemoStore()
         <div>
           <p class="eyebrow text-primary">{{ demo.content.hero.eyebrow }}</p>
           <h1 class="hero-title">
-            {{ demo.content.hero.lead }}
+            {{ demo.content.hero.lead || demo.practice.headline || $t('brand.name') }}
             <em>{{ demo.content.hero.emphasis }}</em>
           </h1>
           <p class="hero-description muted">{{ demo.practice.intro }}</p>
@@ -28,12 +29,12 @@ const demo = useDemoStore()
             <q-btn outline color="primary" no-caps to="/kontakt" :label="$t('practice.access.link')" />
           </div>
           <ContactQuickLinks />
-          <p class="text-caption muted q-mt-lg">
+          <p v-if="demo.content.hero.note" class="text-caption muted q-mt-lg">
             <q-icon name="eco" class="q-mr-sm" />
             {{ demo.content.hero.note }}
           </p>
         </div>
-        <div class="hero-visual">
+        <div v-if="demo.content.hero.image" class="hero-visual">
           <PracticeMedia :asset="demo.content.hero.image" :ratio="0.96" eager :caption="false" />
           <div class="hero-note">
             <strong>{{ $t('home.hero_note.title') }}</strong>
@@ -41,7 +42,7 @@ const demo = useDemoStore()
           </div>
         </div>
       </section>
-      <section class="values-strip row q-col-gutter-lg">
+      <section v-if="demo.content.values.length" class="values-strip row q-col-gutter-lg">
         <div v-for="value in demo.content.values" :key="value.title" class="col-12 col-md-4">
           <q-icon :name="value.icon" size="28px" color="primary" />
           <h2 class="text-subtitle1 text-weight-medium q-mt-md q-mb-sm">{{ value.title }}</h2>
@@ -95,7 +96,7 @@ const demo = useDemoStore()
         </div>
       </section>
       <section class="section-space row q-col-gutter-xl items-center">
-        <div class="col-12 col-md-5">
+        <div v-if="isFilled('home.quote.text')" class="col-12 col-md-5">
           <q-card flat class="soft-panel q-pa-xl">
             <q-icon name="format_quote" color="primary" size="48px" />
             <p class="section-title q-mt-lg">{{ $t('home.quote.text') }}</p>
@@ -109,7 +110,7 @@ const demo = useDemoStore()
             <br />
             {{ $t('home.doctor.title_2') }}
           </h2>
-          <p class="public-intro muted">{{ demo.content.about[0]?.paragraphs[0] }}</p>
+          <p v-if="demo.content.about.length" class="public-intro muted">{{ demo.content.about[0]?.paragraphs[0] }}</p>
           <q-btn
             outline
             color="primary"

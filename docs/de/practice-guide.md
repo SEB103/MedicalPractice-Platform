@@ -26,15 +26,19 @@ Die Startseite zeigt „Einrichtung der Praxis“, bis alle Schritte erledigt si
 
 ![Startseite der Verwaltung mit Einrichtungs-Checkliste](../images/admin/admin-home.png)
 
-1. **Kontakt**: Adresse, Telefon und E-Mail („Einstellungen → Kontakt“).
-2. **Sprechzeiten**: die regelmäßigen Zeiten der Woche; bei Bedarf Schließzeiten und abweichende
+1. **Namen**: Name der Praxis und der Ärztin oder des Arztes („Einstellungen → Texte der Website“,
+   Bereich „brand“).
+2. **Kontakt**: Adresse, Telefon und E-Mail („Einstellungen → Kontakt“).
+3. **Website**: Startseite und „Über mich“. Leere Felder und Texte in eckigen Klammern bleiben auf
+   der Website verborgen.
+4. **Sprechzeiten**: die regelmäßigen Zeiten der Woche; bei Bedarf Schließzeiten und abweichende
    Sprechzeiten („Praxis-Einstellungen“).
-3. **Terminarten**: mindestens eine buchbare Terminart mit ihrer Dauer.
-4. **Rechtliche Seiten**: jeden Platzhalter „[… ergänzen]“ ersetzen, die Texte prüfen lassen und
+5. **Terminarten**: mindestens eine buchbare Terminart mit ihrer Dauer.
+6. **Rechtliche Seiten**: jeden Platzhalter „[… ergänzen]“ ersetzen, die Texte prüfen lassen und
    „Von der Praxis geprüft am“ eintragen. Ohne das zeigt die Website Entwürfe, und der Produktivstart
    ist gesperrt.
-5. **Konto für den Empfang**: für jedes Teammitglied ein Konto mit der Rolle „Empfang“ anlegen.
-6. **Zwei-Faktor-Anmeldung**: alle Mitarbeitenden richten sie bei der ersten Anmeldung ein.
+7. **Konto für den Empfang**: für jedes Teammitglied ein Konto mit der Rolle „Empfang“ anlegen.
+8. **Zwei-Faktor-Anmeldung**: alle Mitarbeitenden richten sie bei der ersten Anmeldung ein.
 
 Prüfen Sie außerdem die Terminregeln (Raster, Pause, wie weit im Voraus, Erinnerungen) und die
 Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).

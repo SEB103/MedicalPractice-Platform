@@ -34,7 +34,7 @@ const demo = useDemoStore()
             <h2 class="q-mb-md">{{ service.title }}</h2>
             <p class="muted text-body1">{{ service.description }}</p>
             <div class="row q-gutter-sm">
-              <q-chip outline icon="schedule">{{ $t('services.duration_demo', { minutes: service.durationMinutes ?? 30 }) }}</q-chip>
+              <q-chip outline icon="schedule">{{ $t('services.duration', { minutes: service.durationMinutes ?? 30 }) }}</q-chip>
               <q-chip outline icon="person_outline">{{ $t('brand.doctor_name') }}</q-chip>
             </div>
           </div>

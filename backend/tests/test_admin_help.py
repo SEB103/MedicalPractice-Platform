@@ -17,6 +17,8 @@ from wagtail.admin.viewsets import viewsets
 from accounts.roles import EMPFANG, PRAXISLEITUNG
 from cms.models import LegalPage, PracticeContact
 from practice.admin_setup import setup_checklist
+from practice.demo_website import seed_demo_website
+from texts.models import Text
 from practice.models import Service, WeeklyWindow
 from texts import admin_help
 
@@ -104,6 +106,7 @@ def test_handbook_page_requires_admin_access(client):
 
 
 def _set_up_practice():
+    seed_demo_website()
     contact = PracticeContact.load()
     contact.address, contact.phone, contact.email = "Musterweg 1, 12345 Musterstadt", "030 000000", "praxis@example.invalid"
     contact.save()
@@ -122,6 +125,8 @@ def test_setup_checklist_reflects_state():
     lead = staff(PRAXISLEITUNG, "dr.linden@example.invalid")
     state = {item.key: item.done for item in setup_checklist()}
     assert state == {
+        "name": False,
+        "website": False,
         "practice": state["practice"],
         "hours": False,
         "service": False,
@@ -163,3 +168,26 @@ def test_helptext_escapes_markup_and_builds_lists():
 
     html = helptext('Choose:\n- <b>Confirm</b>\n- Decline\n\n<script>alert(1)</script>')
     assert html == "<p>Choose:</p><ul><li>&lt;b&gt;Confirm&lt;/b&gt;</li><li>Decline</li></ul><p>&lt;script&gt;alert(1)&lt;/script&gt;</p>"
+
+
+def test_setup_checklist_requires_practice_name(client):
+    """The names shown on every page must be the practice's own, not the neutral default."""
+    def done():
+        return {item.key: item.done for item in setup_checklist()}["name"]
+
+    assert Text.objects.get(key="brand.name", language="de").value == "Ihre Praxis"
+    client.force_login(staff(PRAXISLEITUNG, "dr.linden@example.invalid"))
+    url = next(item.url for item in setup_checklist() if item.key == "name")
+    assert "brand.doctor_name" in client.get(url).content.decode()
+    for key, value in (("brand.name", "Praxis Beispiel"), ("brand.doctor_name", "Dr. Erika Beispiel")):
+        assert not done()
+        text = Text.objects.get(key=key, language="de")
+        assert client.post(reverse("texts:edit", args=[text.pk]), {"value": value}).status_code == 302
+    assert done()
+
+
+def test_demo_website_never_overwrites_edited_texts():
+    Text.objects.filter(key="brand.name", language="de").update(value="Praxis Beispiel", edited_by_practice=True)
+    seed_demo_website()
+    assert Text.objects.get(key="brand.name", language="de").value == "Praxis Beispiel"
+    assert Text.objects.get(key="brand.doctor_name", language="de").value == "Dr. Anna Linden"

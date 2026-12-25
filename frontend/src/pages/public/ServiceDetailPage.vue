@@ -5,6 +5,7 @@ import { useDemoStore } from '../../stores/demo'
 import { serviceFromRoute } from '../../services/service-catalog'
 import { apiMode } from '../../config/api'
 import { practices } from '../../mocks/practice'
+import { isFilled } from '../../i18n'
 import PageHeading from '../../components/PageHeading.vue'
 const demo = useDemoStore()
 const route = useRoute()
@@ -13,7 +14,7 @@ const service = computed(() =>
     ? demo.practice.services.find((s) => s.id === String(route.params.id))
     : serviceFromRoute(demo.state.theme, String(route.params.id)),
 )
-// Until CMS content exists (phase 4), real services reuse prototype texts with the same title.
+// Demo only: another design variant's service with the same title shares its texts.
 const contentId = computed(
   () =>
     practices[demo.state.theme].services.find((s) => s.title === service.value?.title)?.id ??
@@ -53,15 +54,15 @@ const content = computed(
                 {{ paragraph }}
               </p>
             </section>
-            <h2>{{ $t('service.preparation') }}</h2>
-            <q-list>
+            <h2 v-if="content.preparation.length">{{ $t('service.preparation') }}</h2>
+            <q-list v-if="content.preparation.length">
               <q-item v-for="tip in content.preparation" :key="tip">
                 <q-item-section avatar><q-icon name="check" color="primary" /></q-item-section>
                 <q-item-section>{{ tip }}</q-item-section>
               </q-item>
             </q-list>
-            <h2>{{ $t('service.costs.title') }}</h2>
-            <p class="muted">
+            <h2 v-if="isFilled('service.costs.text')">{{ $t('service.costs.title') }}</h2>
+            <p v-if="isFilled('service.costs.text')" class="muted">
               {{ $t('service.costs.text') }}
             </p>
           </article>
@@ -91,7 +92,7 @@ const content = computed(
                 :to="{ path: '/termine', query: { service: service.id } }"
                 :label="$t('service.request')"
               />
-              <p class="text-caption muted q-mt-md q-mb-none">
+              <p v-if="!apiMode" class="text-caption muted q-mt-md q-mb-none">
                 {{ $t('service.demo_note') }}
               </p>
             </q-card>

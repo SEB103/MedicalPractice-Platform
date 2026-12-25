@@ -1,3 +1,6 @@
+import { t } from '../i18n'
+import { formatDateParts } from '../utils/format'
+
 export interface WorkingWindow {
   start: string
   end: string
@@ -21,11 +24,12 @@ export const weeklyHours: Record<number, WorkingWindow[]> = {
   ],
   5: [{ start: '09:00', end: '12:00' }],
 }
+/** Monday to Sunday with their hours in the current language; empty as long as no hours are known. */
 export function describeHours(weekly: Record<number, WorkingWindow[]>): [string, string][] {
-  return ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].map(
-    (name, i) => [
-      name,
-      (weekly[(i + 1) % 7] ?? []).map((w) => `${w.start}–${w.end}`).join(' · ') || 'Geschlossen',
-    ],
-  )
+  if (!Object.keys(weekly).length) return []
+  return [1, 2, 3, 4, 5, 6, 0].map((day) => [
+    // 7 January 2024 was a Sunday.
+    formatDateParts(new Date(Date.UTC(2024, 0, 7 + day, 12)), { weekday: 'long' }),
+    (weekly[day] ?? []).map((w) => `${w.start}–${w.end}`).join(' · ') || t('contact.closed'),
+  ])
 }

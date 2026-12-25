@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { apiMode } from '../config/api'
 import type { MediaAsset } from '../types/content'
 withDefaults(
   defineProps<{ asset: MediaAsset | null; ratio?: number; eager?: boolean; caption?: boolean }>(),
@@ -6,7 +7,8 @@ withDefaults(
 )
 </script>
 <template>
-  <figure class="practice-media">
+  <!-- A real website shows no placeholder for a missing picture. -->
+  <figure v-if="asset || !apiMode" class="practice-media">
     <q-img
       v-if="asset"
       :src="asset.src"
