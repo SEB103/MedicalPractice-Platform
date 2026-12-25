@@ -22,6 +22,7 @@ from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadg
 from . import erasure, invitations, services
 from .export import patient_data
 from .models import Patient
+from .retention import stale_registrations
 
 FORM_FIELDS = [
     "first_name", "last_name", "birth_date", "email", "phone", "street", "postal_code", "city",
@@ -35,6 +36,8 @@ def register_patient_log_actions(actions):
     actions.register_action("patients.approve", _("Patient approved"), _("Patient approved"))
     actions.register_action("patients.reject", _("Patient rejected"), _("Patient rejected"))
     actions.register_action("patients.block", _("Patient blocked"), _("Patient blocked"))
+    actions.register_action("patients.unblock", _("Patient unblocked"), _("Patient unblocked"))
+    actions.register_action("patients.reopen", _("Registration reopened"), _("Registration reopened"))
     actions.register_action(
         "patients.register", _("Registration via the website"), _("Registration via the website")
     )
@@ -51,6 +54,10 @@ def register_patient_log_actions(actions):
     )
     actions.register_action("patients.data_export", _("Data export created"), _("Data export created"))
     actions.register_action("patients.erased", _("Patient deleted on request"), _("Patient deleted on request"))
+
+
+def future_appointments(patient: Patient):
+    return patient.appointments.filter(status__in=("requested", "confirmed"), start__gt=timezone.now())
 
 
 def record_url(patient: Patient) -> str:
@@ -166,7 +173,8 @@ def register_patient_viewset():
 ACTIONS = {
     "approve": ("patients.approve_patient", services.approve, _("Patient approved.")),
     "reject": ("patients.approve_patient", services.reject, _("Registration rejected.")),
-    "block": ("patients.block_patient", services.block, _("Patient blocked.")),
+    "reopen": ("patients.approve_patient", services.reopen, _("The registration is open again.")),
+    "unblock": ("patients.block_patient", services.unblock, _("Patient unblocked.")),
 }
 
 
@@ -178,10 +186,43 @@ def patient_action(request, pk, action):
     if not request.user.has_perm(permission):
         raise PermissionDenied
     patient = get_object_or_404(Patient, pk=pk)
-    func(patient, by=request.user)
+    try:
+        func(patient, by=request.user)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+        return redirect(record_url(patient))
     messages.success(request, message)
     warn_if_email_failed(request, patient)
+    if action in ("reopen", "unblock") and patient in stale_registrations()[1]:
+        messages.warning(
+            request,
+            _("This registration is older than six months and is deleted tonight unless you approve or link it today."),
+        )
     return redirect(record_url(patient))
+
+
+def patient_block(request, pk):
+    """Confirmation page; optionally cancels the future appointments of the patient."""
+    if not request.user.has_perm("patients.block_patient"):
+        raise PermissionDenied
+    patient = get_object_or_404(Patient, pk=pk)
+    if patient.status == Patient.Status.BLOCKED:
+        return redirect(record_url(patient))
+    if request.method == "POST":
+        cancelled = services.block(
+            patient, by=request.user, cancel_appointments=bool(request.POST.get("cancel_appointments"))
+        )
+        text = _("Patient blocked.")
+        if cancelled:
+            text = f"{text} " + _("%(count)s future appointment(s) were cancelled.") % {"count": len(cancelled)}
+        messages.success(request, text)
+        for appointment in cancelled:
+            if getattr(appointment, "email_failed", False) or getattr(appointment, "email_unconfirmed", False):
+                warn_if_email_failed(request, appointment)
+                break
+        return redirect(record_url(patient))
+    context = {"patient": patient, "future_count": future_appointments(patient).count()}
+    return render(request, "patients/admin/block_confirm.html", context)
 
 
 @require_POST
@@ -265,9 +306,7 @@ def patient_erase(request, pk):
         "patient": patient,
         "error": error,
         "appointment_count": patient.appointments.count(),
-        "future_count": patient.appointments.filter(
-            status__in=("requested", "confirmed"), start__gt=timezone.now()
-        ).count(),
+        "future_count": future_appointments(patient).count(),
     }
     return render(request, "patients/admin/erase_confirm.html", context)
 
@@ -276,6 +315,7 @@ def patient_erase(request, pk):
 def register_patient_action_urls():
     return [
         path("patients/<int:pk>/export/", patient_export, name="patients_export"),
+        path("patients/<int:pk>/block/", patient_block, name="patients_block"),
         path("patients/<int:pk>/erase/", patient_erase, name="patients_erase"),
         path("patients/<int:pk>/invite/", patient_invite, name="patients_invite"),
         path("patients/<int:pk>/link/", patient_link, name="patients_link"),

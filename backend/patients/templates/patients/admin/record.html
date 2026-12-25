@@ -36,6 +36,22 @@
         </form>
     {% endif %}
 
+    {% if can_approve and object.status == "rejected" %}
+        <h2>{% translate "Registration rejected" %}</h2>
+        <form method="post" action="{% url 'patients_action' object.pk 'reopen' %}">
+            {% csrf_token %}<button type="submit" class="button button-secondary">{% translate "Check registration again" %}</button>
+        </form>
+        <p class="help">{% translate "Afterwards you can approve the registration or link it to a patient record. The patient receives no e-mail about this step." %}</p>
+    {% endif %}
+
+    {% if can_block and object.status == "blocked" %}
+        <h2>{% translate "Patient blocked" %}</h2>
+        <form method="post" action="{% url 'patients_action' object.pk 'unblock' %}">
+            {% csrf_token %}<button type="submit" class="button button-secondary">{% translate "Lift the block" %}</button>
+        </form>
+        <p class="help">{% translate "The patient can sign in and book again. Cancelled appointments are not restored." %}</p>
+    {% endif %}
+
     {% if can_invite and not object.user and object.status == "approved" %}
         <h2 class="w-mt-8">{% translate "Website access" %}</h2>
         {% if object.invited_at %}<p>{% blocktranslate trimmed with invited=object.invited_at|date:"d.m.Y H:i" %}Invited on {{ invited }} · the link is valid for 7 days.{% endblocktranslate %}</p>{% endif %}
@@ -59,9 +75,7 @@
     {% endif %}
 
     {% if can_block and object.status != "blocked" %}
-        <form method="post" action="{% url 'patients_action' object.pk 'block' %}" class="w-mt-4">
-            {% csrf_token %}<button type="submit" class="button button-secondary no">{% translate "Block patient" %}</button>
-        </form>
+        <p class="w-mt-4"><a class="button button-secondary no" href="{% url 'patients_block' object.pk %}">{% translate "Block patient" %} …</a></p>
     {% endif %}
 
     <h2 class="w-mt-8">{% translate "Appointments" %}</h2>

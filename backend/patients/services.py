@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from wagtail.log_actions import log
 
 from accounts.mail import send_account_mail, send_verification
@@ -95,8 +96,15 @@ def create_by_staff(*, by, first_name: str, last_name: str, birth_date: date, **
     return patient
 
 
+def _refuse_if_blocked(patient: Patient) -> None:
+    """Lifting a block needs its own permission: approving or rejecting must not do it."""
+    if patient.status == Patient.Status.BLOCKED:
+        raise ValidationError(_("The patient is blocked. Please lift the block first."))
+
+
 @transaction.atomic
 def approve(patient: Patient, *, by) -> Patient:
+    _refuse_if_blocked(patient)
     newly_approved = patient.status != Patient.Status.APPROVED
     patient.status = Patient.Status.APPROVED
     patient.approved_by = by
@@ -110,6 +118,7 @@ def approve(patient: Patient, *, by) -> Patient:
 
 @transaction.atomic
 def reject(patient: Patient, *, by) -> Patient:
+    _refuse_if_blocked(patient)
     newly_rejected = patient.status != Patient.Status.REJECTED
     patient.status = Patient.Status.REJECTED
     patient.save(update_fields=["status"])
@@ -120,14 +129,45 @@ def reject(patient: Patient, *, by) -> Patient:
 
 
 @transaction.atomic
-def block(patient: Patient, *, by) -> Patient:
+def block(patient: Patient, *, by, cancel_appointments: bool = False) -> list:
+    """Block the patient and their login; returns the appointments cancelled on request."""
+    from appointments.services import cancel_future_by_practice
+
     patient.status = Patient.Status.BLOCKED
     patient.save(update_fields=["status"])
-    if patient.user_id:
-        patient.user.is_active = False
-        patient.user.save(update_fields=["is_active"])
+    _set_login(patient, active=False)
     _log(patient, "block", by)
+    # Afterwards, so that the e-mails name the practice's phone number instead of a login link.
+    return cancel_future_by_practice(patient, by=by) if cancel_appointments else []
+
+
+@transaction.atomic
+def unblock(patient: Patient, *, by) -> Patient:
+    """Back to the status before the block: approved, or pending if never approved."""
+    if patient.status != Patient.Status.BLOCKED:
+        raise ValidationError(_("Only blocked patients can be unblocked."))
+    patient.status = Patient.Status.APPROVED if patient.approved_at else Patient.Status.PENDING
+    patient.save(update_fields=["status"])
+    _set_login(patient, active=True)
+    _log(patient, "unblock", by)
     return patient
+
+
+@transaction.atomic
+def reopen(patient: Patient, *, by) -> Patient:
+    """Undo a rejection: the registration can be approved or linked again. Sends no e-mail."""
+    if patient.status != Patient.Status.REJECTED:
+        raise ValidationError(_("Only rejected registrations can be reopened."))
+    patient.status = Patient.Status.PENDING
+    patient.save(update_fields=["status"])
+    _log(patient, "reopen", by)
+    return patient
+
+
+def _set_login(patient: Patient, *, active: bool) -> None:
+    if patient.user_id:
+        patient.user.is_active = active
+        patient.user.save(update_fields=["is_active"])
 
 
 def possible_matches(patient: Patient) -> QuerySet[Patient]:
