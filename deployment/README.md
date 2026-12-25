@@ -11,6 +11,7 @@ PostgreSQL and a nightly backup (ADR 0005). Files in this folder:
 | `caddy/` | Caddy image with the built website, security headers and the access-log filter. |
 | `backup/backup.sh`, `backup/restore.sh` | Nightly backup; restore into a new database. |
 | `go-live.sh` | Checks whether the practice is ready for patients and search engines; changes nothing. |
+| `backup/test-backup.sh` | Test of the backup script in a throw-away container (runs in CI). |
 | `smoke.sh` | Checks a running stack (health, headers, hidden admin, cookies). |
 
 Before a real patient-facing start: data protection impact assessment, data processing agreements
@@ -28,7 +29,10 @@ tested restore (see `SECURITY.md`).
 - `scheduler` sends appointment reminders every 15 minutes and runs the nightly clean-ups
   (`purge_stale_registrations`, `purge_login_attempts`).
 - `backup` writes `database.dump`, `media.tar.gz` and `SHA256SUMS` to `BACKUP_DIR/YYYY-MM-DD/`
-  every night after `BACKUP_AT` and keeps `BACKUP_KEEP_DAYS` days.
+  every night after `BACKUP_AT` and keeps `BACKUP_KEEP_DAYS` days. The dump is checked before it
+  replaces an older one, old folders are only removed after a success, and a failed backup is tried
+  again every 10 minutes. `BACKUP_DIR/status.json` holds the UTC time of the last success and the
+  last error; failures also appear as `backup FAILED` in `docker compose ... logs backup`.
 
 ## First installation
 

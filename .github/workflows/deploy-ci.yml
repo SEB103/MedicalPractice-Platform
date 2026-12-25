@@ -34,6 +34,8 @@ jobs:
               -e "s|^BACKUP_DIR=.*|BACKUP_DIR=./backups-ci|" \
               deployment/.env.prod.example > deployment/.env.prod.ci
           printf 'HTTP_PORT=8080\nHTTPS_PORT=8443\nMP_ENV_FILE=.env.prod.ci\n' >> deployment/.env.prod.ci
+      - name: Backup failure is reported
+        run: sh deployment/backup/test-backup.sh
       - name: Build images
         run: $COMPOSE build
       - name: Migrate (explicit step, as on the server)
@@ -62,6 +64,7 @@ jobs:
       - name: Backup and restore into a new database
         run: |
           $COMPOSE exec -T backup sh /scripts/backup.sh once
+          $COMPOSE exec -T backup grep '"last_success": "20' /backups/status.json
           day="$(date +%F)"
           $COMPOSE exec -T backup sh /scripts/restore.sh "/backups/$day" restore_check
       - name: Logs on failure
