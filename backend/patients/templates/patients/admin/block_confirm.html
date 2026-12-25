@@ -1,0 +1,21 @@
+{% extends "wagtailadmin/base.html" %}
+{% load i18n %}
+{% block titletag %}{% translate "Block patient" %}{% endblock %}
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title=_("Block patient") icon="user" %}
+    <div class="nice-padding">
+        <p><strong>{{ patient.last_name }}, {{ patient.first_name }}</strong> · {% translate "born" %} {{ patient.birth_date|date:"d.m.Y" }}</p>
+        <p>{% translate "The person can no longer sign in or book online. You can lift the block at any time." %}</p>
+        <form method="post">
+            {% csrf_token %}
+            {% if future_count %}
+                <p><label><input type="checkbox" name="cancel_appointments" checked>
+                    {% blocktranslate trimmed with n=future_count %}Cancel {{ n }} future appointment(s) and requests; the patient receives the usual e-mail.{% endblocktranslate %}</label></p>
+            {% else %}
+                <p>{% translate "There are no future appointments." %}</p>
+            {% endif %}
+            <button type="submit" class="button no">{% translate "Block patient" %}</button>
+            <a class="button button-secondary" href="{% url 'patients:inspect' patient.pk %}">{% translate "Cancel" %}</a>
+        </form>
+    </div>
+{% endblock %}
