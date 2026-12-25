@@ -1,15 +1,16 @@
 """Public schedule/availability and patient appointment endpoints under /api/v1/."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import exceptions, serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from cms.localization import pick
@@ -132,31 +133,32 @@ class ScheduleView(APIView):
         return Response(ScheduleSerializer(data).data)
 
 
+class AvailabilityQuerySerializer(serializers.Serializer):
+    service = serializers.IntegerField(min_value=1)
+
+    def get_fields(self):
+        # "from" is a Python keyword and cannot be declared as an attribute.
+        return super().get_fields() | {
+            "from": serializers.DateField(required=False, help_text="Default: tomorrow (earlier dates count as tomorrow)"),
+            "to": serializers.DateField(required=False, help_text="Default and maximum: end of booking horizon"),
+        }
+
+
 class AvailabilityView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "availability"
 
-    @extend_schema(
-        parameters=[
-            OpenApiParameter("service", int, required=True),
-            OpenApiParameter("from", str, description="YYYY-MM-DD, default: tomorrow"),
-            OpenApiParameter("to", str, description="YYYY-MM-DD, default: end of booking horizon"),
-        ],
-        responses=AvailabilitySerializer,
-    )
+    @extend_schema(parameters=[AvailabilityQuerySerializer], responses=AvailabilitySerializer)
     def get(self, request):
-        service = get_object_or_404(Service, pk=request.query_params.get("service"), is_active=True)
-        today = timezone.localdate()
-        horizon = today + timedelta(days=ScheduleSettings.load().horizon_days)
-        dates = serializers.DateField()
-        try:
-            date_from = dates.to_internal_value(request.query_params.get("from") or str(today + timedelta(days=1)))
-            date_to = dates.to_internal_value(request.query_params.get("to") or str(horizon))
-        except serializers.ValidationError as error:
-            raise exceptions.ValidationError({"from/to": error.detail}) from error
+        query = AvailabilityQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        params = query.validated_data
+        service = get_object_or_404(Service, pk=params["service"], is_active=True)
         data = {
             "service": service.pk,
             "duration_minutes": service.duration_minutes,
-            "days": availability(service, date_from, min(date_to, horizon)),
+            "days": availability(service, params.get("from", date.min), params.get("to", date.max)),
         }
         return Response(AvailabilitySerializer(data).data)
 
