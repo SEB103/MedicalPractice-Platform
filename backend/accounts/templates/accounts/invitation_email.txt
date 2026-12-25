@@ -4,7 +4,7 @@
 
 {% text "email.invitation.set_password" %}
 
-{{ frontend_base_url }}/#/einladung?token={{ token }}
+{{ site_url }}/einladung?token={{ token }}
 
 {% text "email.invitation.validity" %}
 

@@ -22,6 +22,7 @@ from rest_framework.views import APIView
 
 from config.api_errors import AccountExists, InvalidCredentials, InvalidToken
 from config.language import HEADER, site_language, supported
+from config.site import site_url
 from patients import invitations, services
 from texts.catalog import t
 
@@ -141,7 +142,7 @@ class PasswordResetView(AnonymousCsrfView):
                 subject_template_name="accounts/password_reset_subject.txt",
                 email_template_name="accounts/password_reset_email.txt",
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                extra_email_context={"frontend_base_url": settings.FRONTEND_BASE_URL},
+                extra_email_context={"site_url": site_url()},
             )
         return Response(RESET_REQUESTED, status=status.HTTP_202_ACCEPTED)
 

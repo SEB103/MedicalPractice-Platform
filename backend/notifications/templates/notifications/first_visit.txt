@@ -1,5 +1,5 @@
 {% load texts %}{% if first_visit %}
 {% text "email.common.first_visit" hint=first_visit.hint %}{% if first_visit.has_form %}
 {% text "email.common.first_visit_form" %}
-{{ frontend_base_url }}/#/patienteninformationen{% endif %}
+{{ site_url }}/patienteninformationen{% endif %}
 {% endif %}

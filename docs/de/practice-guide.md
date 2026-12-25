@@ -35,8 +35,8 @@ Die Startseite zeigt „Einrichtung der Praxis“, bis alle Schritte erledigt si
    Sprechzeiten („Praxis-Einstellungen“).
 5. **Terminarten**: mindestens eine buchbare Terminart mit ihrer Dauer.
 6. **Rechtliche Seiten**: jeden Platzhalter „[… ergänzen]“ ersetzen, die Texte prüfen lassen und
-   „Von der Praxis geprüft am“ eintragen. Ohne das zeigt die Website Entwürfe, und der Produktivstart
-   ist gesperrt.
+   „Von der Praxis geprüft am“ eintragen. Ohne das zeigt die Website Entwürfe und wird nicht
+   für Suchmaschinen freigegeben.
 7. **Konto für den Empfang**: für jedes Teammitglied ein Konto mit der Rolle „Empfang“ anlegen.
 8. **Zwei-Faktor-Anmeldung**: alle Mitarbeitenden richten sie bei der ersten Anmeldung ein.
 

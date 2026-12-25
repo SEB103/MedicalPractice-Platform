@@ -2,7 +2,7 @@
 
 {% text "email.email_verification.body" %}
 
-{{ frontend_base_url }}/#/email-bestaetigen?uid={{ uid }}&token={{ token }}
+{{ site_url }}/email-bestaetigen?uid={{ uid }}&token={{ token }}
 
 {% text "email.email_verification.validity" %}
 

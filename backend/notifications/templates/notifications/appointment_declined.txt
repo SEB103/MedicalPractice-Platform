@@ -4,4 +4,4 @@
 {% text "email.appointment_declined.replaced" %}{% endif %}
 {% endblock %}
 {% block account %}{% text "email.appointment_declined.other_time" %}
-{{ frontend_base_url }}/#/patient/calendar{% endblock %}
+{{ site_url }}/patient/calendar{% endblock %}

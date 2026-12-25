@@ -14,6 +14,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from config.language import supported
+from config.site import site_url
 from texts.catalog import t
 
 from .tokens import email_verification_token
@@ -34,7 +35,7 @@ def send_account_mail(address: str, kind: str, *, language: str | None = None, s
     with translation.override(supported(language) or settings.DEFAULT_SITE_LANGUAGE):
         subject = t(f"email.{kind}.subject")
         body = render_to_string(
-            f"accounts/{kind}_email.txt", {"frontend_base_url": settings.FRONTEND_BASE_URL, **context}
+            f"accounts/{kind}_email.txt", {"site_url": site_url(), **context}
         )
 
     def send() -> None:

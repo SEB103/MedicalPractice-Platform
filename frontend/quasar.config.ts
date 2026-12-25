@@ -18,6 +18,8 @@ export default defineConfig(() => ({
       },
     },
   },
+  // index.html: demo description and noindex only in the static demo.
+  htmlVariables: { demo: process.env.MEDICALPRACTICE_API !== 'http' },
   build: {
     vueRouterMode: 'hash',
     // GitHub Pages serves this project under /MedicalPractice-Platform/, not the domain root.

@@ -4,4 +4,4 @@
 {% text "email.appointment_reminder.cancel_hint" %}{% if has_account and can_cancel_online %} {% text "email.appointment_reminder.cancel_online" day=cancel_until|textdate:"email.format.day" %}{% endif %}
 {% endblock %}
 {% block account %}{% if can_cancel_online %}{% text "email.appointment_reminder.account_link" %}
-{{ frontend_base_url }}/#/patient/appointments{% else %}{% include "notifications/contact.txt" %}{% endif %}{% endblock %}
+{{ site_url }}/patient/appointments{% else %}{% include "notifications/contact.txt" %}{% endif %}{% endblock %}

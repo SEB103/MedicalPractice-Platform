@@ -2,7 +2,7 @@
 
 {% block body %}{% endblock %}
 {% if has_account %}{% block account %}{% text "email.common.account_link" %}
-{{ frontend_base_url }}/#/patient/appointments{% endblock %}{% else %}{% include "notifications/contact.txt" %}{% endif %}
+{{ site_url }}/patient/appointments{% endblock %}{% else %}{% include "notifications/contact.txt" %}{% endif %}
 
 {% text "email.common.no_reply" %}
 

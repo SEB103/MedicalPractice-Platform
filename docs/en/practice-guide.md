@@ -33,8 +33,8 @@ The home page shows "Einrichtung der Praxis" until every step is done:
    ("Praxis-Einstellungen").
 5. **Appointment types**: at least one bookable type with its duration.
 6. **Legal pages**: replace every placeholder "[… ergänzen]", have the texts reviewed and enter
-   "Von der Praxis geprüft am". Without this the website shows drafts and the production start is
-   blocked.
+   "Von der Praxis geprüft am". Without this the website shows drafts and is not opened to
+   search engines.
 7. **Reception account**: create an account in the role "Empfang" for each team member.
 8. **Two-factor login**: every staff member sets it up at the first sign-in.
 

@@ -1155,3 +1155,18 @@ msgstr "Namen der Praxis und der Ärztin oder des Arztes eintragen"
 
 msgid "Write the home page and the page about the doctor"
 msgstr "Startseite und Seite „Über mich“ verfassen"
+
+msgid "PRACTICE_NAME in the server settings is still a placeholder."
+msgstr "PRACTICE_NAME in den Servereinstellungen ist noch ein Platzhalter."
+
+msgid "It is shown in the administration and in authenticator apps."
+msgstr "Der Name erscheint in der Verwaltung und in Authenticator-Apps."
+
+msgid "The names of the practice and the doctor have not been entered."
+msgstr "Die Namen der Praxis und der Ärztin oder des Arztes sind noch nicht eingetragen."
+
+msgid "The website is public but not finished"
+msgstr "Die Website ist öffentlich, aber noch nicht fertig"
+
+msgid "Please complete these points or ask the technical administrator to set SITE_PUBLIC=0."
+msgstr "Bitte erledigen Sie diese Punkte oder lassen Sie die technische Administration SITE_PUBLIC=0 setzen."

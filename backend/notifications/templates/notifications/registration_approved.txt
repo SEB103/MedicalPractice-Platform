@@ -2,4 +2,4 @@
 {% block body %}{% text "email.registration_approved.body" %}
 {% endblock %}
 {% block account %}{% text "email.registration_approved.login" %}
-{{ frontend_base_url }}/#/anmelden{% endblock %}
+{{ site_url }}/anmelden{% endblock %}

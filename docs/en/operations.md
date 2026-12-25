@@ -10,7 +10,8 @@ For the technical administrator. The exact commands are in
 - Data protection impact assessment and records of processing (DSGVO).
 - Data processing agreements (AVV) with hosting and mail providers.
 - Legal pages completed and marked as reviewed in the administration; until then
-  `manage.py check --deploy` refuses the production start.
+  `deployment/go-live.sh` says "NOT READY" and search engines stay out (`SITE_PUBLIC=0`). The server
+  itself starts with unfinished texts, because the practice completes them in the administration.
 - An encrypted copy of the backups outside the server, and one tested restore.
 - The retention period for past appointments decided after legal review (empty = keep).
 
@@ -27,6 +28,15 @@ One server with Docker Compose, a domain and ports 80 and 443. In short:
 
 The practice then works through "Einrichtung der Praxis" on the admin home page (see the
 [practice guide](practice-guide.md)).
+
+## Opening to patients
+
+1. Every point of "Einrichtung der Praxis" is done and `PRACTICE_NAME` holds the real name.
+2. `sh deployment/go-live.sh` checks this and ends with "READY".
+3. Set `SITE_PUBLIC=1` and restart: only now may search engines index the website.
+
+If a legal text becomes incomplete later, the website keeps running; the Praxisleitung sees a red
+warning on the administration home page.
 
 ## What runs by itself
 

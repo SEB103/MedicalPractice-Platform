@@ -69,6 +69,7 @@ jobs:
           DJANGO_SSL_REDIRECT: "1"
           DJANGO_ALLOWED_HOSTS: praxis.example.invalid
           DJANGO_CSRF_TRUSTED_ORIGINS: https://praxis.example.invalid
+          PRACTICE_NAME: Praxis am Park
         run: python manage.py check --deploy --fail-level WARNING
       - name: Detect missing migrations
         run: python manage.py makemigrations --check --dry-run

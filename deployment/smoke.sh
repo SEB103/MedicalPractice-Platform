@@ -1,5 +1,6 @@
 #!/bin/sh
 # Smoke test of a running stack:   deployment/smoke.sh https://praxis.example.invalid
+# Checks the header for search engines for SITE_PUBLIC (default 0; run with SITE_PUBLIC=1 after go-live).
 # Local certificate (Caddy's local CA on localhost): deployment/smoke.sh https://localhost:8443 -k
 set -u
 BASE="${1:?base URL}"
@@ -20,5 +21,11 @@ headers / | grep -qi "^strict-transport-security:" && ok "HSTS on website" || ba
 headers / | grep -qi "^content-security-policy:.*frame-ancestors 'none'" && ok "CSP on website" || bad "CSP on website"
 headers / | grep -qi "^x-content-type-options: nosniff" && ok "nosniff" || bad "nosniff"
 headers /api/v1/auth/csrf/ | grep -i "^set-cookie: csrftoken" | grep -qi "secure" && ok "secure CSRF cookie" || bad "secure CSRF cookie"
+if [ "${SITE_PUBLIC:-0}" = 1 ]; then
+  headers / | grep -qi "^x-robots-tag:" && bad "website may be indexed" || ok "website may be indexed"
+else
+  headers / | grep -qi "^x-robots-tag: noindex" && ok "website not indexed yet" || bad "website not indexed yet"
+fi
+headers /cms/login/ | grep -qi "^x-robots-tag: noindex" && ok "admin never indexed" || bad "admin never indexed"
 headers / | grep -qi "^server:" && bad "Server header removed" || ok "Server header removed"
 exit $fail

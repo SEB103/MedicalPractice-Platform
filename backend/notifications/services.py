@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 
 from cms.models import FirstVisit, PracticeContact
 from config.language import patient_language
+from config.site import site_url
 from patients.models import Patient
 from texts.catalog import t
 
@@ -81,7 +82,7 @@ def send_now(patient: Patient, kind: str, *, appointment=None, **context) -> Non
             f"notifications/{kind}.txt",
             {
                 **context,
-                "frontend_base_url": settings.FRONTEND_BASE_URL,
+                "site_url": site_url(),
                 "practice_phone": PracticeContact.load().phone,
             },
         )
