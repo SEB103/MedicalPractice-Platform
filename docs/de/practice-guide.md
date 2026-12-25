@@ -48,6 +48,9 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
   (zum Beispiel nach einem Anruf) oder Zeit zu blockieren.
 - **Patienten → neue Registrierungen**: neue Patienten prüfen und freigeben oder das Konto mit einer
   vorhandenen Patientenakte verbinden.
+- **Patient sperren**: beendet Anmeldung und Online-Buchung; auf Wunsch werden zukünftige Termine
+  abgesagt. „Sperre aufheben“ macht das rückgängig (beides Praxisleitung). Eine versehentlich
+  abgelehnte Registrierung öffnet „Registrierung erneut prüfen“ wieder.
 - **Neuigkeiten**: was Patienten seit Ihrem letzten Besuch getan haben; auf Wunsch
   Desktop-Benachrichtigungen.
 

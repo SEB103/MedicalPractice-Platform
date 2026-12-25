@@ -174,6 +174,18 @@ def cancel_by_practice(appointment: Appointment, *, by) -> Appointment:
     return appointment
 
 
+def cancel_future_by_practice(patient: Patient, *, by) -> list[Appointment]:
+    """Cancel all open requests and future appointments of a patient, with the usual e-mails."""
+    appointments = list(
+        Appointment.objects.select_for_update(of=("self",))
+        .select_related("patient__user")
+        .filter(patient=patient, status__in=(S.REQUESTED, S.CONFIRMED), start__gt=timezone.now())
+    )
+    for appointment in appointments:
+        cancel_by_practice(appointment, by=by)
+    return appointments
+
+
 def mark_no_show(appointment: Appointment, *, by) -> Appointment:
     if appointment.start > timezone.now():
         raise NotChangeable()

@@ -9,7 +9,6 @@ e-mail once the erasure is committed. Audit log entries stay; their labels never
 from dataclasses import dataclass
 
 from django.db import transaction
-from django.utils import timezone
 from wagtail.log_actions import log
 
 from .models import Patient
@@ -34,14 +33,7 @@ def erase_patient(patient: Patient, *, by) -> ErasureResult:
 
     patient = Patient.objects.select_for_update(of=("self",)).select_related("user").get(pk=patient.pk)
     user = patient.user
-    cancelled = 0
-    for appointment in Appointment.objects.select_for_update(of=("self",)).select_related("patient__user").filter(
-        patient=patient,
-        status__in=(Appointment.Status.REQUESTED, Appointment.Status.CONFIRMED),
-        start__gt=timezone.now(),
-    ):
-        booking.cancel_by_practice(appointment, by=by)
-        cancelled += 1
+    cancelled = len(booking.cancel_future_by_practice(patient, by=by))
     log(instance=patient, action="patients.erased", user=by, title=f"Patient #{patient.pk}")
     deleted, _ = Appointment.objects.filter(patient=patient).delete()
     pk = patient.pk
