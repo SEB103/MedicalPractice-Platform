@@ -10,10 +10,10 @@ from wagtail.log_actions import log
 from notifications.services import notify_patient
 from patients.models import Patient
 from practice.models import ScheduleSettings, Service
+from texts.catalog import t
 
 from .availability import available_slots
 from .models import Appointment
-from texts.catalog import t
 
 S = Appointment.Status
 

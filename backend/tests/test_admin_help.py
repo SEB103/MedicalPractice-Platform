@@ -18,9 +18,9 @@ from accounts.roles import EMPFANG, PRAXISLEITUNG
 from cms.models import LegalPage, PracticeContact
 from practice.admin_setup import setup_checklist
 from practice.demo_website import seed_demo_website
-from texts.models import Text
 from practice.models import Service, WeeklyWindow
 from texts import admin_help
+from texts.models import Text
 
 pytestmark = pytest.mark.django_db
 PASSWORD = "Demo-Passwort-2026!"
@@ -172,9 +172,9 @@ def test_helptext_escapes_markup_and_builds_lists():
     from texts.templatetags.texts import helptext
 
     html = helptext("Choose:\n- <b>Confirm</b>\n- Decline\n\n<script>alert(1)</script>")
-    assert (
-        html
-        == "<p>Choose:</p><ul><li>&lt;b&gt;Confirm&lt;/b&gt;</li><li>Decline</li></ul><p>&lt;script&gt;alert(1)&lt;/script&gt;</p>"
+    assert html == (
+        "<p>Choose:</p><ul><li>&lt;b&gt;Confirm&lt;/b&gt;</li><li>Decline</li></ul>"
+        "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>"
     )
 
 

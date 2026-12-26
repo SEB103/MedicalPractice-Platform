@@ -2,15 +2,15 @@ from datetime import date, datetime, time, timedelta
 
 import django_filters
 from django import forms
-from django.contrib import messages
 from django.conf import settings as django_settings
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
-from django.views.decorators.http import require_POST
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
 from wagtail import hooks
 from wagtail.admin.filters import DateRangePickerWidget, WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
@@ -21,9 +21,9 @@ from wagtail.admin.views.generic import CreateView, EditView, InspectView
 from wagtail.admin.viewsets.model import ModelViewSet
 from wagtail.admin.widgets import AdminDateTimeInput
 
+from notifications.live import open_requests, pending_registrations
 from notifications.services import warn_if_email_failed
 from patients.models import Patient
-from notifications.live import open_requests, pending_registrations
 from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import services

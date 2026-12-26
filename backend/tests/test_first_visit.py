@@ -56,7 +56,7 @@ def test_sample_form_is_a_valid_blank_pdf():
     assert b"/Count 2" in pdf
     for question, _ in QUESTIONS[:3]:
         assert question.split("(")[0].strip().encode("cp1252") in pdf
-    assert "Muster".encode() in pdf and b"@" not in pdf  # fictional, no addresses
+    assert b"Muster" in pdf and b"@" not in pdf  # fictional, no addresses
 
 
 def test_content_api_offers_hint_and_form(client):

@@ -11,7 +11,6 @@ from django.utils import timezone
 from accounts.roles import EMPFANG
 from appointments import services as booking
 from appointments.availability import local_dt
-from appointments.models import Appointment
 from patients import services as patients
 from practice.models import Service, WeeklyWindow
 

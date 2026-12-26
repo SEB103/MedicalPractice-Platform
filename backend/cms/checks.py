@@ -8,7 +8,6 @@ from django.core.checks import Error, Tags, register
 from django.db import DatabaseError
 from django.utils.translation import gettext_lazy as _
 
-
 # Default of settings.py and value of .env.prod.example.
 PLACEHOLDER_NAMES = {"", "Praxis Linden", "Praxis Beispiel"}
 

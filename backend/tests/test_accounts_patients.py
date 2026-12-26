@@ -5,6 +5,7 @@ from datetime import date
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.urls import reverse
@@ -92,7 +93,7 @@ def test_link_rejects_target_with_account(owner):
     first = register()
     services.approve(first, by=owner)
     second = register(email="max.zwei@example.invalid")
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError, match="already has a website account"):
         services.link_registration(second, first, by=owner)
 
 

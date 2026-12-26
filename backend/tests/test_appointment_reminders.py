@@ -1,6 +1,6 @@
 """Reminder e-mails for confirmed appointments. All people and addresses are fictional."""
 
-from datetime import date, datetime, time, timedelta
+from datetime import date, time, timedelta
 
 import pytest
 from django.core.management import call_command
