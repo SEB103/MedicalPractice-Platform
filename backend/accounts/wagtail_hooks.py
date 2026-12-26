@@ -92,9 +92,7 @@ def register_account_admin_urls():
 @hooks.register("register_user_listing_buttons")
 def user_2fa_reset_button(user, request_user):
     if can_reset_2fa(request_user, user) and two_factor.has_confirmed_device(user):
-        yield Button(
-            _("Reset 2FA"), reverse("staff_2fa_reset", args=[user.pk]), icon_name="key", priority=60
-        )
+        yield Button(_("Reset 2FA"), reverse("staff_2fa_reset", args=[user.pk]), icon_name="key", priority=60)
 
 
 @hooks.register("register_log_actions")

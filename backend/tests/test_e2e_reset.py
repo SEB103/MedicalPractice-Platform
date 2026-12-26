@@ -10,8 +10,8 @@ from django.utils import timezone
 
 from appointments.availability import available_slots
 from cms.models import FirstVisit
-from practice.management.commands import e2e_reset
 from patients.models import Patient
+from practice.management.commands import e2e_reset
 from practice.models import Service
 
 pytestmark = pytest.mark.django_db

@@ -41,9 +41,7 @@ def doctor():
 
 
 def admin_login(client, email, password, ip):
-    return client.post(
-        reverse("wagtailadmin_login"), {"username": email, "password": password}, REMOTE_ADDR=ip
-    )
+    return client.post(reverse("wagtailadmin_login"), {"username": email, "password": password}, REMOTE_ADDR=ip)
 
 
 def logged_in(client):
@@ -106,9 +104,7 @@ def test_api_login_respects_lock():
     payload = {"email": "max@example.invalid", "password": "falsch"}
     for _ in range(5):
         client.post(reverse("api-login"), payload, format="json", REMOTE_ADDR=IP_A)
-    response = client.post(
-        reverse("api-login"), {**payload, "password": PASSWORD}, format="json", REMOTE_ADDR=IP_A
-    )
+    response = client.post(reverse("api-login"), {**payload, "password": PASSWORD}, format="json", REMOTE_ADDR=IP_A)
     assert response.status_code == 400
     assert response.json()["code"] == "invalid_credentials"
     assert LoginAttempt.objects.filter(channel="api", succeeded=False).count() == 6

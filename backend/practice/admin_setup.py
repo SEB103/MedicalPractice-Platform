@@ -68,9 +68,12 @@ def _legal_done() -> bool:
 
 
 def _staff():
-    return get_user_model().objects.filter(is_active=True).filter(
-        Q(groups__name__in=[PRAXISLEITUNG, EMPFANG]) | Q(is_superuser=True)
-    ).distinct()
+    return (
+        get_user_model()
+        .objects.filter(is_active=True)
+        .filter(Q(groups__name__in=[PRAXISLEITUNG, EMPFANG]) | Q(is_superuser=True))
+        .distinct()
+    )
 
 
 def _two_factor_done() -> bool:

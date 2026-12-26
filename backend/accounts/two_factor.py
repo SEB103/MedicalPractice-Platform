@@ -16,10 +16,10 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django_otp import login as otp_login
 from django_otp.plugins.otp_static.models import StaticDevice, StaticToken
 from django_otp.plugins.otp_totp.models import TOTPDevice
-from django.utils.translation import gettext as _
 from wagtail.log_actions import log
 
 from . import login_guard
@@ -32,7 +32,13 @@ BACKUP_NAME = "Backup-Codes"
 # Reachable before the second factor: the 2FA pages, logout, and non-sensitive admin assets
 # (the icon sprite is fetched by script and inserted into the page; a redirect would duplicate it).
 ALLOWED_PREFIXES = (
-    "/cms/2fa/", "/cms/logout/", "/cms/login/", "/cms/sprite/", "/cms/jsi18n/", "/cms-app/", "/static/",
+    "/cms/2fa/",
+    "/cms/logout/",
+    "/cms/login/",
+    "/cms/sprite/",
+    "/cms/jsi18n/",
+    "/cms-app/",
+    "/static/",
 )
 
 
@@ -42,12 +48,7 @@ def has_confirmed_device(user) -> bool:
 
 def needs_second_factor(request) -> bool:
     user = getattr(request, "user", None)
-    return (
-        settings.STAFF_2FA_REQUIRED
-        and user is not None
-        and is_practice_staff(user)
-        and not user.is_verified()
-    )
+    return settings.STAFF_2FA_REQUIRED and user is not None and is_practice_staff(user) and not user.is_verified()
 
 
 def _safe_next(request, fallback: str) -> str:

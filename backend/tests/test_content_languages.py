@@ -83,8 +83,13 @@ def test_legal_page_english_has_binding_note():
 
 def test_service_names_localized_in_availability():
     service = Service.objects.create(
-        title="Beratung", title_en="Consultation", description="Gespräch", introduction="Einführung",
-        introduction_en="Introduction", preparation="Fragen notieren", preparation_en="Write down questions",
+        title="Beratung",
+        title_en="Consultation",
+        description="Gespräch",
+        introduction="Einführung",
+        introduction_en="Introduction",
+        preparation="Fragen notieren",
+        preparation_en="Write down questions",
     )
     client = APIClient()
     english = client.get(reverse("api-services"), HTTP_X_LANGUAGE="en").json()

@@ -56,7 +56,7 @@ def test_sample_form_is_a_valid_blank_pdf():
     assert b"/Count 2" in pdf
     for question, _ in QUESTIONS[:3]:
         assert question.split("(")[0].strip().encode("cp1252") in pdf
-    assert "Muster".encode() in pdf and b"@" not in pdf  # fictional, no addresses
+    assert b"Muster" in pdf and b"@" not in pdf  # fictional, no addresses
 
 
 def test_content_api_offers_hint_and_form(client):
@@ -105,9 +105,7 @@ def test_first_visit_flag_until_a_confirmed_visit_took_place(service):
     Appointment.objects.filter(pk=appointment.pk).update(start=timezone.now() - timedelta(days=1))
     assert patient.first_visit is False
 
-    known = patients.create_by_staff(
-        by=None, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2)
-    )
+    known = patients.create_by_staff(by=None, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2))
     assert known.first_visit is False
 
 

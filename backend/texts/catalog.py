@@ -44,7 +44,11 @@ def sync(directory: Path | None = None) -> dict:
     for language in languages():
         catalog = load_catalog(language, directory)
         existing = {t.key: t for t in Text.objects.filter(language=language)}
-        new = [Text(key=k, language=language, value=v, section=k.split(".", 1)[0]) for k, v in catalog.items() if k not in existing]
+        new = [
+            Text(key=k, language=language, value=v, section=k.split(".", 1)[0])
+            for k, v in catalog.items()
+            if k not in existing
+        ]
         Text.objects.bulk_create(new)
         added += len(new)
         for key, text in existing.items():
@@ -79,9 +83,7 @@ def texts_for(language: str) -> tuple[str, dict[str, str]]:
     if cached is None:
         merged = dict(Text.objects.filter(language=settings.SOURCE_LANGUAGE).values_list("key", "value"))
         if language != settings.SOURCE_LANGUAGE:
-            merged.update(
-                (k, v) for k, v in Text.objects.filter(language=language).values_list("key", "value") if v
-            )
+            merged.update((k, v) for k, v in Text.objects.filter(language=language).values_list("key", "value") if v)
         for stale in [k for k in _cache if k[1] != current]:
             del _cache[stale]
         _cache[(language, current)] = cached = merged

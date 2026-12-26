@@ -28,9 +28,7 @@ class TextsView(APIView):
     def get(self, request):
         language = request.query_params.get("lang", settings.DEFAULT_SITE_LANGUAGE)
         if language not in languages():
-            return Response(
-                {"code": "unsupported_language", "message": "Unsupported language."}, status=400
-            )
+            return Response({"code": "unsupported_language", "message": "Unsupported language."}, status=400)
         version, texts = texts_for(language)
         etag = f'"{language}-{version}"'
         if request.headers.get("If-None-Match") == etag:

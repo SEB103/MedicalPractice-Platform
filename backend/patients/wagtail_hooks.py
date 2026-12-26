@@ -7,16 +7,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
-from django.views.decorators.http import require_POST
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
 from wagtail import hooks
-from wagtail.log_actions import log
 from wagtail.admin.ui.tables import Column, TitleColumn
 from wagtail.admin.views.generic import CreateView, EditView, InspectView
 from wagtail.admin.viewsets.model import ModelViewSet
+from wagtail.log_actions import log
 
-from notifications.services import warn_if_email_failed
 from notifications.live import pending_registrations
+from notifications.services import warn_if_email_failed
 from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
 
 from . import erasure, invitations, services
@@ -25,7 +25,14 @@ from .models import Patient
 from .retention import stale_registrations
 
 FORM_FIELDS = [
-    "first_name", "last_name", "birth_date", "email", "phone", "street", "postal_code", "city",
+    "first_name",
+    "last_name",
+    "birth_date",
+    "email",
+    "phone",
+    "street",
+    "postal_code",
+    "city",
     "reminders_enabled",
 ]
 
@@ -38,20 +45,18 @@ def register_patient_log_actions(actions):
     actions.register_action("patients.block", _("Patient blocked"), _("Patient blocked"))
     actions.register_action("patients.unblock", _("Patient unblocked"), _("Patient unblocked"))
     actions.register_action("patients.reopen", _("Registration reopened"), _("Registration reopened"))
-    actions.register_action(
-        "patients.register", _("Registration via the website"), _("Registration via the website")
-    )
+    actions.register_action("patients.register", _("Registration via the website"), _("Registration via the website"))
     for key, label in (
         ("patients.invite", _("Invited to the website")),
         ("patients.invitation_accepted", _("Invitation accepted")),
     ):
         actions.register_action(key, label, label)
     actions.register_action(
-        "patients.account_deleted", _("Website account deleted by the patient"), _("Website account deleted by the patient")
+        "patients.account_deleted",
+        _("Website account deleted by the patient"),
+        _("Website account deleted by the patient"),
     )
-    actions.register_action(
-        "patients.link", _("Account linked to patient"), _("Account linked to patient")
-    )
+    actions.register_action("patients.link", _("Account linked to patient"), _("Account linked to patient"))
     actions.register_action("patients.data_export", _("Data export created"), _("Data export created"))
     actions.register_action("patients.erased", _("Patient deleted on request"), _("Patient deleted on request"))
 
@@ -98,9 +103,7 @@ class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         patient = self.object
-        pending_registration = (
-            patient.source == Patient.Source.WEBSITE and patient.status == Patient.Status.PENDING
-        )
+        pending_registration = patient.source == Patient.Source.WEBSITE and patient.status == Patient.Status.PENDING
         user = self.request.user
         context.update(
             matches=services.possible_matches(patient).filter(user__isnull=True, status="approved")

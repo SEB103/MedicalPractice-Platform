@@ -1,4 +1,8 @@
-"""Development/testing baseline only. Not approved for production or patient data."""
+"""Settings for development, tests and the server; everything that differs comes from the environment.
+
+Without ``DJANGO_DEBUG=1`` the secure server values apply. Server settings are described in
+``deployment/.env.prod.example`` and checked with ``manage.py check --deploy``.
+"""
 
 import os
 from pathlib import Path
@@ -15,8 +19,7 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set unless DJANGO_DEBUG=1.")
 
 ALLOWED_HOSTS = [
-    host.strip() for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if host.strip()
+    host.strip() for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host.strip()
 ]
 
 INSTALLED_APPS = [

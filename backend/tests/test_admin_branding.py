@@ -24,7 +24,9 @@ def reception(client):
 
 
 def test_inspect_shows_dash_and_german_labels(client, reception):
-    patient = patients.create_by_staff(by=reception, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2))
+    patient = patients.create_by_staff(
+        by=reception, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2)
+    )
     html = client.get(reverse("patients:inspect", args=[patient.pk])).content.decode()
     assert ">None<" not in html and "None\n" not in html.split("<main")[1]
     assert "—" in html and "Angelegt am" in html

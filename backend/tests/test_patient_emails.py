@@ -48,8 +48,11 @@ def day():
 def register():
     """A website registration whose address is already confirmed (confirmation: test_self_service)."""
     patient = patients.register_from_website(
-        email=ACCOUNT, password="Demo-Passwort-2026!", first_name="Max",
-        last_name="Mustermann", birth_date=date(1980, 5, 17),
+        email=ACCOUNT,
+        password="Demo-Passwort-2026!",
+        first_name="Max",
+        last_name="Mustermann",
+        birth_date=date(1980, 5, 17),
     )
     patient.user.email_verified_at = timezone.now()
     patient.user.save()
@@ -137,9 +140,7 @@ def test_rolled_back_decision_sends_nothing(sent):
     assert sent(fail_after_approval) == []
 
 
-def test_mail_failure_keeps_decision_and_logs_no_address(
-    settings, caplog, django_capture_on_commit_callbacks
-):
+def test_mail_failure_keeps_decision_and_logs_no_address(settings, caplog, django_capture_on_commit_callbacks):
     settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     settings.EMAIL_HOST, settings.EMAIL_PORT = "127.0.0.1", 1  # nothing listens here
     patient = register()

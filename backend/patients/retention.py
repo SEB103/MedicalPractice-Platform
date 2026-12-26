@@ -45,9 +45,7 @@ def stale_registrations(now=None) -> tuple[list[Patient], list[Patient]]:
     )
     seen = {p.pk for p in unconfirmed}
     unapproved = [
-        p
-        for p in _candidates().filter(created_at__lt=now - timedelta(days=UNAPPROVED_DAYS))
-        if p.pk not in seen
+        p for p in _candidates().filter(created_at__lt=now - timedelta(days=UNAPPROVED_DAYS)) if p.pk not in seen
     ]
     return unconfirmed, unapproved
 

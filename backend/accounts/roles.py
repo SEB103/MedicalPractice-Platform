@@ -31,9 +31,7 @@ WEBSITE_PERMISSIONS = [
     ("cms", "change_appearance"),
     ("cms", "change_firstvisit"),
 ] + [
-    ("cms", f"{action}_{model}")
-    for model in ("faqitem", "legalpage")
-    for action in ("view", "add", "change", "delete")
+    ("cms", f"{action}_{model}") for model in ("faqitem", "legalpage") for action in ("view", "add", "change", "delete")
 ]
 
 ROLE_PERMISSIONS = {

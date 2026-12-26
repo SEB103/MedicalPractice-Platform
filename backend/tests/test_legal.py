@@ -69,7 +69,11 @@ def test_registration_and_invitation_store_privacy_notice():
     reception = get_user_model().objects.create_user("empfang@example.invalid", PASSWORD)
     reception.groups.add(Group.objects.get(name=EMPFANG))
     erika = patients.create_by_staff(
-        by=reception, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2), email="erika@example.invalid"
+        by=reception,
+        first_name="Erika",
+        last_name="Musterfrau",
+        birth_date=date(1975, 1, 2),
+        email="erika@example.invalid",
     )
     assert erika.privacy_noticed_at is None
     invitations.send_invitation(erika, by=reception)
@@ -147,7 +151,9 @@ def _finish_go_live():
 
 
 def test_unreviewed_legal_pages_banner_when_public(client, settings):
-    lead, reception = (get_user_model().objects.create_user(f"{n}@example.invalid", PASSWORD) for n in ("lead", "empfang"))
+    lead, reception = (
+        get_user_model().objects.create_user(f"{n}@example.invalid", PASSWORD) for n in ("lead", "empfang")
+    )
     lead.groups.add(Group.objects.get(name=PRAXISLEITUNG))
     reception.groups.add(Group.objects.get(name=EMPFANG))
 

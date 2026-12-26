@@ -110,11 +110,11 @@ def accept_invitation(token: str, password: str, language: str = "de"):
     if _address_taken(patient.email):
         raise AccountExists
     User = get_user_model()
-    validate_password(password, user=User(email=patient.email, first_name=patient.first_name, last_name=patient.last_name))
-    now = timezone.now()
-    user = User.objects.create_user(
-        email=patient.email, password=password, email_verified_at=now, language=language
+    validate_password(
+        password, user=User(email=patient.email, first_name=patient.first_name, last_name=patient.last_name)
     )
+    now = timezone.now()
+    user = User.objects.create_user(email=patient.email, password=password, email_verified_at=now, language=language)
     patient.user = user
     patient.account_linked_at = now
     notice = privacy_notice(now)

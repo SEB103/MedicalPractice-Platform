@@ -91,9 +91,7 @@ def test_icon_sprite_reachable_before_second_factor(client, reception):
 def test_valid_totp_grants_access_and_keeps_next(client, reception):
     device = enrolled(reception)
     password_login(client, reception)
-    response = client.post(
-        reverse("staff_2fa_verify"), {"code": current_code(device), "next": "/cms/patients/"}
-    )
+    response = client.post(reverse("staff_2fa_verify"), {"code": current_code(device), "next": "/cms/patients/"})
     assert response.status_code == 302 and response["Location"] == "/cms/patients/"
     assert client.get("/cms/patients/").status_code == 200
 
@@ -163,8 +161,11 @@ def test_reset_command(reception):
 def test_patient_api_unaffected():
     patients.approve(
         patients.register_from_website(
-            email="max@example.invalid", password=PASSWORD, first_name="Max",
-            last_name="Mustermann", birth_date="1980-05-17",
+            email="max@example.invalid",
+            password=PASSWORD,
+            first_name="Max",
+            last_name="Mustermann",
+            birth_date="1980-05-17",
         ),
         by=None,
     )

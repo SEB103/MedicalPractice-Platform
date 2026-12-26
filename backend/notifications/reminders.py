@@ -54,8 +54,7 @@ def due_reminders(now: datetime) -> list[Appointment]:
             patient__reminders_enabled=True,
         )
         .filter(
-            Q(patient__user__email_verified_at__isnull=False)
-            | Q(patient__user__isnull=True) & ~Q(patient__email="")
+            Q(patient__user__email_verified_at__isnull=False) | Q(patient__user__isnull=True) & ~Q(patient__email="")
         )
         .select_related("patient__user")
     )
@@ -76,8 +75,7 @@ def send_due_reminders(now: datetime | None = None, *, dry_run: bool = False) ->
             with transaction.atomic():
                 appointment = (
                     Appointment.objects.select_for_update(skip_locked=True, of=("self",))
-                    .filter(pk=candidate.pk, reminder_sent_at__isnull=True,
-                            status=Appointment.Status.CONFIRMED)
+                    .filter(pk=candidate.pk, reminder_sent_at__isnull=True, status=Appointment.Status.CONFIRMED)
                     .first()
                 )
                 if appointment is None:

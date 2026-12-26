@@ -1,6 +1,6 @@
 """Reminder e-mails for confirmed appointments. All people and addresses are fictional."""
 
-from datetime import date, datetime, time, timedelta
+from datetime import date, time, timedelta
 
 import pytest
 from django.core.management import call_command
@@ -25,8 +25,11 @@ def service():
 @pytest.fixture
 def patient():
     patient = patients.register_from_website(
-        email="max@example.invalid", password="Demo-Passwort-2026!", first_name="Max",
-        last_name="Mustermann", birth_date=date(1980, 5, 17),
+        email="max@example.invalid",
+        password="Demo-Passwort-2026!",
+        first_name="Max",
+        last_name="Mustermann",
+        birth_date=date(1980, 5, 17),
     )
     patient.user.email_verified_at = timezone.now()  # only confirmed addresses get reminders
     patient.user.save()
@@ -67,12 +70,18 @@ def test_only_confirmed_appointments_of_patients_who_want_them(patient, service,
     now = at(MONDAY - timedelta(days=1), 10)
     cancelled = book(patient, service, at(MONDAY, 9))
     booking.cancel_by_practice(cancelled, by=None)
-    other = patients.create_by_staff(by=None, first_name="Erika", last_name="Musterfrau",
-                                     birth_date=date(1975, 1, 2))  # no e-mail address
+    other = patients.create_by_staff(
+        by=None, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2)
+    )  # no e-mail address
     book(other, service, at(MONDAY, 10))
-    quiet = patients.create_by_staff(by=None, first_name="Eva", last_name="Ruhig",
-                                     birth_date=date(1970, 2, 3), email="eva@example.invalid",
-                                     reminders_enabled=False)
+    quiet = patients.create_by_staff(
+        by=None,
+        first_name="Eva",
+        last_name="Ruhig",
+        birth_date=date(1970, 2, 3),
+        email="eva@example.invalid",
+        reminders_enabled=False,
+    )
     book(quiet, service, at(MONDAY, 11))
     assert run(now, mailoutbox)[0].due == 0
 

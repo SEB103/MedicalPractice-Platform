@@ -60,7 +60,11 @@ class LoginAttempt(models.Model):
     identifier_hash = models.CharField(max_length=64, db_index=True)
     ip = models.GenericIPAddressField(_("IP address"), null=True, blank=True)
     user = models.ForeignKey(
-        "accounts.User", verbose_name=_("User"), null=True, blank=True, on_delete=models.SET_NULL,
+        "accounts.User",
+        verbose_name=_("User"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
         related_name="+",
     )
     succeeded = models.BooleanField(_("Successful"), default=False)

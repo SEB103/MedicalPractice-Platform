@@ -16,7 +16,14 @@ from config.site import site_url
 from .models import Patient
 
 PERSONAL_FIELDS = [
-    "first_name", "last_name", "birth_date", "email", "phone", "street", "postal_code", "city",
+    "first_name",
+    "last_name",
+    "birth_date",
+    "email",
+    "phone",
+    "street",
+    "postal_code",
+    "city",
 ]
 
 
@@ -64,7 +71,10 @@ def _patient_data(patient: Patient) -> dict:
         "erstellt_am": _local(timezone.now()),
         "praxis": settings.PRACTICE_NAME,
         "stammdaten": [
-            {"feld": _label(field), "wert": _local(getattr(patient, field)) if field == "birth_date" else getattr(patient, field)}
+            {
+                "feld": _label(field),
+                "wert": _local(getattr(patient, field)) if field == "birth_date" else getattr(patient, field),
+            }
             for field in PERSONAL_FIELDS
         ],
         "verwaltung": [
@@ -92,7 +102,9 @@ def _patient_data(patient: Patient) -> dict:
                 "ende": _local(appointment.end),
                 "terminart": appointment.service.title if appointment.service else "",
                 "status": str(appointment.display_label),
-                "angelegt_ueber": "Praxis" if appointment.created_by_id and appointment.created_by_id != patient.user_id else "Website",
+                "angelegt_ueber": "Praxis"
+                if appointment.created_by_id and appointment.created_by_id != patient.user_id
+                else "Website",
                 "hinweis_an_patient": appointment.decline_reason,
             }
             for appointment in appointments

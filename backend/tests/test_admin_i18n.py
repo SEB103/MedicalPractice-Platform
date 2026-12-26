@@ -92,15 +92,15 @@ def test_admin_english_for_staff_preference(client, reception):
     html = client.get(reverse("appointments_calendar")).content.decode()
     assert "Next week" in html and "Calendar" in html
     assert "Nächste Woche" not in html
-    patients.create_by_staff(
-        by=reception, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2)
-    )
+    patients.create_by_staff(by=reception, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2))
     html = client.get(reverse("patients:index")).content.decode()
     assert "Last name" in html and "Created by the practice" in html
     assert "Nachname" not in html
 
 
-GERMAN = re.compile(r"[äöüß]|\b(Anfrage|Geschlossen|frei|Zeit blockiert|Verwaltung|Termine?|Uhr|Heute|Hinweis|Notiz|Praxisleitung)\b")
+GERMAN = re.compile(
+    r"[äöüß]|\b(Anfrage|Geschlossen|frei|Zeit blockiert|Verwaltung|Termine?|Uhr|Heute|Hinweis|Notiz|Praxisleitung)\b"
+)
 
 
 def test_english_admin_has_no_german_calendar_labels(client, reception):
@@ -113,7 +113,10 @@ def test_english_admin_has_no_german_calendar_labels(client, reception):
     for weekday in range(5):
         WeeklyWindow.objects.create(weekday=weekday, start=time(9), end=time(12))
     person = patients.register_from_website(
-        email="max@example.invalid", password="Demo-Passwort-2026!", first_name="Max", last_name="Mustermann",
+        email="max@example.invalid",
+        password="Demo-Passwort-2026!",
+        first_name="Max",
+        last_name="Mustermann",
         birth_date=date(1980, 5, 17),
     )
     booking.request_appointment(patients.approve(person, by=None), service, local_dt(monday, time(9)))
@@ -131,8 +134,11 @@ def test_english_admin_has_no_german_calendar_labels(client, reception):
     for label in ("Request · Mustermann, Max", "Time blocked", "free", "Closed"):
         assert label in calendar
     urls = [
-        f"{reverse('appointments_calendar')}?week={monday.isoformat()}", reverse("appointments:index"),
-        reverse("wagtailadmin_home"), reverse("closure:index"), reverse("closure:add"),
+        f"{reverse('appointments_calendar')}?week={monday.isoformat()}",
+        reverse("appointments:index"),
+        reverse("wagtailadmin_home"),
+        reverse("closure:index"),
+        reverse("closure:add"),
         reverse("appointments_day_list", args=[monday.isoformat()]),
     ]
     found = {url: GERMAN.search(visible(url)) for url in urls}

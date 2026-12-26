@@ -18,9 +18,9 @@ from accounts.roles import EMPFANG, PRAXISLEITUNG
 from cms.models import LegalPage, PracticeContact
 from practice.admin_setup import setup_checklist
 from practice.demo_website import seed_demo_website
-from texts.models import Text
 from practice.models import Service, WeeklyWindow
 from texts import admin_help
+from texts.models import Text
 
 pytestmark = pytest.mark.django_db
 PASSWORD = "Demo-Passwort-2026!"
@@ -108,13 +108,18 @@ def test_handbook_page_requires_admin_access(client):
 def _set_up_practice():
     seed_demo_website()
     contact = PracticeContact.load()
-    contact.address, contact.phone, contact.email = "Musterweg 1, 12345 Musterstadt", "030 000000", "praxis@example.invalid"
+    contact.address, contact.phone, contact.email = (
+        "Musterweg 1, 12345 Musterstadt",
+        "030 000000",
+        "praxis@example.invalid",
+    )
     contact.save()
     WeeklyWindow.objects.get_or_create(weekday=0, start=time(8), end=time(12))
     Service.objects.update_or_create(title="Sprechstunde", defaults={"is_active": True})
     for slug in LegalPage.Slug.values:
         LegalPage.objects.update_or_create(
-            slug=slug, defaults={"title": "Geprüfte Seite", "intro": "Fertig.", "sections": [], "reviewed_at": date(2026, 12, 1)}
+            slug=slug,
+            defaults={"title": "Geprüfte Seite", "intro": "Fertig.", "sections": [], "reviewed_at": date(2026, 12, 1)},
         )
 
 
@@ -166,12 +171,16 @@ def test_setup_panel_only_for_praxisleitung(client):
 def test_helptext_escapes_markup_and_builds_lists():
     from texts.templatetags.texts import helptext
 
-    html = helptext('Choose:\n- <b>Confirm</b>\n- Decline\n\n<script>alert(1)</script>')
-    assert html == "<p>Choose:</p><ul><li>&lt;b&gt;Confirm&lt;/b&gt;</li><li>Decline</li></ul><p>&lt;script&gt;alert(1)&lt;/script&gt;</p>"
+    html = helptext("Choose:\n- <b>Confirm</b>\n- Decline\n\n<script>alert(1)</script>")
+    assert html == (
+        "<p>Choose:</p><ul><li>&lt;b&gt;Confirm&lt;/b&gt;</li><li>Decline</li></ul>"
+        "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>"
+    )
 
 
 def test_setup_checklist_requires_practice_name(client):
     """The names shown on every page must be the practice's own, not the neutral default."""
+
     def done():
         return {item.key: item.done for item in setup_checklist()}["name"]
 

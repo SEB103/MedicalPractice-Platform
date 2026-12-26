@@ -179,9 +179,7 @@ def possible_matches(patient: Patient) -> QuerySet[Patient]:
 
 
 @transaction.atomic
-def link_registration(
-    registration: Patient, target: Patient, *, by, copy_fields: Iterable[str] = ()
-) -> Patient:
+def link_registration(registration: Patient, target: Patient, *, by, copy_fields: Iterable[str] = ()) -> Patient:
     """Attach a pending website registration's account to an existing patient record.
 
     The target record stays authoritative; only the explicitly chosen contact fields are copied.

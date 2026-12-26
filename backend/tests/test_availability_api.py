@@ -117,7 +117,9 @@ def test_expired_counters_are_purged(settings):
     cache.set("fresh", 1, 3600 * 24)
     table = settings.CACHES["default"]["LOCATION"]
     with connection.cursor() as cursor:
-        cursor.execute(f'UPDATE "{table}" SET expires = now() - interval \'1 hour\' WHERE cache_key LIKE %s', ["%expired"])
+        cursor.execute(
+            f"UPDATE \"{table}\" SET expires = now() - interval '1 hour' WHERE cache_key LIKE %s", ["%expired"]
+        )
         call_command("purge_expired_cache")
         cursor.execute(f'SELECT cache_key FROM "{table}"')
         assert [key for (key,) in cursor.fetchall()] == [":1:fresh"]

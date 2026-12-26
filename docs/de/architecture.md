@@ -68,7 +68,7 @@ flowchart LR
 |-------|----------|----|
 | Fachlogik, API, Berechtigungen, Verwaltung | pytest + pytest-django gegen PostgreSQL | `backend/tests/` |
 | Einheiten und Komponenten der Website | Vitest | `frontend/tests/` |
-| Typen und Stil | vue-tsc, ESLint | `frontend/` |
+| Typen und Stil | vue-tsc, ESLint; Ruff für Python | `frontend/`, `backend/ruff.toml` |
 | Abläufe, Barrierefreiheit | Playwright + axe | `e2e/tests/` |
 | Server-Stack | Docker-Build, Smoke-Test, Backup/Wiederherstellung | `deployment/` |
 
