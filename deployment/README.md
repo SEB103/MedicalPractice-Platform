@@ -15,8 +15,8 @@ PostgreSQL and a nightly backup (ADR 0005). Files in this folder:
 | `smoke.sh` | Checks a running stack (health, headers, hidden admin, cookies). |
 
 Before a real patient-facing start: data protection impact assessment, data processing agreements
-(AVV) with the hosting and mail providers, an encrypted off-server copy of the backups, and a
-tested restore (see `SECURITY.md`).
+(AVV) with the hosting and mail providers, an encrypted off-server copy of the backups, a
+tested restore and an external monitor (see `SECURITY.md`).
 
 ## What runs where
 
@@ -29,7 +29,10 @@ tested restore (see `SECURITY.md`).
 - `scheduler` sends appointment reminders every 15 minutes and runs the nightly clean-ups from 03:00:
   `purge_stale_registrations`, `purge_login_attempts`, `purge_expired_cache` (rate-limit counters) and
   `purge_old_appointments` (only if a retention period is set in "Terminregeln"). The list is in
-  `backend/notifications/scheduler.py`.
+  `backend/notifications/scheduler.py`. Every hour it checks backup, jobs and outgoing mail and reports
+  new and resolved problems to `ALERT_EMAIL`; for this it can read `BACKUP_DIR`, but not write to it.
+- `GET /api/v1/health/ready/` answers 200 while the database works and the scheduler has reported within
+  5 minutes, otherwise 503. Let an external monitor watch it: a server that is down sends no e-mail.
 - `backup` writes `database.dump`, `media.tar.gz` and `SHA256SUMS` to `BACKUP_DIR/YYYY-MM-DD/`
   every night after `BACKUP_AT` and keeps `BACKUP_KEEP_DAYS` days. The dump is checked before it
   replaces an older one, old folders are only removed after a success, and a failed backup is tried

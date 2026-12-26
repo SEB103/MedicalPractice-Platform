@@ -35,6 +35,7 @@ flowchart LR
 | `backend/practice/` | Appointment types, consultation times, closures, appointment rules, setup checklist |
 | `backend/cms/` | Website content and legal pages (German/English fields), content API, admin branding |
 | `backend/notifications/` | E-mails to patients, calendar files (`.ics`), reminders, scheduler, live notifications for staff |
+| `backend/operations/` | Results of periodic jobs, system status, alert e-mails, readiness endpoint |
 | `backend/texts/` | Interface texts from the database, texts API, text editor, admin help and handbook |
 | `backend/locale/` | German translation of admin labels (`django.po`, compiled `django.mo`) |
 | `i18n/catalog/` | Interface texts: `en.json` (source), `de.json` (translation) |

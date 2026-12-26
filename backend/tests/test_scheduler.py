@@ -44,6 +44,7 @@ def test_daily_job_on_daylight_saving_change():
     assert not scheduler.is_due(job, at(2027, 10, 31, 3, 30), at(2027, 10, 31, 3, 0))
 
 
+@pytest.mark.django_db
 def test_failed_job_does_not_stop_others(monkeypatch):
     called = []
 

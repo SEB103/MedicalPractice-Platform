@@ -13,6 +13,8 @@ from rest_framework.views import APIView
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
+from operations.views import ReadyView
+
 
 class HealthView(APIView):
     """Public non-sensitive process health endpoint; no patient information."""
@@ -27,6 +29,7 @@ class HealthView(APIView):
 
 urlpatterns = [
     path("api/v1/health/", HealthView.as_view(), name="api-health"),
+    path("api/v1/health/ready/", ReadyView.as_view(), name="api-ready"),
     path(
         "api/v1/schema/",
         SpectacularAPIView.as_view(authentication_classes=[], permission_classes=[AllowAny]),

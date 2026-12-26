@@ -13,6 +13,9 @@ code() { curl -s $INSECURE -o /dev/null -w '%{http_code}' "$BASE$1"; }
 headers() { curl -s $INSECURE -D - -o /dev/null "$BASE$1"; }
 
 [ "$(code /api/v1/health/)" = 200 ] && ok "health 200" || bad "health 200"
+# The scheduler reports every minute; right after a start it needs a few seconds.
+for _ in 1 2 3 4 5 6; do ready="$(code /api/v1/health/ready/)"; [ "$ready" = 200 ] && break; sleep 5; done
+[ "$ready" = 200 ] && ok "database and scheduler ready" || bad "database and scheduler ready"
 curl -s $INSECURE "$BASE/" | grep -qi "<title>" && ok "website index" || bad "website index"
 [ "$(code /cms/login/)" = 200 ] && ok "admin login page" || bad "admin login page"
 [ "$(code /django-admin/)" = 404 ] && ok "django-admin hidden" || bad "django-admin hidden"

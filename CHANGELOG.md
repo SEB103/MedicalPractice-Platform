@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- System status: the scheduler records the result of every job, the backup and outgoing e-mail. Problems appear on the admin home page of the Praxisleitung and are e-mailed once to `ALERT_EMAIL`, again when resolved. New public endpoint `GET /api/v1/health/ready/` (200/503, no details) for an external monitor; the scheduler container has a health check. On an existing server set `ALERT_EMAIL` and run `migrate`.
+- The scheduler keeps working after a restart of PostgreSQL.
 - Python code is checked and formatted with Ruff (`backend/ruff.toml`), also in CI.
 - Dependencies: Wagtail 7.4.5, psycopg 3.3.10, pytest-django 4.14.0; Quasar 2.36.0, `@quasar/app-vite` 3.10.4, Vue Router 5.7.6 and the other minor and patch updates of the npm group.
 - Closures have two texts: "Text für die Website" (public) and the new "Interne Notiz" (team only, shown in the admin calendar). The old note was public without saying so; the migration moves existing notes to the internal field and clears the public one, so the practice enters public texts again where wanted.

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "appointments",
     "cms",
     "notifications",
+    "operations",
     "texts",
     "wagtail.contrib.settings",
     "wagtail.contrib.forms",
@@ -178,6 +179,11 @@ else:
     EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
     EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "0" if DEBUG else "1") == "1"
     EMAIL_TIMEOUT = 10  # Staff actions send e-mails directly: never hang on an unreachable server.
+
+# System status (operations app): technical problems are reported to ALERT_EMAIL (empty = no e-mail).
+# Only the scheduler container sees the backup folder; empty = the backup is not checked.
+ALERT_EMAIL = os.getenv("ALERT_EMAIL", "")
+BACKUP_STATUS_FILE = os.getenv("BACKUP_STATUS_FILE", "")
 
 LANGUAGE_CODE = "de-de"
 TIME_ZONE = "Europe/Berlin"

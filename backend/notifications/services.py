@@ -17,6 +17,7 @@ from django.utils.translation import gettext_lazy as _
 from cms.models import FirstVisit, PracticeContact
 from config.language import patient_language
 from config.site import site_url
+from operations.jobs import MAIL, record_mail_error, record_success
 from patients.models import Patient
 from texts.catalog import t
 
@@ -92,11 +93,13 @@ def send_now(patient: Patient, kind: str, *, appointment=None, **context) -> Non
         content = ics.calendar_file(appointment, method=method, now=timezone.now(), language=language)
         message.attach(ics.FILENAME, content, f"text/calendar; method={method}")
     message.send()
+    record_success(MAIL)
 
 
 def log_failure(kind: str, source: models.Model, error: Exception) -> None:
     # SMTP errors may contain the address: log only the error type and the anonymous record.
     logger.error("E-mail %s for %s not sent: %s", kind, source, type(error).__name__)
+    record_mail_error(error)
 
 
 def _send_safely(patient: Patient, kind: str, source: models.Model, context: dict) -> None:
