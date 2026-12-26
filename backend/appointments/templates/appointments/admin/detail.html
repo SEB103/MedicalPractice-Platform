@@ -1,6 +1,9 @@
 {% extends "wagtailadmin/generic/inspect.html" %}
 {% load i18n %}
 
+{% block extra_css %}{{ block.super }}{{ move_form.media.css }}{% endblock %}
+{% block extra_js %}{{ block.super }}{{ move_form.media.js }}{% endblock %}
+
 {% block main_content %}
     <p><strong>{% translate "Patient:" %}</strong>
         {% if object.patient %}<a href="{% url 'patients:inspect' object.patient.pk %}">{{ patient_label }}</a>{% else %}{{ patient_label }}{% endif %}
@@ -31,17 +34,22 @@
                 <button type="submit" class="button button-secondary no">{% translate "Decline" %}</button>
             </form>
         {% endif %}
-        {% if object.status == "requested" or object.status == "confirmed" %}
+        {% if move_form %}
             <form method="post" action="{% url 'appointments_action' object.pk 'reschedule' %}" class="w-mb-4">
                 {% csrf_token %}
-                <label for="start">{% translate "New start (DD.MM.YYYY HH:MM)" %}</label>
-                <input id="start" type="text" name="start" placeholder="03.11.2026 10:00">
+                {{ move_form.start.label_tag }}
+                {{ move_form.start }}
                 <button type="submit" class="button button-secondary">{% translate "Move" %}</button>
             </form>
         {% endif %}
         {% if object.display_status == "completed" %}
             <form method="post" action="{% url 'appointments_action' object.pk 'no_show' %}" class="w-mb-4">
                 {% csrf_token %}<button type="submit" class="button button-secondary">{% translate "No-show" %}</button>
+            </form>
+        {% endif %}
+        {% if object.status == "no_show" %}
+            <form method="post" action="{% url 'appointments_action' object.pk 'undo_no_show' %}" class="w-mb-4">
+                {% csrf_token %}<button type="submit" class="button button-secondary">{% translate "Patient did come: undo no-show" %}</button>
             </form>
         {% endif %}
         {% if object.status == "requested" or object.status == "confirmed" or object.status == "blocked" %}

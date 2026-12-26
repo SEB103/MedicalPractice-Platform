@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Staff choose a free time with one click when they enter or move an appointment (also for today); any other time can still be entered. A no-show recorded by mistake can be undone.
 - Moving a confirmed appointment no longer gives it up: it stays booked until the practice confirms the new time, and stays valid if the practice declines or the patient withdraws the request. Staff see "from … to …" at the request. New API field `pending_move`.
 - Encrypted copy of the nightly backups outside the server (restic, S3 or SFTP, ADR 0007): off until `RESTIC_REPOSITORY` and `COMPOSE_PROFILES=offsite` are set; 14 daily, 8 weekly and 6 monthly copies; a failed copy is reported like a failed backup. The template of the Datenschutzerklärung asks how long erased data stays in backups; existing pages are not changed.
 - System status: the scheduler records the result of every job, the backup and outgoing e-mail. Problems appear on the admin home page of the Praxisleitung and are e-mailed once to `ALERT_EMAIL`, again when resolved. New public endpoint `GET /api/v1/health/ready/` (200/503, no details) for an external monitor; the scheduler container has a health check. On an existing server set `ALERT_EMAIL` and run `migrate`.

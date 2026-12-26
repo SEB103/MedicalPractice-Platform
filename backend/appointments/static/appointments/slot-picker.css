@@ -1,0 +1,24 @@
+/* Free times above a "start" field (slot-picker.js); colours follow the light and dark admin theme. */
+.mp-slots {
+  margin-block-end: 1rem;
+}
+.mp-slots input[type='date'] {
+  display: block;
+  width: auto;
+}
+.mp-slots [role='status'] {
+  margin-block: 0.5rem;
+}
+.mp-slots__times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mp-slots__times .button {
+  margin: 0; /* Wagtail indents every button after the first */
+}
+.mp-slots__times .button[aria-pressed='true'],
+.mp-slots__times .button[aria-pressed='true']:hover {
+  background-color: var(--w-color-surface-button-default);
+  color: var(--w-color-text-button);
+}

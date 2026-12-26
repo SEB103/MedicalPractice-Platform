@@ -5,12 +5,13 @@ from django import forms
 from django.conf import settings as django_settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST
 from wagtail import hooks
 from wagtail.admin.filters import DateRangePickerWidget, WagtailFilterSet
 from wagtail.admin.forms import WagtailAdminModelForm
@@ -25,11 +26,13 @@ from notifications.live import open_requests, pending_registrations
 from notifications.services import warn_if_email_failed
 from patients.models import Patient
 from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
+from practice.models import Service
 
 from . import services
-from .availability import local_dt
+from .availability import local_dt, staff_slots
 from .calendar import build_week, week_start
 from .models import ACTIVE_STATUSES, Appointment
+from .widgets import AdminSlotPickerInput, SlotPickerInput
 
 ACTIONS_LOG = {
     "request": _("Appointment requested"),
@@ -37,6 +40,7 @@ ACTIONS_LOG = {
     "confirm": _("Appointment confirmed"),
     "decline": _("Appointment declined"),
     "no_show": _("No-show"),
+    "no_show_undone": _("No-show undone"),
     "book": _("Appointment entered by the practice"),
     "block": _("Time blocked"),
     "reschedule": _("Appointment moved"),
@@ -77,7 +81,10 @@ class StaffBookingForm(WagtailAdminModelForm):
     class Meta:
         model = Appointment
         fields = ["patient", "service", "start", "end"]
-        widgets = {"start": AdminDateTimeInput, "end": AdminDateTimeInput}
+        widgets = {
+            "start": AdminSlotPickerInput(attrs={"data-slot-service-input": "id_service"}),
+            "end": AdminDateTimeInput,
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -97,6 +104,28 @@ class StaffBookingForm(WagtailAdminModelForm):
         if not data.get("patient") and not data.get("end"):
             self.add_error("end", _("Please enter the end for blocked time."))
         return data
+
+
+class MoveForm(forms.Form):
+    """New start of an appointment; also reads the value the browser's date and time chooser sends."""
+
+    start = forms.DateTimeField(label=_("New start"))
+
+    def __init__(self, *args, appointment: Appointment, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["start"].widget = SlotPickerInput(
+            attrs={
+                "data-slot-service": appointment.service_id or "",
+                "data-slot-exclude": appointment.pk,
+                "data-slot-day": timezone.localdate(appointment.start).isoformat(),
+            }
+        )
+
+
+class SlotQueryForm(forms.Form):
+    service = forms.ModelChoiceField(Service.objects.all())  # an appointment may have a retired type
+    day = forms.DateField(input_formats=["%Y-%m-%d"])
+    exclude = forms.ModelChoiceField(Appointment.objects.all(), required=False)
 
 
 class DeclineReasonForm(WagtailAdminModelForm):
@@ -152,6 +181,8 @@ class AppointmentDetailView(LocalTimeInspectMixin, AppointmentTitleMixin, Inspec
         if self.object.display_status == "requested":
             context["move_from"] = self.object.kept_original
         context["move_to"] = self.object.pending_move
+        if self.object.status in ("requested", "confirmed") and self.object.service_id:
+            context["move_form"] = MoveForm(appointment=self.object)
         return context
 
 
@@ -223,6 +254,8 @@ def appointment_action(request, pk, action):
             services.cancel_by_practice(appointment, by=by)
         elif action == "no_show":
             services.mark_no_show(appointment, by=by)
+        elif action == "undo_no_show":
+            services.undo_no_show(appointment, by=by)
         elif action == "reschedule":
             start = forms.DateTimeField().clean(request.POST.get("start"))
             appointment = services.reschedule_by_staff(appointment, start, by=by)
@@ -234,6 +267,20 @@ def appointment_action(request, pk, action):
     messages.success(request, _("Appointment updated."))
     warn_if_email_failed(request, appointment)
     return redirect(detail_url(appointment))
+
+
+@require_GET
+@never_cache
+def slots_view(request):
+    """Free times of one day for the start fields of the practice team."""
+    if not request.user.has_perm("appointments.change_appointment"):
+        raise PermissionDenied
+    query = SlotQueryForm(request.GET)
+    if not query.is_valid():
+        return JsonResponse({"slots": []}, status=400)
+    data = query.cleaned_data
+    slots = staff_slots(data["service"], data["day"], exclude=data["exclude"])
+    return JsonResponse({"slots": [f"{timezone.localtime(slot):%H:%M}" for slot in slots]})
 
 
 def calendar_view(request):
@@ -284,6 +331,7 @@ def day_list_view(request, day: str):
 def register_appointment_action_urls():
     return [
         path("calendar/day/<str:day>/print/", day_list_view, name="appointments_day_list"),
+        path("appointments/slots/", slots_view, name="appointments_slots"),
         path("appointments/<int:pk>/action/<str:action>/", appointment_action, name="appointments_action"),
         path("calendar/", calendar_view, name="appointments_calendar"),
     ]

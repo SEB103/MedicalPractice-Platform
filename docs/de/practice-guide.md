@@ -52,6 +52,10 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
   Ablehnen lässt ihn bestehen.
 - **Kalender**: die Woche auf einen Blick; auf eine freie Zeit klicken, um einen Termin einzutragen
   (zum Beispiel nach einem Anruf) oder Zeit zu blockieren.
+- **Termin eintragen oder verschieben**: Tag wählen und auf eine freie Zeit klicken, auch noch für
+  heute. Ausnahmen, etwa außerhalb der Sprechzeit, tragen Sie direkt im Feld darunter ein.
+- **Nicht erschienen**: nach dem Termin am Termin vermerken; ein Versehen lässt sich dort wieder
+  zurücknehmen. Der Patient erhält dazu keine E-Mail.
 - **Patienten → neue Registrierungen**: neue Patienten prüfen und freigeben oder das Konto mit einer
   vorhandenen Patientenakte verbinden.
 - **Patient sperren**: beendet Anmeldung und Online-Buchung; auf Wunsch werden zukünftige Termine
