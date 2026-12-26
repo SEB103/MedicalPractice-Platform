@@ -50,6 +50,8 @@ jobs:
           $COMPOSE ps
       - name: Smoke test
         run: sh deployment/smoke.sh https://localhost:8443 -k
+      - name: Health check of the scheduler container
+        run: $COMPOSE exec -T scheduler python /app/healthcheck.py scheduler
       - name: Go-live check refuses an unfinished practice
         run: |
           if sh deployment/go-live.sh > go-live.log 2>&1; then cat go-live.log; exit 1; fi
@@ -65,6 +67,9 @@ jobs:
         run: |
           $COMPOSE exec -T backup sh /scripts/backup.sh once
           $COMPOSE exec -T backup grep '"last_success": "20' /backups/status.json
+          # No alert: CI has no mail server. The scheduler must be able to read the result.
+          $COMPOSE exec -T -e ALERT_EMAIL= scheduler python manage.py check_system | tee system.log
+          grep -qx OK system.log
           day="$(date +%F)"
           $COMPOSE exec -T backup sh /scripts/restore.sh "/backups/$day" restore_check
       - name: Logs on failure

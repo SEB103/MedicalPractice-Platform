@@ -13,6 +13,8 @@ For the technical administrator. The exact commands are in
   `deployment/go-live.sh` says "NOT READY" and search engines stay out (`SITE_PUBLIC=0`). The server
   itself starts with unfinished texts, because the practice completes them in the administration.
 - An encrypted copy of the backups outside the server, and one tested restore.
+- `ALERT_EMAIL` set to an address somebody reads, and an external monitor for
+  `https://<domain>/api/v1/health/ready/` (see [When something fails](#when-something-fails)).
 - The retention period for past appointments decided after legal review (empty = keep).
 
 ## Installation
@@ -44,9 +46,26 @@ warning on the administration home page.
 |---------|------|
 | `caddy` | HTTPS certificates, website files, security headers |
 | `django` | API and administration (gunicorn) |
-| `scheduler` | Reminders every 15 minutes; nightly clean-ups: stale registrations, old login attempts, expired rate-limit counters, past appointments (only if a retention period is set) |
+| `scheduler` | Reminders every 15 minutes; nightly clean-ups: stale registrations, old login attempts, expired rate-limit counters, past appointments (only if a retention period is set); every hour a system check |
 | `backup` | Nightly `database.dump`, `media.tar.gz`, `SHA256SUMS` in a dated folder; keeps `BACKUP_KEEP_DAYS` days |
 | `postgres` | Database, reachable only inside the Docker network |
+
+## When something fails
+
+The scheduler checks the server every hour. It sends one e-mail to `ALERT_EMAIL` when a problem appears
+and one when it is resolved; the Praxisleitung sees "System status" on the administration home page as
+long as the problem lasts. `manage.py check_system` runs the check at once.
+
+| Message | What to do |
+|---------|------------|
+| The backup failed or is too old (over 26 hours) | `docker compose ... logs backup`; often the disk is full or `BACKUP_DIR` is not writable. Then run `backup.sh once`. |
+| A task does not run as planned (no success for two intervals) | `docker compose ... logs scheduler` shows the error. |
+| E-mails cannot be sent | Check `EMAIL_*` in `.env.prod` and the mail provider. Reminders are sent again automatically, other e-mails are not: the team should phone these patients. |
+| The scheduler is not running | `docker compose ... ps` and `logs scheduler`, then `up -d`. |
+
+If the mail server, the scheduler or the whole server is down, no e-mail can arrive. An external monitor
+must therefore watch `/api/v1/health/ready/`: it answers 200 while the database works and the scheduler
+has reported within the last 5 minutes, otherwise 503. It shows no details.
 
 Logs go to Docker's log driver and are rotated; they contain no request headers and no invitation
 tokens.

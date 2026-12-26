@@ -417,6 +417,30 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/health/ready/:
+    get:
+      operationId: health_ready_retrieve
+      description: 'For an external monitor: 200 if database and scheduler work, otherwise
+        503. No details.'
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/me/:
     get:
       operationId: me_retrieve

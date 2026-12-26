@@ -1239,3 +1239,57 @@ msgstr "Geschlossen"
 
 msgid "free"
 msgstr "frei"
+
+msgid "Appointment reminders"
+msgstr "Terminerinnerungen"
+
+msgid "Deleting old registrations"
+msgstr "Löschen alter Registrierungen"
+
+msgid "Deleting old login attempts"
+msgstr "Löschen alter Anmeldeversuche"
+
+msgid "Deleting expired request counters"
+msgstr "Löschen abgelaufener Anfragezähler"
+
+msgid "Deleting past appointments"
+msgstr "Löschen vergangener Termine"
+
+msgid "System check"
+msgstr "Systemprüfung"
+
+msgid "never"
+msgstr "nie"
+
+msgid "The backup failed or is too old. Last successful backup: %(when)s."
+msgstr "Die Datensicherung ist fehlgeschlagen oder zu alt. Letzte erfolgreiche Sicherung: %(when)s."
+
+msgid "A task does not run as planned: %(task)s. Last successful run: %(when)s."
+msgstr "Eine Aufgabe läuft nicht wie geplant: %(task)s. Letzter erfolgreicher Lauf: %(when)s."
+
+msgid "The scheduler is not running: no reminders are sent and backups are not checked."
+msgstr "Der Zeitplaner läuft nicht: Es werden keine Erinnerungen verschickt und die Datensicherung wird nicht geprüft."
+
+msgid "E-mails cannot be sent (%(error)s). Last failed attempt: %(when)s."
+msgstr "E-Mails können nicht verschickt werden (%(error)s). Letzter Fehlversuch: %(when)s."
+
+msgid "Technical problem"
+msgstr "Technisches Problem"
+
+msgid "Technical problem resolved"
+msgstr "Technisches Problem behoben"
+
+msgid "New problem:"
+msgstr "Neues Problem:"
+
+msgid "Resolved:"
+msgstr "Behoben:"
+
+msgid "What to do is described in the operations manual (docs/en/operations.md)."
+msgstr "Was zu tun ist, steht im Betriebshandbuch (docs/de/operations.md)."
+
+msgid "System status: technical problem"
+msgstr "Systemstatus: technisches Problem"
+
+msgid "Please tell the person who looks after the server."
+msgstr "Bitte geben Sie der Person Bescheid, die den Server betreut."

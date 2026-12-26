@@ -10,7 +10,11 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 
 from django.core.management import call_command
+from django.db import close_old_connections
 from django.utils import timezone
+
+from operations.jobs import SCHEDULER, record_error, record_success
+from operations.models import JobRun
 
 logger = logging.getLogger("scheduler")
 
@@ -29,6 +33,8 @@ JOBS: list[Job] = [
     Job("login-attempts", "purge_login_attempts", daily_at=time(3, 10)),
     Job("expired-cache", "purge_expired_cache", daily_at=time(3, 15)),
     Job("old-appointments", "purge_old_appointments", daily_at=time(3, 20)),
+    # Last, so that it sees the results of the jobs above.
+    Job("system-check", "check_system", every=timedelta(hours=1)),
 ]
 
 
@@ -52,13 +58,28 @@ def run_due(now: datetime, last_runs: dict[str, datetime], jobs: list[Job] = JOB
         try:
             call_command(job.command)
             logger.info("job %s done", job.name)
-        except Exception:
+            record_success(job.name)
+        except Exception as error:
             logger.exception("job %s failed", job.name)
+            record_error(job.name, error)
+
+
+def register_jobs() -> None:
+    """A job that never succeeds is overdue counted from the first start of the scheduler."""
+    for job in JOBS:
+        JobRun.objects.get_or_create(name=job.name)
+
+
+def tick(last_runs: dict[str, datetime]) -> None:
+    close_old_connections()  # otherwise a restart of PostgreSQL would break every later job
+    record_success(SCHEDULER)
+    run_due(timezone.now(), last_runs)
 
 
 def run_forever(interval_seconds: int = 60) -> None:
     last_runs: dict[str, datetime] = {}
     logger.info("scheduler started with %d jobs", len(JOBS))
+    register_jobs()
     while True:
-        run_due(timezone.now(), last_runs)
+        tick(last_runs)
         clock.sleep(interval_seconds)

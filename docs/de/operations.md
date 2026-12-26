@@ -13,6 +13,8 @@ Für die technische Administration. Die genauen Befehle stehen in
   meldet `deployment/go-live.sh` „NOT READY“ und Suchmaschinen bleiben ausgesperrt (`SITE_PUBLIC=0`).
 - Eine verschlüsselte Kopie der Sicherungen außerhalb des Servers und eine getestete
   Wiederherstellung.
+- `ALERT_EMAIL` ist eine Adresse, die jemand liest, und ein externer Monitor ruft
+  `https://<Domain>/api/v1/health/ready/` ab (siehe [Wenn etwas ausfällt](#wenn-etwas-ausfällt)).
 - Die Aufbewahrungsfrist für vergangene Termine nach rechtlicher Prüfung festgelegt (leer = behalten).
 
 ## Installation
@@ -47,9 +49,27 @@ sieht auf der Startseite der Verwaltung eine rote Warnung.
 |--------|---------|
 | `caddy` | HTTPS-Zertifikate, Dateien der Website, Sicherheits-Header |
 | `django` | API und Verwaltung (gunicorn) |
-| `scheduler` | Erinnerungen alle 15 Minuten; nächtliche Bereinigung: alte Registrierungen, alte Anmeldeversuche, abgelaufene Zähler der Anfragebegrenzung, vergangene Termine (nur wenn eine Frist gesetzt ist) |
+| `scheduler` | Erinnerungen alle 15 Minuten; nächtliche Bereinigung: alte Registrierungen, alte Anmeldeversuche, abgelaufene Zähler der Anfragebegrenzung, vergangene Termine (nur wenn eine Frist gesetzt ist); stündlich eine Systemprüfung |
 | `backup` | Jede Nacht `database.dump`, `media.tar.gz`, `SHA256SUMS` in einem Ordner mit Datum; behält `BACKUP_KEEP_DAYS` Tage |
 | `postgres` | Datenbank, nur im Docker-Netz erreichbar |
+
+## Wenn etwas ausfällt
+
+Der Zeitplaner prüft den Server jede Stunde. Er schickt eine E-Mail an `ALERT_EMAIL`, wenn ein Problem
+auftritt, und eine, wenn es behoben ist; die Praxisleitung sieht „Systemstatus“ auf der Startseite der
+Verwaltung, solange das Problem besteht. `manage.py check_system` startet die Prüfung sofort.
+
+| Meldung | Was zu tun ist |
+|---------|----------------|
+| Die Datensicherung ist fehlgeschlagen oder zu alt (über 26 Stunden) | `docker compose ... logs backup`; oft ist die Festplatte voll oder `BACKUP_DIR` nicht beschreibbar. Danach `backup.sh once` ausführen. |
+| Eine Aufgabe läuft nicht wie geplant (kein Erfolg seit zwei Intervallen) | `docker compose ... logs scheduler` zeigt den Fehler. |
+| E-Mails können nicht verschickt werden | `EMAIL_*` in `.env.prod` und den Mail-Anbieter prüfen. Erinnerungen werden automatisch erneut verschickt, andere E-Mails nicht: Das Team sollte diese Patienten anrufen. |
+| Der Zeitplaner läuft nicht | `docker compose ... ps` und `logs scheduler`, danach `up -d`. |
+
+Wenn der Mailserver, der Zeitplaner oder der ganze Server ausfällt, kommt keine E-Mail an. Deshalb muss
+ein externer Monitor `/api/v1/health/ready/` abrufen: Die Adresse antwortet mit 200, solange die
+Datenbank arbeitet und der Zeitplaner sich in den letzten 5 Minuten gemeldet hat, sonst mit 503. Sie
+zeigt keine Einzelheiten.
 
 Logs gehen an den Log-Treiber von Docker und werden rotiert; sie enthalten keine Request-Header und
 keine Einladungs-Tokens.

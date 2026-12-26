@@ -1,0 +1,5 @@
+{% load i18n %}<section class="mp-warning w-mb-8" role="alert" aria-labelledby="mp-system-title" data-testid="system-status">
+    <h2 id="mp-system-title">{% translate "System status: technical problem" %}</h2>
+    <p>{% translate "Please tell the person who looks after the server." %}</p>
+    <ul>{% for problem in problems %}<li>{{ problem.text }}</li>{% endfor %}</ul>
+</section>

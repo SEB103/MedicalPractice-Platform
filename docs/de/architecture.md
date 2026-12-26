@@ -35,6 +35,7 @@ flowchart LR
 | `backend/practice/` | Terminarten, Sprechzeiten, Schließzeiten, Terminregeln, Einrichtungs-Checkliste |
 | `backend/cms/` | Inhalte der Website und rechtliche Seiten (deutsche/englische Felder), Content-API, Branding der Verwaltung |
 | `backend/notifications/` | E-Mails an Patienten, Kalenderdateien (`.ics`), Erinnerungen, Scheduler, Live-Benachrichtigungen für das Team |
+| `backend/operations/` | Ergebnisse der regelmäßigen Aufgaben, Systemstatus, Warn-E-Mails, Bereitschafts-Adresse |
 | `backend/texts/` | Oberflächentexte aus der Datenbank, Text-API, Texteditor, Hilfe und Handbuch der Verwaltung |
 | `backend/locale/` | Deutsche Übersetzung der Beschriftungen der Verwaltung (`django.po`, kompiliert `django.mo`) |
 | `i18n/catalog/` | Oberflächentexte: `en.json` (Quelle), `de.json` (Übersetzung) |

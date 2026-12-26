@@ -15,6 +15,7 @@ from django.utils.http import urlsafe_base64_encode
 
 from config.language import supported
 from config.site import site_url
+from operations.jobs import MAIL, record_mail_error, record_success
 from texts.catalog import t
 
 from .tokens import email_verification_token
@@ -39,10 +40,12 @@ def send_account_mail(address: str, kind: str, *, language: str | None = None, s
     def send() -> None:
         try:
             send_mail(subject, body, None, [address])
+            record_success(MAIL)
         except Exception as error:  # noqa: BLE001 - the account change itself is already saved
             if source is not None:
                 source.email_failed = True
             logger.error("Account e-mail %s not sent: %s", kind, type(error).__name__)
+            record_mail_error(error)
 
     transaction.on_commit(send)
 

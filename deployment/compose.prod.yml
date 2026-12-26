@@ -17,7 +17,7 @@ x-django: &django
     dockerfile: backend/Dockerfile
   restart: unless-stopped
   env_file: ${MP_ENV_FILE:-.env.prod}
-  environment:
+  environment: &django-env
     DJANGO_DEBUG: "0"
     POSTGRES_HOST: postgres
     POSTGRES_PORT: "5432"
@@ -60,8 +60,19 @@ services:
   scheduler:
     <<: *django
     command: ["python", "manage.py", "run_scheduler"]
+    environment:
+      <<: *django-env
+      BACKUP_STATUS_FILE: /backups/status.json
+    volumes:
+      - media:/srv/media
+      - static:/srv/static
+      - ${BACKUP_DIR:-./backups}:/backups:ro
     healthcheck:
-      disable: true
+      test: ["CMD", "python", "/app/healthcheck.py", "scheduler"]
+      interval: 60s
+      timeout: 10s
+      start_period: 60s
+      retries: 2
 
   postgres:
     image: postgres:16.16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
