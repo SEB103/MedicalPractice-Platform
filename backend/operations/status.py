@@ -27,6 +27,10 @@ logger = logging.getLogger(__name__)
 SCHEDULER_SILENT_AFTER = timedelta(minutes=5)
 BACKUP_TOO_OLD_AFTER = timedelta(hours=26)
 
+BACKUP_TEXTS = {
+    jobs.BACKUP: _("The backup failed or is too old. Last successful backup: %(when)s."),
+    jobs.OFFSITE: _("The copy of the backup outside the server failed or is too old. Last successful copy: %(when)s."),
+}
 JOB_LABELS = {
     "reminders": _("Appointment reminders"),
     "stale-registrations": _("Deleting old registrations"),
@@ -64,10 +68,10 @@ def problems(now: datetime | None = None) -> list[Problem]:
     found = []
     if scheduler_alive(now):
         # The scheduler also reads the result of the backup: without it both would be out of date.
-        backup = runs.get(jobs.BACKUP)
-        if backup and (backup.failing or _overdue(backup, now, BACKUP_TOO_OLD_AFTER)):
-            text = _("The backup failed or is too old. Last successful backup: %(when)s.")
-            found.append(Problem("backup", text % {"when": _when(backup.last_success_at)}))
+        for name, text in BACKUP_TEXTS.items():
+            run = runs.get(name)
+            if run and (run.failing or _overdue(run, now, BACKUP_TOO_OLD_AFTER)):
+                found.append(Problem(name, text % {"when": _when(run.last_success_at)}))
         for job in JOBS:
             run = runs.get(job.name)
             if run and _overdue(run, now, 2 * (job.every or timedelta(days=1))):
@@ -89,15 +93,24 @@ def problems(now: datetime | None = None) -> list[Problem]:
 
 
 def read_backup_status() -> None:
-    """Copy the times from the backup container's ``status.json``, so only the scheduler needs the folder."""
-    if not settings.BACKUP_STATUS_FILE:
-        return
-    run, _created = JobRun.objects.get_or_create(name=jobs.BACKUP)
+    """Copy the times from the ``status.json`` files of the backup containers into the database.
+
+    So only the scheduler needs the backup folder, not the web server.
+    """
+    for name, path in ((jobs.BACKUP, settings.BACKUP_STATUS_FILE), (jobs.OFFSITE, settings.OFFSITE_STATUS_FILE)):
+        if path:
+            _read_status_file(name, Path(path))
+        else:
+            JobRun.objects.filter(name=name).delete()  # switched off: no longer expected
+
+
+def _read_status_file(name: str, path: Path) -> None:
+    run, _created = JobRun.objects.get_or_create(name=name)
     try:
-        data = json.loads(Path(settings.BACKUP_STATUS_FILE).read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
         times = {key: data[key] and datetime.fromisoformat(data[key]) for key in ("last_success", "last_error")}
     except (OSError, ValueError, TypeError, KeyError) as error:
-        logger.warning("backup status not readable: %s", type(error).__name__)
+        logger.warning("%s status not readable: %s", name, type(error).__name__)
         return
     run.last_success_at, run.last_error_at = times["last_success"], times["last_error"]
     run.save(update_fields=["last_success_at", "last_error_at"])

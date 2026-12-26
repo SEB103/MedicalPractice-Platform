@@ -10,8 +10,9 @@ PostgreSQL and a nightly backup (ADR 0005). Files in this folder:
 | `.env.prod.example` | All server settings with placeholders. Copy to `.env.prod` on the server; never commit it. |
 | `caddy/` | Caddy image with the built website, security headers and the access-log filter. |
 | `backup/backup.sh`, `backup/restore.sh` | Nightly backup; restore into a new database. |
+| `backup/offsite.sh` | Encrypted copy of the backups outside the server (restic, ADR 0007). |
 | `go-live.sh` | Checks whether the practice is ready for patients and search engines; changes nothing. |
-| `backup/test-backup.sh` | Test of the backup script in a throw-away container (runs in CI). |
+| `backup/test-backup.sh`, `backup/test-offsite.sh` | Tests of both scripts in throw-away containers (run in CI). |
 | `smoke.sh` | Checks a running stack (health, headers, hidden admin, cookies). |
 
 Before a real patient-facing start: data protection impact assessment, data processing agreements
@@ -68,6 +69,36 @@ digest, never by a moving tag:
 3. `$C pull`, `$C run --rm django python manage.py migrate`, `$C up -d`, `smoke.sh`.
 4. Rollback: restore the previous digests and `$C up -d`. If the new version ran migrations that the
    old code cannot use, restore the backup from step 2 (next section) instead of downgrading in place.
+
+## Copy outside the server
+
+`offsite` copies every finished backup, encrypted, to an S3 or SFTP storage and keeps 14 daily, 8 weekly
+and 6 monthly copies. It is off until it is set up:
+
+1. Choose a storage **in the EU at another provider** than the server and sign a data processing
+   agreement (AVV). Switch on versioning or object lock there if available: it protects the copies
+   from somebody who took over the server.
+2. In `.env.prod` set `COMPOSE_PROFILES=offsite`, `RESTIC_REPOSITORY`, a new random `RESTIC_PASSWORD`
+   and the access data. For SFTP put `id_ed25519` and `known_hosts` into `OFFSITE_SSH_DIR`
+   (`chown root`, `chmod 600`).
+3. **Store `RESTIC_PASSWORD`, `RESTIC_REPOSITORY` and the access data outside the server**, for example in
+   the practice's password manager and on paper in a safe. If the server is lost and the password
+   was only there, the copy is worthless.
+4. `$C run --rm offsite init` once, `$C up -d`, then `$C exec offsite sh /scripts/offsite.sh once`.
+5. Name the period (6 months) under "Speicherdauer" in the Datenschutzerklärung: erased patients remain
+   in the copies until these expire.
+
+`$C exec offsite sh /scripts/offsite.sh list` shows the copies, `check` verifies them including a sample of
+the data; run it once a month. A failed or missing copy is reported to `ALERT_EMAIL`.
+
+To restore, also on a new server with the values from step 3 in `.env.prod`:
+
+```sh
+$C run --rm offsite restore            # newest copy; or: restore <snapshot id from "list">
+$C exec backup sh /scripts/restore.sh /backups/offsite/restored/backups/2027-01-11 medicalpractice_restore
+```
+
+Then continue as below and delete `BACKUP_DIR/offsite/restored/`: it holds readable patient data.
 
 ## Restore
 

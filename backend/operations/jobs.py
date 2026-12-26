@@ -10,7 +10,7 @@ from .models import JobRun
 
 logger = logging.getLogger(__name__)
 
-SCHEDULER, BACKUP, MAIL = "scheduler", "backup", "mail"
+SCHEDULER, BACKUP, OFFSITE, MAIL = "scheduler", "backup", "offsite", "mail"
 
 
 def _record(name: str, **values) -> None:

@@ -184,6 +184,7 @@ else:
 # Only the scheduler container sees the backup folder; empty = the backup is not checked.
 ALERT_EMAIL = os.getenv("ALERT_EMAIL", "")
 BACKUP_STATUS_FILE = os.getenv("BACKUP_STATUS_FILE", "")
+OFFSITE_STATUS_FILE = os.getenv("OFFSITE_STATUS_FILE", "")  # encrypted copy outside the server (ADR 0007)
 
 LANGUAGE_CODE = "de-de"
 TIME_ZONE = "Europe/Berlin"

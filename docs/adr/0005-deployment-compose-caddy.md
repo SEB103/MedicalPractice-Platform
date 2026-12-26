@@ -37,7 +37,7 @@ are installed from `backend/requirements.lock` with hashes.
 
 - Updates are `pull`, `migrate`, `up -d`; rollback means switching back to the previous digests (and
   restoring the pre-update backup if migrations are not backwards compatible).
-- The off-server, encrypted copy of backups and monitoring are still to be chosen with the hosting
-  provider before production.
+- The off-server, encrypted copy of the backups is described in ADR 0007; the storage provider and
+  an external monitor are still to be chosen before production.
 - Dependency lock files must be regenerated on Linux after a change in `requirements*.txt`; CI checks
   that they agree.

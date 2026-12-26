@@ -96,4 +96,5 @@ Desktop.ini
 /e2e/.auth/
 /deployment/.env.prod*
 !/deployment/.env.prod.example
+/deployment/offsite-ssh/
 /deployment/backups/

@@ -34,14 +34,21 @@ jobs:
               -e "s|^BACKUP_DIR=.*|BACKUP_DIR=./backups-ci|" \
               deployment/.env.prod.example > deployment/.env.prod.ci
           printf 'HTTP_PORT=8080\nHTTPS_PORT=8443\nMP_ENV_FILE=.env.prod.ci\n' >> deployment/.env.prod.ci
+          # Encrypted copy: a repository in a local folder instead of a storage provider.
+          sed -i -e "s|^COMPOSE_PROFILES=.*|COMPOSE_PROFILES=offsite|" \
+              -e "s|^RESTIC_REPOSITORY=.*|RESTIC_REPOSITORY=/backups/offsite/ci-repository|" \
+              -e "s|^RESTIC_PASSWORD=.*|RESTIC_PASSWORD=$(openssl rand -hex 16)|" deployment/.env.prod.ci
       - name: Backup failure is reported
         run: sh deployment/backup/test-backup.sh
+      - name: Encrypted copy outside the server
+        run: sh deployment/backup/test-offsite.sh
       - name: Build images
         run: $COMPOSE build
       - name: Migrate (explicit step, as on the server)
         run: $COMPOSE run --rm django python manage.py migrate --noinput
       - name: Start the stack
         run: |
+          $COMPOSE run --rm offsite init
           $COMPOSE up -d
           for i in $(seq 1 30); do
             [ "$(docker inspect -f '{{.State.Health.Status}}' medicalpractice-django-1)" = healthy ] && break
@@ -52,6 +59,8 @@ jobs:
         run: sh deployment/smoke.sh https://localhost:8443 -k
       - name: Health check of the scheduler container
         run: $COMPOSE exec -T scheduler python /app/healthcheck.py scheduler
+      - name: The website does not know the password of the outside copy
+        run: $COMPOSE exec -T django sh -c '[ -z "$RESTIC_PASSWORD$OFFSITE_S3_SECRET" ] && [ ! -e /backups ]'
       - name: Go-live check refuses an unfinished practice
         run: |
           if sh deployment/go-live.sh > go-live.log 2>&1; then cat go-live.log; exit 1; fi
@@ -67,11 +76,14 @@ jobs:
         run: |
           $COMPOSE exec -T backup sh /scripts/backup.sh once
           $COMPOSE exec -T backup grep '"last_success": "20' /backups/status.json
+          $COMPOSE exec -T offsite sh /scripts/offsite.sh once
           # No alert: CI has no mail server. The scheduler must be able to read the result.
           $COMPOSE exec -T -e ALERT_EMAIL= scheduler python manage.py check_system | tee system.log
           grep -qx OK system.log
           day="$(date +%F)"
           $COMPOSE exec -T backup sh /scripts/restore.sh "/backups/$day" restore_check
+          $COMPOSE exec -T offsite sh /scripts/offsite.sh restore
+          $COMPOSE exec -T backup sh /scripts/restore.sh "/backups/offsite/restored/backups/$day" offsite_check
       - name: Logs on failure
         if: failure()
         run: $COMPOSE logs --tail 80

@@ -1293,3 +1293,6 @@ msgstr "Systemstatus: technisches Problem"
 
 msgid "Please tell the person who looks after the server."
 msgstr "Bitte geben Sie der Person Bescheid, die den Server betreut."
+
+msgid "The copy of the backup outside the server failed or is too old. Last successful copy: %(when)s."
+msgstr "Die Kopie der Datensicherung außerhalb des Servers ist fehlgeschlagen oder zu alt. Letzte erfolgreiche Kopie: %(when)s."
