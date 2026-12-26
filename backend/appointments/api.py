@@ -19,7 +19,7 @@ from patients.models import Patient
 from practice.models import Closure, ScheduleSettings, Service, SpecialHours, WeeklyWindow
 
 from . import services
-from .availability import availability
+from .availability import ScheduleData, availability
 from .models import Appointment
 
 
@@ -142,9 +142,19 @@ class ScheduleView(APIView):
         rules = ScheduleSettings.load()
         today = timezone.localdate()
         until = today + timedelta(days=rules.horizon_days)
+        closures = [
+            {"start_date": c.start_date, "end_date": c.end_date, "reason": c.reason}
+            for c in Closure.objects.filter(end_date__gte=today, start_date__lte=until)
+        ]
+        schedule = ScheduleData.load(today, until)
+        closures += [
+            {"start_date": day, "end_date": day, "reason": str(name)}
+            for day in schedule.holidays
+            if (name := schedule.holiday_closing(day)) and day.weekday() in schedule.weekly
+        ]
         data = {
             "weekly": WeeklyWindow.objects.all(),
-            "closures": Closure.objects.filter(end_date__gte=today, start_date__lte=until),
+            "closures": sorted(closures, key=lambda closure: closure["start_date"]),
             "special_hours": SpecialHours.objects.filter(date__gte=today, date__lte=until),
             "slot_step_minutes": rules.slot_step_minutes,
             "buffer_minutes": rules.buffer_minutes,

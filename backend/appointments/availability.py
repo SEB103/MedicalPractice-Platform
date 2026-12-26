@@ -7,7 +7,8 @@ from datetime import date, datetime, time, timedelta
 
 from django.utils import timezone
 
-from practice.models import Closure, ScheduleSettings, Service, SpecialHours, WeeklyWindow
+from practice.holidays import holidays_between
+from practice.models import Closure, RecurringBlock, ScheduleSettings, Service, SpecialHours, WeeklyWindow
 
 from .models import ACTIVE_STATUSES, Appointment
 
@@ -30,6 +31,8 @@ class ScheduleData:
     weekly: dict[int, list[Window]]
     special: dict[date, list[Window]]
     closures: list[tuple[date, date]]
+    holidays: dict[date, str]
+    recurring: list[RecurringBlock]
     occupied: list[Span]
 
     @classmethod
@@ -46,8 +49,9 @@ class ScheduleData:
             start__lt=local_dt(date_to + timedelta(days=1), time.min),
             occupied_until__gt=local_dt(date_from, time.min),
         )
+        rules = ScheduleSettings.load()
         return cls(
-            rules=ScheduleSettings.load(),
+            rules=rules,
             weekly=dict(weekly),
             special=dict(special),
             closures=list(
@@ -55,18 +59,33 @@ class ScheduleData:
                     "start_date", "end_date"
                 )
             ),
+            holidays=holidays_between(date_from, date_to, rules.federal_state),
+            recurring=list(RecurringBlock.objects.filter(valid_from__lte=date_to)),
             occupied=list(occupied.values_list("start", "occupied_until")),
         )
 
     def windows(self, day: date) -> list[Window]:
-        """Consultation hours: a closure beats special hours, special hours beat weekly hours."""
-        if any(start <= day <= end for start, end in self.closures):
+        """Consultation hours: closure, then special hours, then public holiday, then weekly hours."""
+        if self.closed(day):
             return []
-        return self.special.get(day) or self.weekly.get(day.weekday(), [])
+        if day in self.special:
+            return self.special[day]
+        return [] if day in self.holidays else self.weekly.get(day.weekday(), [])
+
+    def closed(self, day: date) -> bool:
+        return any(start <= day <= end for start, end in self.closures)
+
+    def holiday_closing(self, day: date) -> str | None:
+        """Name of the public holiday that closes ``day``, unless a closure or special hours decide."""
+        return None if self.closed(day) or day in self.special else self.holidays.get(day)
+
+    def blocks(self, day: date) -> list[RecurringBlock]:
+        return [block for block in self.recurring if block.applies_on(day)]
 
     def busy(self, day: date) -> list[Span]:
         day_start, day_end = local_dt(day, time.min), local_dt(day + timedelta(days=1), time.min)
-        return [(start, end) for start, end in self.occupied if start < day_end and end > day_start]
+        spans = [(start, end) for start, end in self.occupied if start < day_end and end > day_start]
+        return spans + [(local_dt(day, block.start), local_dt(day, block.end)) for block in self.blocks(day)]
 
 
 def is_bookable_day(day: date, today: date, rules: ScheduleSettings) -> bool:

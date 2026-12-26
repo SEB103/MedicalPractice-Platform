@@ -1,5 +1,8 @@
+from datetime import date, timedelta
+
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from wagtail.admin.panels import FieldPanel
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
@@ -7,6 +10,14 @@ from wagtail.fields import StreamField
 
 from cms.blocks import SectionBlock
 from cms.panels import language_tabs
+
+from .holidays import FederalState
+
+
+def check_order(start, end, message) -> None:
+    """Reject an end before the start; an unreadable value already has its own message at the field."""
+    if start is not None and end is not None and end <= start:
+        raise ValidationError(message)
 
 
 class Service(models.Model):
@@ -84,8 +95,7 @@ class WeeklyWindow(models.Model):
         ordering = ["weekday", "start"]
 
     def clean(self):
-        if self.start >= self.end:
-            raise ValidationError(_("The end must be after the start."))
+        check_order(self.start, self.end, _("The end must be after the start."))
 
     def __str__(self):
         return f"{self.get_weekday_display()} {self.start:%H:%M}–{self.end:%H:%M}"
@@ -112,7 +122,7 @@ class Closure(models.Model):
         ordering = ["start_date"]
 
     def clean(self):
-        if self.end_date < self.start_date:
+        if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError(_("The end date must not be before the start date."))
 
     def __str__(self):
@@ -132,15 +142,69 @@ class SpecialHours(models.Model):
         ordering = ["date", "start"]
 
     def clean(self):
-        if self.start >= self.end:
-            raise ValidationError(_("The end must be after the start."))
+        check_order(self.start, self.end, _("The end must be after the start."))
 
     def __str__(self):
         return f"{self.date} {self.start:%H:%M}–{self.end:%H:%M}"
 
 
+class RecurringBlock(models.Model):
+    """Time without online booking every week or every two weeks, e.g. a team meeting.
+
+    A rule, not calendar entries: it only removes free times; staff can still book by hand.
+    ``note`` never leaves the admin.
+    """
+
+    class Every(models.IntegerChoices):
+        WEEK = 1, _("every week")
+        TWO_WEEKS = 2, _("every two weeks")
+
+    weekday = models.PositiveSmallIntegerField(_("Weekday"), choices=WeeklyWindow.Weekday.choices)
+    start = models.TimeField(_("Start"))
+    end = models.TimeField(_("End"))
+    every_weeks = models.PositiveSmallIntegerField(_("Repeats"), choices=Every.choices, default=Every.WEEK)
+    valid_from = models.DateField(
+        _("Valid from"),
+        default=timezone.localdate,
+        help_text=_("“Every two weeks” counts from the first matching weekday on or after this date."),
+    )
+    valid_until = models.DateField(_("Valid until"), null=True, blank=True, help_text=_("Leave empty for no end."))
+    note = models.CharField(
+        _("Internal note"), max_length=120, blank=True, help_text=_("Only visible to the practice team.")
+    )
+
+    class Meta:
+        verbose_name = _("Recurring block")
+        verbose_name_plural = _("Recurring blocks")
+        ordering = ["weekday", "start"]
+
+    def clean(self):
+        check_order(self.start, self.end, _("The end must be after the start."))
+        if self.valid_from and self.valid_until and self.valid_until < self.valid_from:
+            raise ValidationError(_("The end date must not be before the start date."))
+
+    def applies_on(self, day: date) -> bool:
+        first = self.valid_from + timedelta(days=(self.weekday - self.valid_from.weekday()) % 7)
+        if day < first or (self.valid_until and day > self.valid_until):
+            return False
+        return (day - first).days % (7 * self.every_weeks) == 0
+
+    def __str__(self):
+        return f"{self.get_weekday_display()} {self.start:%H:%M}–{self.end:%H:%M} {self.note}".strip()
+
+
 @register_setting(icon="date")
 class ScheduleSettings(BaseGenericSetting):
+    federal_state = models.CharField(
+        _("Public holidays of"),
+        max_length=2,
+        choices=FederalState.choices,
+        blank=True,
+        help_text=_(
+            "No online booking on the public holidays of this federal state. Special consultation times open "
+            "a holiday. Enter holidays of single municipalities as a closure. Empty = holidays are ignored."
+        ),
+    )
     slot_step_minutes = models.PositiveSmallIntegerField(
         _("Grid (minutes)"),
         default=15,

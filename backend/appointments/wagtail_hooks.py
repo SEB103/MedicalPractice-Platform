@@ -288,7 +288,11 @@ def calendar_view(request):
         raise PermissionDenied
     today = timezone.localdate()
     monday = week_start(request.GET.get("week"), today)
-    week = build_week(monday, can_add=request.user.has_perm("appointments.add_appointment"))
+    week = build_week(
+        monday,
+        can_add=request.user.has_perm("appointments.add_appointment"),
+        can_edit_blocks=request.user.has_perm("practice.change_recurringblock"),
+    )
     return render(
         request,
         "appointments/admin/calendar.html",

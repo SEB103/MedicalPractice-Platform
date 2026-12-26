@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+- Public holidays: after the practice chooses its federal state in the appointment rules ("Feiertage von"), no times are offered on statutory holidays; the website and the admin calendar name them. Special consultation times open a holiday. Without a state nothing changes.
+- Recurring blocks: time without online booking every week or every two weeks, for example for a team meeting. After saving, the admin names booked appointments in that time; they stay booked. On an existing server run `migrate`.
+- An unreadable time in the forms for consultation times and special consultation times shows a message instead of a server error.
 - Staff choose a free time with one click when they enter or move an appointment (also for today); any other time can still be entered. A no-show recorded by mistake can be undone.
 - Moving a confirmed appointment no longer gives it up: it stays booked until the practice confirms the new time, and stays valid if the practice declines or the patient withdraws the request. Staff see "from … to …" at the request. New API field `pending_move`.
 - Encrypted copy of the nightly backups outside the server (restic, S3 or SFTP, ADR 0007): off until `RESTIC_REPOSITORY` and `COMPOSE_PROFILES=offsite` are set; 14 daily, 8 weekly and 6 monthly copies; a failed copy is reported like a failed backup. The template of the Datenschutzerklärung asks how long erased data stays in backups; existing pages are not changed.

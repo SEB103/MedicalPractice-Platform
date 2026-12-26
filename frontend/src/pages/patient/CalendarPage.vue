@@ -13,7 +13,7 @@ import {
   canChange,
   keptOriginal,
 } from '../../services/appointments'
-import { scheduleFor, closureReason, timeLabel, minutes } from '../../services/schedule'
+import { scheduleFor, closureLabel, closureReason, timeLabel, minutes } from '../../services/schedule'
 import { practiceContact } from '../../services/practice-config'
 import { useClock } from '../../composables/useClock'
 import PageHeading from '../../components/PageHeading.vue'
@@ -117,9 +117,7 @@ onMounted(() => {
   if (apiMode && demo.state.role === 'approved') void api.list().catch(() => undefined)
 })
 const closureNotice = computed(() =>
-  (demo.schedule?.closures ?? [])
-    .map((c) => `${formatDate(c.start_date)} – ${formatDate(c.end_date)}${c.reason ? ' · ' + c.reason : ''}`)
-    .join('; '),
+  (demo.schedule?.closures ?? []).map((c) => closureLabel(c, formatDate)).join('; '),
 )
 const localAvailable = computed(() =>
   Object.fromEntries(

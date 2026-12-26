@@ -29,6 +29,7 @@
             {% for day in week.days %}
                 <div class="mp-cal-head{% if day.date == today %} mp-cal-today{% endif %}">
                     {{ day.date|date:"D d.m." }}{% if day.date == today %} · {% translate "Today" %}{% endif %}
+                    {% if day.holiday and not day.closed %}<span class="mp-cal-holiday">{{ day.holiday }}</span>{% endif %}
                     <a class="mp-cal-print" href="{% url 'appointments_day_list' day.date|date:'Y-m-d' %}" target="_blank" rel="noopener" aria-label="{% blocktranslate with day=day.date|date:'d.m.Y' %}Print day list {{ day }}{% endblocktranslate %}" title="{% translate "Print day list" %}">{% translate "Print" %}</a>
                 </div>
             {% endfor %}
@@ -43,7 +44,7 @@
                     {% endfor %}
                     {% if day.closed %}<p class="mp-cal-closed-label">{{ day.closed }}</p>{% endif %}
                     {% for block in day.blocks %}
-                        <a class="mp-cal-block mp-cal-block--{{ block.kind }}" href="{{ block.url }}"
+                        <a class="mp-cal-block mp-cal-block--{{ block.kind }}"{% if block.url %} href="{{ block.url }}"{% endif %}
                            style="top: calc({{ block.top }} * var(--mp-cal-min)); height: calc({{ block.height }} * var(--mp-cal-min));"
                            title="{{ block.start|date:'H:i' }}–{{ block.end|date:'H:i' }} {{ block.label }}{% if block.detail %} · {{ block.detail }}{% endif %}">
                             <span class="mp-cal-time">{{ block.start|date:"H:i" }}–{{ block.end|date:"H:i" }}</span>

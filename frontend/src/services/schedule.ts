@@ -59,6 +59,15 @@ export function closureReason(day: string, config: ScheduleConfig): string | und
     config.absences.find((a) => day >= a.from && day <= a.to)?.reason
   )
 }
+/** "24.12.2026 – 02.01.2027 · Praxisurlaub", for a single day only that date. */
+export function closureLabel(
+  closure: { start_date: string; end_date: string; reason?: string },
+  format: (day: string) => string,
+): string {
+  const { start_date: from, end_date: to, reason } = closure
+  const dates = from === to ? format(from) : `${format(from)} – ${format(to)}`
+  return reason ? `${dates} · ${reason}` : dates
+}
 export function windowsFor(day: string, config: ScheduleConfig): WorkingWindow[] {
   if (closureReason(day, config)) return []
   return config.overrides[day] ?? config.weekly[new Date(day + 'T12:00:00Z').getUTCDay()] ?? []
