@@ -27,9 +27,11 @@ from patients import invitations, services
 from texts.catalog import t
 
 from .authentication import SessionAuthentication401
-from .mail import send_account_mail, send_verification
+from .mail import send_account_mail, send_email_change, send_verification
 from .serializers import (
     AccountDeleteSerializer,
+    EmailChangeConfirmSerializer,
+    EmailChangeSerializer,
     EmailVerificationSerializer,
     InvitationAcceptSerializer,
     InvitationSerializer,
@@ -48,6 +50,7 @@ from .tokens import email_verification_token
 REGISTRATION_RECEIVED = {"detail": "registration_received"}
 RESET_REQUESTED = {"detail": "password_reset_requested"}
 VERIFICATION_SENT = {"detail": "verification_sent"}
+EMAIL_CHANGE_REQUESTED = {"detail": "email_change_requested"}
 
 
 def _user_from_uid(uid: str):
@@ -226,6 +229,42 @@ class ResendVerificationView(AccountThrottledView):
         return Response(VERIFICATION_SENT, status=status.HTTP_202_ACCEPTED)
 
 
+def _check_patient_password(user, password: str) -> None:
+    """Changes of the account itself need the password again and are refused for staff accounts."""
+    if services.is_staff_account(user):
+        raise PermissionDenied(t("errors.api.staff_account"))
+    if not user.check_password(password):
+        raise ValidationError({"password": [t("errors.api.wrong_password")]})
+
+
+class EmailChangeView(AccountThrottledView):
+    @extend_schema(request=EmailChangeSerializer, responses={202: OpenApiTypes.OBJECT})
+    def post(self, request):
+        """Send a confirmation link to the new address; the old one stays valid until it is opened."""
+        serializer = EmailChangeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user, new_email = request.user, serializer.validated_data["new_email"]
+        _check_patient_password(user, serializer.validated_data["password"])
+        if new_email == user.email:
+            raise ValidationError({"new_email": [t("errors.api.same_email")]})
+        # Same answer whether or not another account uses the address (no account enumeration).
+        if not get_user_model().objects.filter(email__iexact=new_email).exists():
+            send_email_change(user, new_email)
+        return Response(EMAIL_CHANGE_REQUESTED, status=status.HTTP_202_ACCEPTED)
+
+
+class EmailChangeConfirmView(AnonymousCsrfView):
+    """Open the link from the new mailbox, also on a device that is not signed in."""
+
+    @extend_schema(request=EmailChangeConfirmSerializer, responses={204: None})
+    def post(self, request):
+        serializer = EmailChangeConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not services.confirm_email_change(serializer.validated_data["token"]):
+            raise InvalidToken()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class PasswordChangeView(AccountThrottledView):
     @extend_schema(request=PasswordChangeSerializer, responses={204: None})
     def post(self, request):
@@ -279,10 +318,7 @@ class AccountDeleteView(AccountThrottledView):
         serializer = AccountDeleteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = request.user
-        if user.has_perm("wagtailadmin.access_admin") or user.is_staff or user.is_superuser:
-            raise PermissionDenied(t("errors.api.staff_account"))
-        if not user.check_password(serializer.validated_data["password"]):
-            raise ValidationError({"password": [t("errors.api.wrong_password")]})
+        _check_patient_password(user, serializer.validated_data["password"])
         services.delete_own_account(user)
         logout(request._request)
         return Response(status=status.HTTP_204_NO_CONTENT)

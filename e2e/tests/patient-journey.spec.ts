@@ -1,8 +1,8 @@
 // Patient journey: register → confirm e-mail → approval by reception → book → confirmation by
-// the practice → calendar file → move (declined, then confirmed) → cancel. Fictional data only; runs on desktop and phone size.
+// the practice → calendar file → move (declined, then confirmed) → cancel → new e-mail address. Fictional data only; runs on desktop and phone size.
 import { expect, test } from '@playwright/test'
 import { staffPage } from '../support/admin'
-import { deleteMail, mailLink } from '../support/mailpit'
+import { deleteMail, mailLink, mailText } from '../support/mailpit'
 import { bookNextFreeSlot, login, requestMove } from '../support/patient'
 import { BACKEND } from '../support/urls'
 import { PATIENT_PASSWORD, RECEPTION, uniqueEmail } from '../support/users'
@@ -109,5 +109,23 @@ test('Patient registriert sich, wird freigegeben, bucht, erhält Bestätigung un
     await expect(page.getByRole('button', { name: 'Termin absagen' })).toHaveCount(0)
   })
 
+  const newEmail = uniqueEmail('tom.neu')
+  await test.step('Patient ändert die E-Mail-Adresse', async () => {
+    await page.goto('/#/patient/settings')
+    await page.getByRole('button', { name: 'E-Mail-Adresse ändern' }).click()
+    await page.getByLabel('Neue E-Mail-Adresse').fill(newEmail)
+    await page.getByLabel('Passwort zur Bestätigung').fill(PATIENT_PASSWORD)
+    await page.getByRole('button', { name: 'Link senden' }).click()
+    await expect(page.getByText(`Link an ${newEmail} gesendet`)).toBeVisible()
+    await expect(page.getByText(email, { exact: true })).toBeVisible()
+    const link = await mailLink(newEmail, 'neue E-Mail-Adresse', /http:\/\/localhost:9100\/#\/email-aendern\?\S+/)
+    await page.goto(link)
+    await expect(page.getByText('Ihre neue E-Mail-Adresse ist bestätigt')).toBeVisible()
+    expect(await mailText(email, 'E-Mail-Adresse wurde geändert')).toContain('an die Praxis')
+    await page.goto('/#/patient/settings')
+    await expect(page.getByText(newEmail, { exact: true })).toBeVisible()
+  })
+
   await deleteMail(email)
+  await deleteMail(newEmail)
 })

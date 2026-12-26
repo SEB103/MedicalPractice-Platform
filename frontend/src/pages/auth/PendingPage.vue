@@ -6,6 +6,7 @@ import { authApi } from '../../services/api'
 import { useDemoStore } from '../../stores/demo'
 import { useSession } from '../../composables/useSession'
 import PageHeading from '../../components/PageHeading.vue'
+import ChangeEmailForm from '../../components/ChangeEmailForm.vue'
 const demo = useDemoStore()
 const { logout } = useSession()
 const route = useRoute()
@@ -40,13 +41,19 @@ onMounted(async () => {
         <q-banner v-else-if="!apiMode" rounded class="q-mb-lg">
           {{ $t('auth.pending.demo') }}
         </q-banner>
-        <q-banner v-else-if="demo.me && !demo.me.email_verified" rounded class="q-mb-lg" role="status">
-          {{ $t('auth.pending.unverified') }}
-          <template #action>
-            <q-btn v-if="!resent" flat no-caps color="primary" :label="$t('account.resend_link')" @click="resend" />
-            <span v-else>{{ $t('auth.pending.link_sent') }}</span>
-          </template>
-        </q-banner>
+        <template v-else-if="demo.me && !demo.me.email_verified">
+          <q-banner rounded class="q-mb-md" role="status">
+            {{ $t('auth.pending.unverified') }}
+            <template #action>
+              <q-btn v-if="!resent" flat no-caps color="primary" :label="$t('account.resend_link')" @click="resend" />
+              <span v-else>{{ $t('auth.pending.link_sent') }}</span>
+            </template>
+          </q-banner>
+          <p class="q-mb-sm">
+            {{ $t('account.signed_in_as') }} <strong>{{ demo.me.email }}</strong>
+          </p>
+          <ChangeEmailForm class="q-mb-lg" :open-label="$t('account.email.wrong_address')" />
+        </template>
         <p v-else class="muted q-mb-lg">{{ $t('auth.pending.will_inform') }}</p>
         <q-btn color="primary" unelevated no-caps to="/termine" :label="$t('auth.pending.free_slots')" />
         <q-btn v-if="!apiMode" flat no-caps to="/anmelden?next=/patient/calendar" :label="$t('auth.pending.demo_continue')" />

@@ -6,6 +6,7 @@ import { fieldErrors } from '../services/http'
 import { useDemoStore } from '../stores/demo'
 import { useSession } from '../composables/useSession'
 import { t } from '../i18n'
+import ChangeEmailForm from './ChangeEmailForm.vue'
 
 const demo = useDemoStore()
 const $q = useQuasar()
@@ -100,6 +101,8 @@ async function deleteAccount() {
           <span v-else>{{ $t('account.link_sent') }}</span>
         </template>
       </q-banner>
+
+      <ChangeEmailForm :open-label="$t('account.email.open')" />
 
       <h3 class="text-subtitle1 q-mt-lg q-mb-sm">{{ $t('account.password.title') }}</h3>
       <q-form ref="passwordForm" class="q-gutter-md" @submit="changePassword">

@@ -134,6 +134,60 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/auth/email/change/:
+    post:
+      operationId: auth_email_change_create
+      description: Send a confirmation link to the new address; the old one stays
+        valid until it is opened.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailChange'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/email/confirm/:
+    post:
+      operationId: auth_email_confirm_create
+      description: Open the link from the new mailbox, also on a device that is not
+        signed in.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailChangeConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailChangeConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailChangeConfirm'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
   /api/v1/auth/invitation/:
     post:
       operationId: auth_invitation_create
@@ -721,6 +775,25 @@ components:
       required:
       - end_date
       - start_date
+    EmailChange:
+      type: object
+      properties:
+        new_email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+      required:
+      - new_email
+      - password
+    EmailChangeConfirm:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+      - token
     EmailVerification:
       type: object
       properties:

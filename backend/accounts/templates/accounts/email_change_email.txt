@@ -1,0 +1,12 @@
+{% load texts %}{% autoescape off %}{% text "email.common.greeting" %}
+
+{% text "email.email_change.body" %}
+
+{{ site_url }}/email-aendern?token={{ token }}
+
+{% text "email.email_change.validity" %}
+
+{% text "email.email_change.ignore" %}
+
+{% text "email.common.signature" %}
+{% endautoescape %}

@@ -1431,3 +1431,6 @@ msgstr "An den gesetzlichen Feiertagen dieses Bundeslandes gibt es keine Online-
 
 msgid "Appointments already booked in this time: %(count)s (%(starts)s). They stay; check them in the calendar."
 msgstr "Bereits gebuchte Termine in dieser Zeit: %(count)s (%(starts)s). Sie bleiben bestehen; prüfen Sie sie im Kalender."
+
+msgid "E-mail address changed by the patient"
+msgstr "E-Mail-Adresse vom Patienten geändert"

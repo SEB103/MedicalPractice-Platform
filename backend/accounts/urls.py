@@ -19,5 +19,7 @@ urlpatterns = [
     path("me/verify-email/resend/", api.ResendVerificationView.as_view(), name="api-verify-email-resend"),
     path("auth/invitation/", api.InvitationView.as_view(), name="api-invitation"),
     path("auth/invitation/accept/", api.InvitationAcceptView.as_view(), name="api-invitation-accept"),
+    path("auth/email/change/", api.EmailChangeView.as_view(), name="api-email-change"),
+    path("auth/email/confirm/", api.EmailChangeConfirmView.as_view(), name="api-email-change-confirm"),
     path("auth/verify-email/", api.VerifyEmailView.as_view(), name="api-verify-email"),
 ]

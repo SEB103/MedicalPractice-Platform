@@ -17,7 +17,8 @@ by e-mail.
 
 1. "Registrieren": name, date of birth, e-mail address and a password (at least 8 characters, not too
    common, not used elsewhere).
-2. Confirm your e-mail address with the link you receive.
+2. Confirm your e-mail address with the link you receive. Is the address misspelt? You can correct it
+   after signing in.
 3. The practice checks the registration. You get an e-mail as soon as it is approved; until then you
    can sign in and look at free times.
 
@@ -51,8 +52,12 @@ password; the account is ready at once.
 
 - **Profil**: change phone number and address. Name and date of birth are changed by the practice.
 - **Einstellungen**: language (also for e-mails and calendar files), display and reminder e-mails.
-- New password: use "Passwort vergessen" on the sign-in page.
-- A copy of your data or the deletion of your account: please contact the practice.
+- **Change the e-mail address** ("Einstellungen → Konto"): enter the new address and your password,
+  then open the link we send to the new address (valid for 24 hours). Until then the current address
+  stays valid; afterwards you sign in with the new one. The previous address gets a notice.
+- **Change the password** and **delete the account**: also under "Einstellungen → Konto". Forgotten
+  the password? Use "Passwort vergessen" on the sign-in page.
+- A copy of your data: please contact the practice.
 
 ## Privacy
 

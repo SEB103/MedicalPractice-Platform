@@ -49,6 +49,7 @@ def register_patient_log_actions(actions):
     for key, label in (
         ("patients.invite", _("Invited to the website")),
         ("patients.invitation_accepted", _("Invitation accepted")),
+        ("patients.email_changed", _("E-mail address changed by the patient")),
     ):
         actions.register_action(key, label, label)
     actions.register_action(
