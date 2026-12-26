@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { berlinDate, berlinTime, roleFor, type MeDto } from '../src/services/api'
+import { berlinDate, berlinTime, roleFor, toAppointment, type MeDto } from '../src/services/api'
 
 const patient = (status: 'pending' | 'approved' | 'rejected' | 'blocked'): MeDto => ({
   email: 'max@example.invalid',
@@ -26,6 +26,23 @@ describe('real API mapping', () => {
     expect(roleFor(patient('approved'))).toBe('approved')
     expect(roleFor(patient('pending'))).toBe('pending')
     expect(roleFor(patient('rejected'))).toBe('pending')
+  })
+
+  it('maps an open move request to local date and time', () => {
+    const dto = {
+      id: 5,
+      service: null,
+      start: '2026-11-02T08:00:00Z',
+      end: '2026-11-02T08:30:00Z',
+      status: 'confirmed',
+      decline_reason: '',
+      replaces: null,
+      can_change: true,
+      pending_move: { id: 6, start: '2026-11-03T23:30:00Z' },
+    } as unknown as Parameters<typeof toAppointment>[0]
+    expect(toAppointment(dto).pendingMove).toEqual({ id: '6', date: '2026-11-04', time: '00:30' })
+    expect(toAppointment({ ...dto, pending_move: null, replaces: 4 })).toMatchObject({ replaces: '4' })
+    expect(toAppointment({ ...dto, pending_move: null })).not.toHaveProperty('pendingMove')
   })
 
   it('shows server times in Europe/Berlin across daylight saving time', () => {

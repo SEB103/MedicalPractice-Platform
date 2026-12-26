@@ -5,6 +5,17 @@
     <p><strong>{% translate "Patient:" %}</strong>
         {% if object.patient %}<a href="{% url 'patients:inspect' object.patient.pk %}">{{ patient_label }}</a>{% else %}{{ patient_label }}{% endif %}
         · <strong>{% translate "Status:" %}</strong> {% include "practice/admin/status_badge.html" with tone=object.status_tone label=object.display_label %}</p>
+    {% if move_from %}
+        <div class="help-block help-info">
+            <p>{% blocktranslate trimmed with old=move_from.start|date:"d.m.Y H:i" new=object.start|date:"d.m.Y H:i" %}Move requested from {{ old }} to {{ new }}. The previous appointment stays booked until you confirm; confirming cancels it.{% endblocktranslate %}
+                <a href="{% url 'appointments:inspect' move_from.pk %}">{% translate "Previous appointment" %}</a></p>
+        </div>
+    {% elif move_to %}
+        <div class="help-block help-info">
+            <p>{% blocktranslate trimmed with new=move_to.start|date:"d.m.Y H:i" %}The patient asks to move this appointment to {{ new }}. It stays booked until you decide.{% endblocktranslate %}
+                <a href="{% url 'appointments:inspect' move_to.pk %}">{% translate "Open the request" %}</a></p>
+        </div>
+    {% endif %}
     {{ block.super }}
 
     {% if can_change %}

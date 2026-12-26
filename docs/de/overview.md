@@ -68,8 +68,9 @@ stateDiagram-v2
     Bestaetigt --> [*]: Termin hat stattgefunden
 ```
 
-Patienten können online bis zum Vortag ändern oder absagen. Beim Verschieben wird der alte Termin
-abgesagt und eine neue Anfrage gestellt.
+Patienten können online bis zum Vortag ändern oder absagen. Möchten sie einen
+bestätigten Termin verschieben, bleibt er bestehen, bis die Praxis die neue Zeit bestätigt; lehnt sie
+ab, behalten sie ihn. Eine noch offene Anfrage wird beim Verschieben sofort ersetzt.
 
 ## Datenschutz von Anfang an
 

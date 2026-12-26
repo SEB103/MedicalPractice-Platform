@@ -76,14 +76,34 @@ class AvailabilitySerializer(serializers.Serializer):
     days = AvailabilityDaySerializer(many=True)
 
 
+class PendingMoveSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    start = serializers.DateTimeField()
+
+
 class AppointmentSerializer(serializers.ModelSerializer):
     service = ServiceSerializer(read_only=True)
     status = serializers.CharField(source="display_status", read_only=True)
     can_change = serializers.SerializerMethodField()
+    pending_move = PendingMoveSerializer(
+        read_only=True,
+        allow_null=True,
+        help_text="Open request to move this confirmed appointment; it stays valid until the practice decides.",
+    )
 
     class Meta:
         model = Appointment
-        fields = ["id", "service", "start", "end", "status", "decline_reason", "replaces", "can_change"]
+        fields = [
+            "id",
+            "service",
+            "start",
+            "end",
+            "status",
+            "decline_reason",
+            "replaces",
+            "can_change",
+            "pending_move",
+        ]
 
     def get_can_change(self, appointment) -> bool:
         return services.patient_can_change(appointment)
@@ -181,7 +201,11 @@ class ApprovedPatientMixin:
 class AppointmentsView(ApprovedPatientMixin, APIView):
     @extend_schema(responses=AppointmentSerializer(many=True))
     def get(self, request):
-        items = Appointment.objects.filter(patient=self.patient(request)).select_related("service")
+        items = (
+            Appointment.objects.filter(patient=self.patient(request))
+            .select_related("service")
+            .prefetch_related("replaced_by")
+        )
         return Response(AppointmentSerializer(items, many=True).data)
 
     @extend_schema(request=BookingSerializer, responses={201: AppointmentSerializer})

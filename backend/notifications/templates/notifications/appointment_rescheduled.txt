@@ -1,5 +1,5 @@
 {% extends "notifications/base.txt" %}{% load texts %}
-{% block body %}{% text "email.appointment_rescheduled.body" %}
+{% block body %}{% if requested %}{% text "email.appointment_rescheduled.body_requested" %}{% else %}{% text "email.appointment_rescheduled.body" %}{% endif %}
 
 {% text "email.appointment_rescheduled.before" date=old_start|textdate:"email.format.date" time=old_start|textdate:"email.format.time" %}
 {% text "email.appointment_rescheduled.after" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}

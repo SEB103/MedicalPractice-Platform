@@ -38,6 +38,7 @@ KINDS = {
     "appointment_booked",
     "appointment_reminder",
     "appointment_cancelled_by_patient",
+    "appointment_move_withdrawn",
 }
 
 

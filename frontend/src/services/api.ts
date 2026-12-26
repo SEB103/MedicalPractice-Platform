@@ -39,7 +39,7 @@ export function roleFor(me: MeDto | null): Role {
   return me.patient.status === 'approved' ? 'approved' : 'pending'
 }
 
-function toAppointment(dto: AppointmentDto): Appointment {
+export function toAppointment(dto: AppointmentDto): Appointment {
   return {
     id: String(dto.id),
     date: berlinDate(dto.start),
@@ -49,6 +49,16 @@ function toAppointment(dto: AppointmentDto): Appointment {
     durationMinutes: Math.round((Date.parse(dto.end) - Date.parse(dto.start)) / 60000),
     status: STATUS[dto.status] ?? 'cancelled',
     ...(dto.decline_reason ? { note: dto.decline_reason } : {}),
+    ...(dto.replaces ? { replaces: String(dto.replaces) } : {}),
+    ...(dto.pending_move
+      ? {
+          pendingMove: {
+            id: String(dto.pending_move.id),
+            date: berlinDate(dto.pending_move.start),
+            time: berlinTime(dto.pending_move.start),
+          },
+        }
+      : {}),
   }
 }
 

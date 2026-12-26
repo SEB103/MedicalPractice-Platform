@@ -29,9 +29,10 @@ FILENAME = "termin.ics"
 
 
 def method_for(kind: str, appointment: Appointment) -> Method | None:
-    """Declining a requested move removes the entry of the appointment it replaced."""
+    """A declined move removes the entry of the old appointment only if that is cancelled, too."""
     if kind == "appointment_declined":
-        return "CANCEL" if appointment.replaces_id else None
+        old = appointment.replaces
+        return "CANCEL" if old and old.status == Appointment.Status.CANCELLED else None
     return ICS_METHOD.get(kind)
 
 

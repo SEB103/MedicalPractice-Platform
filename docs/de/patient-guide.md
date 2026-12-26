@@ -41,8 +41,9 @@ Passwort wählen, und das Konto ist sofort bereit.
 - **Übersicht** zeigt den nächsten Termin oder die offene Anfrage und was als Nächstes zu tun ist.
   Tippen Sie auf einen Status wie „Termin angefragt“, um zu sehen, was er bedeutet.
 - **Meine Termine** listet alle Termine. Öffnen Sie einen, um ihn in Ihren Kalender einzutragen,
-  abzusagen oder zu verschieben. Beim Verschieben wird die alte Zeit frei; die neue Zeit ist eine
-  Anfrage, bis die Praxis sie bestätigt.
+  abzusagen oder zu verschieben. Ein bestätigter Termin bleibt bestehen, bis die Praxis die
+  neue Zeit bestätigt; lehnt sie ab, behalten Sie ihn. Für eine kleine Verschiebung, die sich mit dem
+  bisherigen Termin überschneidet, rufen Sie bitte an.
 - Online-Änderungen sind bis zum Vortag möglich; am Tag selbst rufen Sie bitte an.
 
 ![Hilfe-Panel](../images/de/help.png)

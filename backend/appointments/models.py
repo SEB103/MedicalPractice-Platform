@@ -66,6 +66,21 @@ class Appointment(models.Model):
         indexes = [models.Index(fields=["start"]), models.Index(fields=["status", "start"])]
 
     @property
+    def kept_original(self) -> "Appointment | None":
+        """For a request to move: the confirmed appointment that stays valid until the decision."""
+        old = self.replaces
+        return old if old and old.status == self.Status.CONFIRMED and old.start > timezone.now() else None
+
+    @property
+    def pending_move(self) -> "Appointment | None":
+        """For a confirmed appointment ahead: the open request to move it."""
+        now = timezone.now()
+        if self.status != self.Status.CONFIRMED or self.start <= now:
+            return None
+        # .all() uses prefetched rows in lists.
+        return next((a for a in self.replaced_by.all() if a.status == self.Status.REQUESTED and a.start > now), None)
+
+    @property
     def display_status(self) -> str:
         now = timezone.now()
         if self.status == self.Status.CONFIRMED and self.end <= now:

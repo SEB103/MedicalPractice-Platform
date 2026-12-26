@@ -1,5 +1,7 @@
 {% extends "notifications/base.txt" %}{% load texts %}
-{% block body %}{% text "email.appointment_declined.body" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}{% if has_note %} {% text "email.appointment_declined.note" %}{% endif %}{% if replaced %}
+{% block body %}{% text "email.appointment_declined.body" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}{% if has_note %} {% text "email.appointment_declined.note" %}{% endif %}{% if kept_start %}
+
+{% text "email.common.kept" date=kept_start|textdate:"email.format.date" time=kept_start|textdate:"email.format.time" %}{% elif replaced %}
 
 {% text "email.appointment_declined.replaced" %}{% endif %}
 {% endblock %}

@@ -5,7 +5,7 @@ import { useQuasar } from 'quasar'
 import { practiceContact } from '../../services/practice-config'
 import { useDemoStore } from '../../stores/demo'
 import { usePatientService } from '../../services/patient-service'
-import { canAddToCalendar, canChange, formatDate } from '../../services/appointments'
+import { canAddToCalendar, canChange, formatDate, keptOriginal } from '../../services/appointments'
 import { appointmentsApi } from '../../services/api'
 import { apiMode } from '../../config/api'
 import PageHeading from '../../components/PageHeading.vue'
@@ -19,6 +19,7 @@ const api = usePatientService()
 const busy = ref(false)
 const error = ref('')
 const item = computed(() => demo.state.appointments.find((a) => a.id === route.params.id))
+const kept = computed(() => (item.value ? keptOriginal(item.value, demo.state.appointments) : undefined))
 // Appointments are not kept in the browser in API mode: load them when the page is opened
 // directly (link from an e-mail, reload) instead of reporting the appointment as missing.
 const loading = ref(apiMode)
@@ -42,17 +43,24 @@ const showFirstVisit = computed(
 function cancel() {
   if (!item.value) return
   const id = item.value.id
+  const old = kept.value
+  const cancelMessage = item.value.pendingMove ? t('detail.cancel.message_move') : t('detail.cancel.message')
   $q.dialog({
-    title: t('detail.cancel.title'),
-    message: apiMode ? t('detail.cancel.message') : t('detail.cancel.demo_message'),
-    cancel: { label: t('detail.cancel.keep'), flat: true },
-    ok: { label: t('detail.cancel.ok'), color: 'negative' },
+    title: old ? t('detail.withdraw.title') : t('detail.cancel.title'),
+    message: old
+      ? t('detail.withdraw.message', { date: formatDate(old.date), time: old.time })
+      : apiMode
+        ? cancelMessage
+        : t('detail.cancel.demo_message'),
+    cancel: { label: old ? t('detail.withdraw.keep') : t('detail.cancel.keep'), flat: true },
+    ok: { label: old ? t('detail.withdraw.ok') : t('detail.cancel.ok'), color: 'negative' },
   }).onOk(async () => {
     busy.value = true
     error.value = ''
     try {
       await api.cancel(id)
-      $q.notify({ type: 'positive', message: apiMode ? t('detail.cancel.done') : t('detail.cancel.demo_done') })
+      const done = apiMode ? t('detail.cancel.done') : t('detail.cancel.demo_done')
+      $q.notify({ type: 'positive', message: old ? t('detail.withdraw.done') : done })
     } catch (e) {
       error.value = e instanceof Error ? e.message : t('detail.cancel.failed')
     } finally {
@@ -97,6 +105,21 @@ function cancel() {
           <q-banner v-else-if="item.status === 'pending'" rounded class="q-my-lg">
             {{ $t('detail.demo_pending') }}
           </q-banner>
+          <q-banner v-if="kept" rounded class="q-my-lg" role="status">
+            {{ $t('detail.kept', { date: formatDate(kept.date), time: kept.time }) }}
+          </q-banner>
+          <q-banner v-if="item.pendingMove" rounded class="q-my-lg" role="status">
+            {{ $t('detail.pending_move', { date: formatDate(item.pendingMove.date), time: item.pendingMove.time }) }}
+            <template #action>
+              <q-btn
+                flat
+                no-caps
+                color="primary"
+                :to="'/patient/details/' + item.pendingMove.id"
+                :label="$t('detail.pending_move_open')"
+              />
+            </template>
+          </q-banner>
           <q-btn
             v-if="apiMode && canAddToCalendar(item)"
             outline
@@ -122,7 +145,7 @@ function cancel() {
               outline
               color="negative"
               no-caps
-              :label="$t('detail.cancel.ok')"
+              :label="kept ? $t('detail.withdraw.ok') : $t('detail.cancel.ok')"
               :loading="busy"
               @click="cancel"
             />

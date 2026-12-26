@@ -149,7 +149,7 @@ describe('Booking guards and controlled failures', () => {
     expect(demo.state.appointments.find((a) => a.id === original.id)?.status).toBe('confirmed')
     const result = await api.book({ date: day, time, service }, original.id)
     expect(result.status).toBe('pending')
-    expect(demo.state.appointments.find((a) => a.id === original.id)?.status).toBe('cancelled')
+    expect(demo.state.appointments.find((a) => a.id === original.id)?.status).toBe('confirmed')
     await api.cancel(result.id)
     expect(slotsFor(day, demo.state.appointments, undefined, durationFor(service))).toContain(time)
   })

@@ -20,6 +20,10 @@ export interface Appointment {
   status: AppointmentStatus
   /** Short organisational note from the practice (e.g. reason for declining). */
   note?: string
+  /** The appointment this one is meant to replace (or has replaced). */
+  replaces?: string
+  /** Open request to move this confirmed appointment; it stays valid until the practice decides. */
+  pendingMove?: { id: string; date: string; time: string }
 }
 export interface Booking {
   serviceId?: string

@@ -11,6 +11,7 @@ import {
   formatDate,
   slotsFor,
   canChange,
+  keptOriginal,
 } from '../../services/appointments'
 import { scheduleFor, closureReason, timeLabel, minutes } from '../../services/schedule'
 import { practiceContact } from '../../services/practice-config'
@@ -36,6 +37,12 @@ const replaceId = computed(() =>
 const original = computed(() => demo.state.appointments.find((a) => a.id === replaceId.value))
 const invalidReplacement = computed(
   () => !!replaceId.value && (!original.value || !canChange(original.value, today.value)),
+)
+// A confirmed appointment stays until the practice decides, also when its open request is changed.
+const keepsConfirmed = computed(
+  () =>
+    original.value?.status === 'confirmed' ||
+    (!!original.value && !!keptOriginal(original.value, demo.state.appointments)),
 )
 const choices = computed(() => {
   const options = demo.practice.services.map((s) => ({
@@ -128,7 +135,7 @@ const localAvailable = computed(() =>
           today.value,
           duration.value,
           schedule.value,
-          replaceId.value,
+          original.value?.status === 'confirmed' ? original.value.pendingMove?.id : replaceId.value,
         ).filter((t) => !(original.value?.date === date && original.value.time === t)),
       ]
     }),
@@ -209,6 +216,7 @@ async function submit() {
     return
   busy.value = true
   error.value = ''
+  const doneMessage = keepsConfirmed.value ? t('booking.done.move_requested') : t('booking.done.rescheduled')
   try {
     const result = await api.book(
       {
@@ -225,7 +233,7 @@ async function submit() {
     $q.notify({
       type: 'positive',
       message: replaceId.value
-        ? t('booking.done.rescheduled')
+        ? doneMessage
         : apiMode
           ? t('booking.done.requested')
           : t('booking.done.demo_requested'),
@@ -257,7 +265,12 @@ async function submit() {
       </q-banner>
       <template v-else>
         <q-banner v-if="original" rounded class="q-mb-lg">
-          {{ $t('booking.previous', { date: formatDate(original.date), time: original.time }) }}
+          {{
+            $t(original.status === 'confirmed' ? 'booking.previous_confirmed' : 'booking.previous', {
+              date: formatDate(original.date),
+              time: original.time,
+            })
+          }}
         </q-banner>
         <q-stepper
           v-model="step"

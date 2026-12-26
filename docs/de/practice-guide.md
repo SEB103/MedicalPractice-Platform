@@ -48,7 +48,8 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
 
 - **Übersicht**: offene Anfragen und neue Registrierungen, heutige Termine, „Tagesliste drucken“.
 - **Terminanfragen**: Anfragen bestätigen oder ablehnen; der Patient erhält in beiden Fällen eine
-  E-Mail.
+  E-Mail. Bei „Verschiebung angefragt“ bleibt der bisherige Termin gebucht: Bestätigen sagt ihn ab,
+  Ablehnen lässt ihn bestehen.
 - **Kalender**: die Woche auf einen Blick; auf eine freie Zeit klicken, um einen Termin einzutragen
   (zum Beispiel nach einem Anruf) oder Zeit zu blockieren.
 - **Patienten → neue Registrierungen**: neue Patienten prüfen und freigeben oder das Konto mit einer

@@ -1296,3 +1296,15 @@ msgstr "Bitte geben Sie der Person Bescheid, die den Server betreut."
 
 msgid "The copy of the backup outside the server failed or is too old. Last successful copy: %(when)s."
 msgstr "Die Kopie der Datensicherung außerhalb des Servers ist fehlgeschlagen oder zu alt. Letzte erfolgreiche Kopie: %(when)s."
+
+msgid "Move requested from %(old)s to %(new)s. The previous appointment stays booked until you confirm; confirming cancels it."
+msgstr "Verschiebung angefragt: von %(old)s auf %(new)s. Der bisherige Termin bleibt gebucht, bis Sie bestätigen; mit der Bestätigung wird er abgesagt."
+
+msgid "Previous appointment"
+msgstr "Bisheriger Termin"
+
+msgid "The patient asks to move this appointment to %(new)s. It stays booked until you decide."
+msgstr "Der Patient möchte diesen Termin auf %(new)s verschieben. Er bleibt gebucht, bis Sie entscheiden."
+
+msgid "Open the request"
+msgstr "Anfrage öffnen"
