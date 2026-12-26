@@ -44,7 +44,7 @@ warning on the administration home page.
 |---------|------|
 | `caddy` | HTTPS certificates, website files, security headers |
 | `django` | API and administration (gunicorn) |
-| `scheduler` | Reminders every 15 minutes; nightly clean-ups: stale registrations, old login attempts, past appointments (only if a retention period is set) |
+| `scheduler` | Reminders every 15 minutes; nightly clean-ups: stale registrations, old login attempts, expired rate-limit counters, past appointments (only if a retention period is set) |
 | `backup` | Nightly `database.dump`, `media.tar.gz`, `SHA256SUMS` in a dated folder; keeps `BACKUP_KEEP_DAYS` days |
 | `postgres` | Database, reachable only inside the Docker network |
 

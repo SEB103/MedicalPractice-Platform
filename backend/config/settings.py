@@ -1,4 +1,8 @@
-"""Development/testing baseline only. Not approved for production or patient data."""
+"""Settings for development, tests and the server; everything that differs comes from the environment.
+
+Without ``DJANGO_DEBUG=1`` the secure server values apply. Server settings are described in
+``deployment/.env.prod.example`` and checked with ``manage.py check --deploy``.
+"""
 
 import os
 from pathlib import Path

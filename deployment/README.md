@@ -26,8 +26,10 @@ tested restore (see `SECURITY.md`).
 - Images contain no secrets; settings come from `.env.prod`. Django runs as a non-root user.
 - Logs go to stdout and are rotated by Docker (5 x 10 MB per container): `docker compose ... logs django`.
   The access log keeps no request headers and drops the `token`/`uid` of invitation links.
-- `scheduler` sends appointment reminders every 15 minutes and runs the nightly clean-ups
-  (`purge_stale_registrations`, `purge_login_attempts`).
+- `scheduler` sends appointment reminders every 15 minutes and runs the nightly clean-ups from 03:00:
+  `purge_stale_registrations`, `purge_login_attempts`, `purge_expired_cache` (rate-limit counters) and
+  `purge_old_appointments` (only if a retention period is set in "Terminregeln"). The list is in
+  `backend/notifications/scheduler.py`.
 - `backup` writes `database.dump`, `media.tar.gz` and `SHA256SUMS` to `BACKUP_DIR/YYYY-MM-DD/`
   every night after `BACKUP_AT` and keeps `BACKUP_KEEP_DAYS` days. The dump is checked before it
   replaces an older one, old folders are only removed after a success, and a failed backup is tried

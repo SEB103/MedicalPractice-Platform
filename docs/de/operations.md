@@ -47,7 +47,7 @@ sieht auf der Startseite der Verwaltung eine rote Warnung.
 |--------|---------|
 | `caddy` | HTTPS-Zertifikate, Dateien der Website, Sicherheits-Header |
 | `django` | API und Verwaltung (gunicorn) |
-| `scheduler` | Erinnerungen alle 15 Minuten; nächtliche Bereinigung: alte Registrierungen, alte Anmeldeversuche, vergangene Termine (nur wenn eine Frist gesetzt ist) |
+| `scheduler` | Erinnerungen alle 15 Minuten; nächtliche Bereinigung: alte Registrierungen, alte Anmeldeversuche, abgelaufene Zähler der Anfragebegrenzung, vergangene Termine (nur wenn eine Frist gesetzt ist) |
 | `backup` | Jede Nacht `database.dump`, `media.tar.gz`, `SHA256SUMS` in einem Ordner mit Datum; behält `BACKUP_KEEP_DAYS` Tage |
 | `postgres` | Datenbank, nur im Docker-Netz erreichbar |
 
