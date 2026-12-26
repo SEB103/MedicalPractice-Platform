@@ -92,6 +92,10 @@ export const authApi = {
   deleteAccount: (password: string) => api<void>('me/delete/', { method: 'POST', body: { password } }),
   verifyEmail: (uid: string, token: string) =>
     api<void>('auth/verify-email/', { method: 'POST', body: { uid, token } }),
+  changeEmail: (newEmail: string, password: string) =>
+    api<unknown>('auth/email/change/', { method: 'POST', body: { new_email: newEmail, password } }),
+  confirmEmailChange: (token: string) =>
+    api<void>('auth/email/confirm/', { method: 'POST', body: { token } }),
   invitation: (token: string) =>
     api<Schemas['Invitation']>('auth/invitation/', { method: 'POST', body: { token } }),
   acceptInvitation: (token: string, password: string) =>

@@ -5,13 +5,15 @@ from datetime import date
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.core.signing import BadSignature
+from django.db import IntegrityError, transaction
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from wagtail.log_actions import log
 
-from accounts.mail import send_account_mail, send_verification
+from accounts.mail import send_account_mail, send_email_changed, send_verification
+from accounts.tokens import email_change_token_matches, read_email_change_token
 from notifications.services import notify_patient
 
 from .models import Patient
@@ -209,6 +211,39 @@ def link_registration(registration: Patient, target: Patient, *, by, copy_fields
     _log(target, "link", by)
     notify_patient(target, "registration_approved", source=target)
     return target
+
+
+def is_staff_account(user) -> bool:
+    return user.has_perm("wagtailadmin.access_admin") or user.is_staff or user.is_superuser
+
+
+@transaction.atomic
+def confirm_email_change(token: str) -> bool:
+    """Use the new, now confirmed address for login and messages; ``False`` if the link is not valid.
+
+    It is also not valid when another account has taken the address meanwhile.
+    """
+    try:
+        data = read_email_change_token(token)
+    except BadSignature:
+        return False
+    patient = Patient.objects.select_for_update().filter(user_id=data["u"]).first()
+    user = get_user_model().objects.select_for_update().filter(pk=data["u"], is_active=True).first()
+    if user is None or not email_change_token_matches(user, data) or is_staff_account(user):
+        return False
+    old_address = user.email
+    user.email, user.email_verified_at = data["e"], timezone.now()
+    try:
+        with transaction.atomic():
+            user.save(update_fields=["email", "email_verified_at"])
+    except IntegrityError:
+        return False
+    if patient is not None:
+        patient.email = user.email
+        patient.save(update_fields=["email"])
+        _log(patient, "email_changed", user)
+    send_email_changed(user, old_address)
+    return True
 
 
 @transaction.atomic

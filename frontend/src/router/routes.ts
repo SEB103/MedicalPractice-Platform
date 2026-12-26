@@ -120,6 +120,12 @@ const routes: RouteRecordRaw[] = [
         meta: { titleKey: 'route.email_bestaetigen', helpKey: 'register' },
       },
       {
+        path: 'email-aendern',
+        component: () => import('../pages/auth/EmailConfirmPage.vue'),
+        props: { change: true },
+        meta: { titleKey: 'route.email_aendern', helpKey: 'settings' },
+      },
+      {
         path: 'freigabe',
         component: () => import('../pages/auth/PendingPage.vue'),
         meta: { titleKey: 'route.freigabe', helpKey: 'pending' },

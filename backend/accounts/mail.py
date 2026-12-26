@@ -18,11 +18,11 @@ from config.site import site_url
 from operations.jobs import MAIL, record_mail_error, record_success
 from texts.catalog import t
 
-from .tokens import email_verification_token
+from .tokens import email_verification_token, make_email_change_token
 
 logger = logging.getLogger(__name__)
 
-KINDS = {"email_verification", "password_changed", "account_deleted", "invitation"}
+KINDS = {"email_verification", "email_change", "email_changed", "password_changed", "account_deleted", "invitation"}
 
 
 def send_account_mail(address: str, kind: str, *, language: str | None = None, source=None, **context) -> None:
@@ -58,3 +58,17 @@ def send_verification(user) -> None:
         uid=urlsafe_base64_encode(force_bytes(user.pk)),
         token=email_verification_token.make_token(user),
     )
+
+
+def send_email_change(user, new_email: str) -> None:
+    """The confirmation link goes to the new address; until it is opened nothing changes."""
+    token = make_email_change_token(user, new_email)
+    send_account_mail(new_email, "email_change", language=user.language, token=token)
+
+
+def send_email_changed(user, old_address: str) -> None:
+    """Tell the previous address; it does not name the new one."""
+    from cms.models import PracticeContact
+
+    phone = PracticeContact.load().phone
+    send_account_mail(old_address, "email_changed", language=user.language, practice_phone=phone)

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Patients change the e-mail address of their account themselves: the new address must be confirmed with a link (24 hours, once), until then the old one stays valid, and the old one is told afterwards. A misspelt address at registration can be corrected the same way. New endpoints `auth/email/change/` and `auth/email/confirm/`.
 - Public holidays: after the practice chooses its federal state in the appointment rules ("Feiertage von"), no times are offered on statutory holidays; the website and the admin calendar name them. Special consultation times open a holiday. Without a state nothing changes.
 - Recurring blocks: time without online booking every week or every two weeks, for example for a team meeting. After saving, the admin names booked appointments in that time; they stay booked. On an existing server run `migrate`.
 - An unreadable time in the forms for consultation times and special consultation times shows a message instead of a server error.

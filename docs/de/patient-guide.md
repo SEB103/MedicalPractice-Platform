@@ -17,7 +17,8 @@ Gesundheitsinformationen per E-Mail.
 
 1. „Registrieren“: Name, Geburtsdatum, E-Mail-Adresse und ein Passwort (mindestens 8 Zeichen, nicht
    zu gebräuchlich, nirgends sonst verwendet).
-2. Die E-Mail-Adresse mit dem zugeschickten Link bestätigen.
+2. Die E-Mail-Adresse mit dem zugeschickten Link bestätigen. Adresse falsch geschrieben? Nach der
+   Anmeldung lässt sie sich korrigieren.
 3. Die Praxis prüft die Registrierung. Sie erhalten eine E-Mail, sobald sie freigegeben ist; bis
    dahin können Sie sich anmelden und freie Zeiten ansehen.
 
@@ -53,8 +54,12 @@ Passwort wählen, und das Konto ist sofort bereit.
 - **Profil**: Telefonnummer und Adresse ändern. Name und Geburtsdatum ändert die Praxis.
 - **Einstellungen**: Sprache (auch für E-Mails und Kalenderdateien), Anzeige und
   Erinnerungs-E-Mails.
-- Neues Passwort: „Passwort vergessen“ auf der Anmeldeseite.
-- Eine Kopie Ihrer Daten oder die Löschung Ihres Kontos: Bitte wenden Sie sich an die Praxis.
+- **E-Mail-Adresse ändern** („Einstellungen → Konto“): neue Adresse und Passwort eingeben, dann den
+  Link öffnen, den wir an die neue Adresse senden (24 Stunden gültig). Bis dahin gilt die bisherige
+  Adresse; danach melden Sie sich mit der neuen an. Die bisherige Adresse erhält einen Hinweis.
+- **Passwort ändern** und **Konto löschen**: ebenfalls unter „Einstellungen → Konto“. Passwort
+  vergessen? „Passwort vergessen“ auf der Anmeldeseite.
+- Eine Kopie Ihrer Daten: Bitte wenden Sie sich an die Praxis.
 
 ## Datenschutz
 

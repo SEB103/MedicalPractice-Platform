@@ -5,18 +5,21 @@ import { flushPromises, shallowMount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent } from 'vue'
 import AccountCard from '../src/components/AccountCard.vue'
+import ChangeEmailForm from '../src/components/ChangeEmailForm.vue'
 import { ApiError } from '../src/services/http'
 import { useDemoStore } from '../src/stores/demo'
 
 const notify = vi.fn()
 const logout = vi.fn()
 const deleteAccount = vi.fn()
+const changeEmail = vi.fn()
 vi.mock('quasar', () => ({ useQuasar: () => ({ notify }) }))
 vi.mock('../src/composables/useSession', () => ({ useSession: () => ({ logout }) }))
 vi.mock('../src/services/api', () => ({
   authApi: {
     deleteAccount: (password: string) => deleteAccount(password),
     resendVerification: vi.fn(),
+    changeEmail: (email: string, password: string) => changeEmail(email, password),
   },
 }))
 
@@ -103,4 +106,31 @@ it('tells a not yet approved patient that the registration is deleted', () => {
   expect(mountCard(true, 'pending').text()).toContain(
     'Registrierungsdaten werden ebenfalls gelöscht',
   )
+})
+
+it('sends the link for a new address and shows field errors', async () => {
+  mountCard(true, 'approved') // sets up the store
+  const w = shallowMount(ChangeEmailForm, {
+    props: { openLabel: 'E-Mail-Adresse ändern …' },
+    global: { renderStubDefaultSlot: true, stubs: { QBtn: button, QInput: input, QForm: form } },
+  })
+  await w.get('button').trigger('click')
+  const [email, password] = w.findAll('input')
+  await email!.setValue(' max.neu@example.invalid ')
+  await password!.setValue('falsch')
+  changeEmail.mockRejectedValueOnce(
+    new ApiError(400, 'validation_error', 'Bitte prüfen Sie Ihre Eingaben.', {
+      password: ['Das Passwort ist nicht korrekt.'],
+    }),
+  )
+  await w.get('form').trigger('submit')
+  await flushPromises()
+  expect(w.text()).toContain('Das Passwort ist nicht korrekt.')
+
+  changeEmail.mockResolvedValueOnce(undefined)
+  await w.get('form').trigger('submit')
+  await flushPromises()
+  expect(changeEmail).toHaveBeenLastCalledWith('max.neu@example.invalid', 'falsch')
+  expect(w.text()).toContain('Link an max.neu@example.invalid gesendet')
+  expect(w.find('form').exists()).toBe(false)
 })

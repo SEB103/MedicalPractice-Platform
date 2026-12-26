@@ -7,6 +7,9 @@ import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
 import { t } from '../../i18n'
 
+/** Two links end here: the address given at registration, or (`change`) a new address for the account. */
+const props = defineProps<{ change?: boolean }>()
+const texts = props.change ? 'auth.change_email' : 'auth.confirm'
 const route = useRoute()
 const demo = useDemoStore()
 const state = ref<'working' | 'done' | 'invalid'>('working')
@@ -18,7 +21,9 @@ onMounted(async () => {
     return
   }
   try {
-    await authApi.verifyEmail(String(route.query.uid ?? ''), String(route.query.token ?? ''))
+    const token = String(route.query.token ?? '')
+    if (props.change) await authApi.confirmEmailChange(token)
+    else await authApi.verifyEmail(String(route.query.uid ?? ''), token)
     state.value = 'done'
     await demo.refreshMe().catch(() => undefined)
   } catch (e) {
@@ -36,14 +41,14 @@ onMounted(async () => {
         <p v-if="state === 'working'" role="status">{{ $t('common.loading.moment') }}</p>
         <template v-else-if="state === 'done'">
           <q-banner rounded role="status" class="q-mb-lg">
-            {{ $t('auth.confirm.done') }}
+            {{ $t(`${texts}.done`) }}
           </q-banner>
           <q-btn v-if="demo.me" color="primary" unelevated no-caps to="/freigabe" :label="$t('common.action.continue')" />
           <q-btn v-else color="primary" unelevated no-caps to="/anmelden" :label="$t('auth.to_login')" />
         </template>
         <template v-else>
           <q-banner rounded role="alert" class="q-mb-lg">
-            {{ error }} {{ $t('auth.confirm.invalid_hint') }}
+            {{ error }} {{ $t(`${texts}.invalid_hint`) }}
           </q-banner>
           <q-btn color="primary" unelevated no-caps to="/anmelden" :label="$t('auth.to_login')" />
         </template>

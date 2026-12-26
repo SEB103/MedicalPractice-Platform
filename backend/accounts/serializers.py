@@ -104,6 +104,18 @@ class PasswordChangeSerializer(serializers.Serializer):
     new_password = serializers.CharField(trim_whitespace=False)
 
 
+class EmailChangeSerializer(serializers.Serializer):
+    new_email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(trim_whitespace=False)
+
+    def validate_new_email(self, value):
+        return value.strip().lower()
+
+
+class EmailChangeConfirmSerializer(serializers.Serializer):
+    token = serializers.CharField()
+
+
 class AccountDeleteSerializer(serializers.Serializer):
     password = serializers.CharField(trim_whitespace=False)
 

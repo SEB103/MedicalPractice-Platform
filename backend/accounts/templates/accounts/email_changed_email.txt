@@ -1,0 +1,9 @@
+{% load texts %}{% autoescape off %}{% text "email.common.greeting" %}
+
+{% text "email.email_changed.body" %}
+
+{% text "email.email_changed.not_you" %}
+{% include "notifications/contact.txt" %}
+
+{% text "email.common.signature" %}
+{% endautoescape %}
