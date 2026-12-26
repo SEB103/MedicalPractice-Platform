@@ -21,6 +21,7 @@ PRACTICE_SETTINGS_PERMISSIONS = [
         ("practice", "weeklywindow"),
         ("practice", "closure"),
         ("practice", "specialhours"),
+        ("practice", "recurringblock"),
     ]
     for action in ("view", "add", "change", "delete")
 ] + [("practice", "change_schedulesettings")]

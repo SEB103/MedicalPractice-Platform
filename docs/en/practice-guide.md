@@ -31,7 +31,9 @@ The home page shows "Einrichtung der Praxis" until every step is done:
    the website.
 4. **Consultation times**: regular weekly times; add closures and special times when needed
    ("Praxis-Einstellungen"). For closures every visitor can read "Text für die Website"; private
-   reasons belong in "Interne Notiz".
+   reasons belong in "Interne Notiz". Choose the federal state under "Feiertage von" in the
+   appointment rules: public holidays then stay free automatically. Enter holidays of single
+   municipalities as a closure.
 5. **Appointment types**: at least one bookable type with its duration.
 6. **Legal pages**: replace every placeholder "[… ergänzen]", have the texts reviewed and enter
    "Von der Praxis geprüft am". Without this the website shows drafts and is not opened to
@@ -54,6 +56,11 @@ website content (home page, about me, first visit, FAQ, colours).
   exceptions, such as a time outside consultation hours, directly in the field below.
 - **Nicht erschienen** (no-show): record it at the appointment afterwards; a mistake can be undone in
   the same place. The patient gets no e-mail about it.
+- **Wiederkehrende Blockierungen** (recurring blocks, "Praxis-Einstellungen", Praxisleitung): time
+  without online booking every week or every two weeks, for example for a team meeting. The team can
+  still enter appointments there. Appointments already booked stay; when you save you see which ones
+  are affected. The same goes for public holidays. If the practice is open on a holiday, enter
+  special consultation times.
 - **Patienten → neue Registrierungen**: check and approve new patients, or link the account to an
   existing patient record.
 - **Block a patient** ("Patient sperren"): stops sign-in and online booking; future appointments are

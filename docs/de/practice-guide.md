@@ -33,7 +33,9 @@ Die Startseite zeigt „Einrichtung der Praxis“, bis alle Schritte erledigt si
    der Website verborgen.
 4. **Sprechzeiten**: die regelmäßigen Zeiten der Woche; bei Bedarf Schließzeiten und abweichende
    Sprechzeiten („Praxis-Einstellungen“). Bei Schließzeiten lesen alle Besucher den „Text für die
-   Website“; private Gründe gehören in „Interne Notiz“.
+   Website“; private Gründe gehören in „Interne Notiz“. In den Terminregeln unter „Feiertage von“ das
+   Bundesland wählen: gesetzliche Feiertage bleiben dann von selbst frei. Feiertage einzelner
+   Gemeinden tragen Sie als Schließzeit ein.
 5. **Terminarten**: mindestens eine buchbare Terminart mit ihrer Dauer.
 6. **Rechtliche Seiten**: jeden Platzhalter „[… ergänzen]“ ersetzen, die Texte prüfen lassen und
    „Von der Praxis geprüft am“ eintragen. Ohne das zeigt die Website Entwürfe und wird nicht
@@ -56,6 +58,11 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
   heute. Ausnahmen, etwa außerhalb der Sprechzeit, tragen Sie direkt im Feld darunter ein.
 - **Nicht erschienen**: nach dem Termin am Termin vermerken; ein Versehen lässt sich dort wieder
   zurücknehmen. Der Patient erhält dazu keine E-Mail.
+- **Wiederkehrende Blockierungen** („Praxis-Einstellungen“, Praxisleitung): Zeit ohne Online-Buchung
+  jede Woche oder alle zwei Wochen, etwa für eine Teambesprechung. Das Team kann dort weiterhin
+  Termine eintragen. Bereits gebuchte Termine bleiben bestehen; beim Speichern sehen Sie, welche es
+  betrifft. Das gilt ebenso für Feiertage. Ist die Praxis an einem Feiertag geöffnet, tragen Sie
+  abweichende Sprechzeiten ein.
 - **Patienten → neue Registrierungen**: neue Patienten prüfen und freigeben oder das Konto mit einer
   vorhandenen Patientenakte verbinden.
 - **Patient sperren**: beendet Anmeldung und Online-Buchung; auf Wunsch werden zukünftige Termine

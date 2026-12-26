@@ -29,6 +29,7 @@ ADMIN_HELP: dict[str, str] = {
     "weeklywindow:*": "hours",
     "closure:*": "hours",
     "specialhours:*": "hours",
+    "recurringblock:*": "hours",
     "wagtailsettings:edit/schedulesettings": "rules",
     "wagtailsettings:edit/sitecontent": "website",
     "wagtailsettings:edit/practicecontact": "website",

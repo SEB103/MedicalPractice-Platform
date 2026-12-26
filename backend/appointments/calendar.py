@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.utils.http import urlencode
 from django.utils.translation import gettext_lazy as _
 
-from practice.models import Closure, Service
+from practice.models import Closure, RecurringBlock, Service
 
 from .availability import ScheduleData, local_dt
 from .models import ACTIVE_STATUSES, Appointment
@@ -40,6 +40,7 @@ class Day:
     windows: list[Block] = field(default_factory=list)
     blocks: list[Block] = field(default_factory=list)
     closed: str | None = None
+    holiday: str | None = None
 
 
 @dataclass
@@ -98,6 +99,17 @@ def _appointment_block(appointment: Appointment) -> Block:
     )
 
 
+def _recurring_block(day: date, block: RecurringBlock, can_edit: bool) -> Block:
+    return Block(
+        kind="blocked",
+        start=local_dt(day, block.start),
+        end=local_dt(day, block.end),
+        label=_("Time blocked"),
+        detail=block.note,
+        url=reverse("recurringblock:edit", args=[block.pk]) if can_edit else None,
+    )
+
+
 def _free_blocks(day: date, windows, busy, shortest: timedelta | None, now: datetime) -> list[Block]:
     if shortest is None:
         return []
@@ -127,12 +139,14 @@ def _free_blocks(day: date, windows, busy, shortest: timedelta | None, now: date
     return blocks
 
 
-def _closed_label(closure: Closure) -> str:
-    note = closure.internal_note or closure.reason
+def _closed_label(closure: Closure | None, holiday: str | None) -> str | None:
+    if closure is None and holiday is None:
+        return None
+    note = (closure.internal_note or closure.reason) if closure else holiday
     return f"{_('Closed')} · {note}" if note else str(_("Closed"))
 
 
-def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> Week:
+def build_week(monday: date, *, can_add: bool, can_edit_blocks: bool = False, now: datetime | None = None) -> Week:
     now = now or timezone.now()
     week_end = monday + timedelta(days=7)
     appointments = list(
@@ -156,7 +170,9 @@ def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> W
         closure = next((c for c in closures if c.start_date <= day <= c.end_date), None)
         if offset >= 5 and not windows and not todays:
             continue
+        recurring = schedule.blocks(day) if windows else []
         busy = [(a.start, a.occupied_until) for a in todays]
+        busy += [(local_dt(day, block.start), local_dt(day, block.end)) for block in recurring]
         days.append(
             Day(
                 date=day,
@@ -164,8 +180,12 @@ def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> W
                     Block("window", local_dt(day, s), local_dt(day, e), _("Consultation time"), None)
                     for s, e in windows
                 ],
-                blocks=[_appointment_block(a) for a in todays] + _free_blocks(day, windows, busy, shortest, now),
-                closed=_closed_label(closure) if closure else None,
+                # Recurring blocks first: an appointment booked inside one is drawn on top.
+                blocks=[_recurring_block(day, block, can_edit_blocks) for block in recurring]
+                + [_appointment_block(a) for a in todays]
+                + _free_blocks(day, windows, busy, shortest, now),
+                closed=_closed_label(closure, schedule.holiday_closing(day)),
+                holiday=schedule.holidays.get(day),
             )
         )
 

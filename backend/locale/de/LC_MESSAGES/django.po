@@ -1335,3 +1335,99 @@ msgstr "Wählen Sie eine Terminart, um freie Zeiten zu sehen."
 
 msgid "The free times could not be loaded. Please enter the time below."
 msgstr "Die freien Zeiten konnten nicht geladen werden. Bitte geben Sie die Zeit unten ein."
+
+msgid "New Year's Day"
+msgstr "Neujahr"
+
+msgid "Epiphany"
+msgstr "Heilige Drei Könige"
+
+msgid "International Women's Day"
+msgstr "Frauentag"
+
+msgid "Good Friday"
+msgstr "Karfreitag"
+
+msgid "Easter Sunday"
+msgstr "Ostersonntag"
+
+msgid "Easter Monday"
+msgstr "Ostermontag"
+
+msgid "Labour Day"
+msgstr "Tag der Arbeit"
+
+msgid "Ascension Day"
+msgstr "Christi Himmelfahrt"
+
+msgid "Whit Sunday"
+msgstr "Pfingstsonntag"
+
+msgid "Whit Monday"
+msgstr "Pfingstmontag"
+
+msgid "Corpus Christi"
+msgstr "Fronleichnam"
+
+msgid "Assumption Day"
+msgstr "Mariä Himmelfahrt"
+
+msgid "World Children's Day"
+msgstr "Weltkindertag"
+
+msgid "Day of German Unity"
+msgstr "Tag der Deutschen Einheit"
+
+msgid "Reformation Day"
+msgstr "Reformationstag"
+
+msgid "All Saints' Day"
+msgstr "Allerheiligen"
+
+msgid "Day of Repentance"
+msgstr "Buß- und Bettag"
+
+msgid "Christmas Day"
+msgstr "1. Weihnachtstag"
+
+msgid "Second day of Christmas"
+msgstr "2. Weihnachtstag"
+
+msgid "75th anniversary of the 1953 uprising"
+msgstr "75. Jahrestag des Volksaufstands"
+
+msgid "every week"
+msgstr "jede Woche"
+
+msgid "every two weeks"
+msgstr "alle zwei Wochen"
+
+msgid "Repeats"
+msgstr "Wiederholung"
+
+msgid "Valid from"
+msgstr "Gültig ab"
+
+msgid "Valid until"
+msgstr "Gültig bis"
+
+msgid "“Every two weeks” counts from the first matching weekday on or after this date."
+msgstr "„Alle zwei Wochen“ zählt ab dem ersten passenden Wochentag ab diesem Datum."
+
+msgid "Leave empty for no end."
+msgstr "Leer lassen, wenn es kein Ende gibt."
+
+msgid "Recurring block"
+msgstr "Wiederkehrende Blockierung"
+
+msgid "Recurring blocks"
+msgstr "Wiederkehrende Blockierungen"
+
+msgid "Public holidays of"
+msgstr "Feiertage von"
+
+msgid "No online booking on the public holidays of this federal state. Special consultation times open a holiday. Enter holidays of single municipalities as a closure. Empty = holidays are ignored."
+msgstr "An den gesetzlichen Feiertagen dieses Bundeslandes gibt es keine Online-Buchung. Abweichende Sprechzeiten öffnen einen Feiertag. Feiertage einzelner Gemeinden tragen Sie als Schließzeit ein. Leer = Feiertage bleiben unberücksichtigt."
+
+msgid "Appointments already booked in this time: %(count)s (%(starts)s). They stay; check them in the calendar."
+msgstr "Bereits gebuchte Termine in dieser Zeit: %(count)s (%(starts)s). Sie bleiben bestehen; prüfen Sie sie im Kalender."
