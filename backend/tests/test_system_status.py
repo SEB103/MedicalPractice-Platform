@@ -41,8 +41,9 @@ def run_at(name, *, success=None, error=None, created=None):
 
 
 @pytest.fixture
-def running():
+def running(settings, tmp_path):
     """A healthy server: the scheduler is alive and every job has just run."""
+    settings.BACKUP_STATUS_FILE = str(tmp_path / "no-status-yet.json")
     scheduler.register_jobs()
     JobRun.objects.update(last_success_at=timezone.now())
     jobs.record_success(jobs.SCHEDULER)
@@ -82,6 +83,26 @@ def test_backup_status_file_is_read(running, settings, tmp_path):
     run = JobRun.objects.get(name=jobs.BACKUP)
     assert (run.last_success_at, run.last_error_at) == (None, error)
     assert codes() == ["backup"]
+
+
+def test_offsite_copy_is_checked_only_when_configured(running, settings, tmp_path):
+    settings.OFFSITE_STATUS_FILE = str(tmp_path / "offsite.json")
+    now = timezone.now().replace(microsecond=0)
+    old = now - timedelta(hours=27)
+    (tmp_path / "offsite.json").write_text(json.dumps({"last_success": f"{old:%FT%TZ}", "last_error": None}))
+    status.read_backup_status()
+    assert codes() == ["offsite"]
+    settings.OFFSITE_STATUS_FILE = ""
+    status.read_backup_status()
+    assert codes() == []
+
+
+def test_offsite_copy_that_never_started_is_reported(running, settings, tmp_path):
+    settings.OFFSITE_STATUS_FILE = str(tmp_path / "missing.json")
+    status.read_backup_status()
+    assert codes() == []
+    JobRun.objects.filter(name=jobs.OFFSITE).update(created_at=timezone.now() - timedelta(hours=27))
+    assert codes() == ["offsite"]
 
 
 @pytest.mark.parametrize("content", [None, "", "{not json", '{"last_success": 5}', "[]"])

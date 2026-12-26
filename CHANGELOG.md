@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Encrypted copy of the nightly backups outside the server (restic, S3 or SFTP, ADR 0007): off until `RESTIC_REPOSITORY` and `COMPOSE_PROFILES=offsite` are set; 14 daily, 8 weekly and 6 monthly copies; a failed copy is reported like a failed backup. The template of the Datenschutzerklärung asks how long erased data stays in backups; existing pages are not changed.
 - System status: the scheduler records the result of every job, the backup and outgoing e-mail. Problems appear on the admin home page of the Praxisleitung and are e-mailed once to `ALERT_EMAIL`, again when resolved. New public endpoint `GET /api/v1/health/ready/` (200/503, no details) for an external monitor; the scheduler container has a health check. On an existing server set `ALERT_EMAIL` and run `migrate`.
 - The scheduler keeps working after a restart of PostgreSQL.
 - Python code is checked and formatted with Ruff (`backend/ruff.toml`), also in CI.

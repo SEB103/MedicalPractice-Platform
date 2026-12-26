@@ -154,7 +154,9 @@ TEMPLATES: dict[str, dict] = {
                 f"die Anmeldedaten sofort; offene Termine werden abgesagt. Die Patientenakte "
                 f"einschließlich Terminverlauf bewahren wir nach § 630f Abs. 3 BGB grundsätzlich zehn "
                 f"Jahre nach Abschluss der Behandlung auf, soweit nicht andere Vorschriften längere "
-                f"Fristen vorsehen.",
+                f"Fristen vorsehen. In Sicherungskopien bleiben gelöschte Daten bis zu [Frist mit der "
+                f"Technik abstimmen und ergänzen – Voreinstellung: 14 Tage, mit verschlüsselter Kopie "
+                f"außerhalb des Servers 6 Monate] erhalten und werden dann mit der Kopie gelöscht.",
             ),
             (
                 "Ihre Rechte",

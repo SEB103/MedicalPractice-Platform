@@ -11,8 +11,9 @@ Für die technische Administration. Die genauen Befehle stehen in
 - Verträge zur Auftragsverarbeitung (AVV) mit Hosting- und Mail-Anbieter.
 - Rechtliche Seiten vervollständigt und in der Verwaltung als geprüft markiert; bis dahin
   meldet `deployment/go-live.sh` „NOT READY“ und Suchmaschinen bleiben ausgesperrt (`SITE_PUBLIC=0`).
-- Eine verschlüsselte Kopie der Sicherungen außerhalb des Servers und eine getestete
-  Wiederherstellung.
+- Die verschlüsselte Kopie der Sicherungen außerhalb des Servers ist eingeschaltet, ihr Passwort liegt
+  auch außerhalb des Servers, und eine Wiederherstellung daraus wurde getestet
+  ([Anleitung](../../deployment/README.md#copy-outside-the-server)).
 - `ALERT_EMAIL` ist eine Adresse, die jemand liest, und ein externer Monitor ruft
   `https://<Domain>/api/v1/health/ready/` ab (siehe [Wenn etwas ausfällt](#wenn-etwas-ausfällt)).
 - Die Aufbewahrungsfrist für vergangene Termine nach rechtlicher Prüfung festgelegt (leer = behalten).
@@ -51,6 +52,7 @@ sieht auf der Startseite der Verwaltung eine rote Warnung.
 | `django` | API und Verwaltung (gunicorn) |
 | `scheduler` | Erinnerungen alle 15 Minuten; nächtliche Bereinigung: alte Registrierungen, alte Anmeldeversuche, abgelaufene Zähler der Anfragebegrenzung, vergangene Termine (nur wenn eine Frist gesetzt ist); stündlich eine Systemprüfung |
 | `backup` | Jede Nacht `database.dump`, `media.tar.gz`, `SHA256SUMS` in einem Ordner mit Datum; behält `BACKUP_KEEP_DAYS` Tage |
+| `offsite` | Wenn eingeschaltet: verschlüsselte Kopie jeder Sicherung in einen Speicher außerhalb des Servers; behält 14 tägliche, 8 wöchentliche und 6 monatliche Kopien |
 | `postgres` | Datenbank, nur im Docker-Netz erreichbar |
 
 ## Wenn etwas ausfällt
@@ -62,6 +64,7 @@ Verwaltung, solange das Problem besteht. `manage.py check_system` startet die Pr
 | Meldung | Was zu tun ist |
 |---------|----------------|
 | Die Datensicherung ist fehlgeschlagen oder zu alt (über 26 Stunden) | `docker compose ... logs backup`; oft ist die Festplatte voll oder `BACKUP_DIR` nicht beschreibbar. Danach `backup.sh once` ausführen. |
+| Die Kopie außerhalb des Servers ist fehlgeschlagen oder zu alt | `docker compose ... logs offsite`; oft sind die Zugangsdaten falsch oder der Speicher ist voll. Danach `offsite.sh once` ausführen. |
 | Eine Aufgabe läuft nicht wie geplant (kein Erfolg seit zwei Intervallen) | `docker compose ... logs scheduler` zeigt den Fehler. |
 | E-Mails können nicht verschickt werden | `EMAIL_*` in `.env.prod` und den Mail-Anbieter prüfen. Erinnerungen werden automatisch erneut verschickt, andere E-Mails nicht: Das Team sollte diese Patienten anrufen. |
 | Der Zeitplaner läuft nicht | `docker compose ... ps` und `logs scheduler`, danach `up -d`. |

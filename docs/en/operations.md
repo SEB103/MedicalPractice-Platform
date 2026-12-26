@@ -12,7 +12,9 @@ For the technical administrator. The exact commands are in
 - Legal pages completed and marked as reviewed in the administration; until then
   `deployment/go-live.sh` says "NOT READY" and search engines stay out (`SITE_PUBLIC=0`). The server
   itself starts with unfinished texts, because the practice completes them in the administration.
-- An encrypted copy of the backups outside the server, and one tested restore.
+- The encrypted copy of the backups outside the server is switched on, its password is also kept outside
+  the server, and one restore from it was tested
+  ([instructions](../../deployment/README.md#copy-outside-the-server)).
 - `ALERT_EMAIL` set to an address somebody reads, and an external monitor for
   `https://<domain>/api/v1/health/ready/` (see [When something fails](#when-something-fails)).
 - The retention period for past appointments decided after legal review (empty = keep).
@@ -48,6 +50,7 @@ warning on the administration home page.
 | `django` | API and administration (gunicorn) |
 | `scheduler` | Reminders every 15 minutes; nightly clean-ups: stale registrations, old login attempts, expired rate-limit counters, past appointments (only if a retention period is set); every hour a system check |
 | `backup` | Nightly `database.dump`, `media.tar.gz`, `SHA256SUMS` in a dated folder; keeps `BACKUP_KEEP_DAYS` days |
+| `offsite` | If switched on: encrypted copy of every backup to a storage outside the server; keeps 14 daily, 8 weekly and 6 monthly copies |
 | `postgres` | Database, reachable only inside the Docker network |
 
 ## When something fails
@@ -59,6 +62,7 @@ long as the problem lasts. `manage.py check_system` runs the check at once.
 | Message | What to do |
 |---------|------------|
 | The backup failed or is too old (over 26 hours) | `docker compose ... logs backup`; often the disk is full or `BACKUP_DIR` is not writable. Then run `backup.sh once`. |
+| The copy outside the server failed or is too old | `docker compose ... logs offsite`; often wrong access data or a full storage. Then run `offsite.sh once`. |
 | A task does not run as planned (no success for two intervals) | `docker compose ... logs scheduler` shows the error. |
 | E-mails cannot be sent | Check `EMAIL_*` in `.env.prod` and the mail provider. Reminders are sent again automatically, other e-mails are not: the team should phone these patients. |
 | The scheduler is not running | `docker compose ... ps` and `logs scheduler`, then `up -d`. |

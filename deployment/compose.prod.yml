@@ -22,6 +22,10 @@ x-django: &django
     POSTGRES_HOST: postgres
     POSTGRES_PORT: "5432"
     TRUSTED_PROXY_COUNT: "1"
+    # env_file passes everything; whoever breaks into the website must not reach the outside copy.
+    RESTIC_PASSWORD: ""
+    OFFSITE_S3_KEY_ID: ""
+    OFFSITE_S3_SECRET: ""
   volumes:
     - media:/srv/media
     - static:/srv/static
@@ -63,6 +67,8 @@ services:
     environment:
       <<: *django-env
       BACKUP_STATUS_FILE: /backups/status.json
+      # Only expected if a repository is set: then a copy that never starts is reported as well.
+      OFFSITE_STATUS_FILE: ${RESTIC_REPOSITORY:+/backups/offsite/status.json}
     volumes:
       - media:/srv/media
       - static:/srv/static
@@ -109,6 +115,26 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    logging: *logging
+
+  # Encrypted copy outside the server (ADR 0007); switched on with COMPOSE_PROFILES=offsite.
+  offsite:
+    image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
+    profiles: ["offsite"]
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/scripts/offsite.sh"]
+    environment:
+      TZ: Europe/Berlin
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${OFFSITE_S3_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${OFFSITE_S3_SECRET:-}
+      AWS_DEFAULT_REGION: ${OFFSITE_S3_REGION:-}
+    volumes:
+      - ./backup:/scripts:ro
+      - ${BACKUP_DIR:-./backups}:/backups:ro
+      - ${BACKUP_DIR:-./backups}/offsite:/backups/offsite
+      - ${OFFSITE_SSH_DIR:-./offsite-ssh}:/root/.ssh:ro
     logging: *logging
 
 volumes:
