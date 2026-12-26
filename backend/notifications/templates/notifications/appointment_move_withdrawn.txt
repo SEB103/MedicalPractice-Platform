@@ -1,0 +1,5 @@
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.appointment_move_withdrawn.body" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}
+
+{% text "email.common.kept" date=kept_start|textdate:"email.format.date" time=kept_start|textdate:"email.format.time" %}
+{% endblock %}

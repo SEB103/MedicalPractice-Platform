@@ -41,7 +41,8 @@ password; the account is ready at once.
 - **Übersicht** shows the next appointment or open request and what to do next. Tap a status such as
   "Termin angefragt" to see what it means.
 - **Meine Termine** lists all appointments. Open one to add it to your calendar, cancel it or move
-  it. Moving releases the old time; the new time is a request until the practice confirms it.
+  it. A confirmed appointment stays valid until the practice confirms the new time; if the practice
+  declines, you keep it. For a small change that overlaps the current appointment, please call.
 - Online changes are possible until the day before the appointment; on the day itself, please call.
 
 ![Help panel](../images/en/help.png)

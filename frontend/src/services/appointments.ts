@@ -106,6 +106,11 @@ export function firstAvailableDate(
   }
   return null
 }
+/** For an open request to move: the confirmed appointment that stays valid until the decision. */
+export function keptOriginal(item: Appointment, records: Appointment[]): Appointment | undefined {
+  if (item.status !== 'pending') return undefined
+  return records.find((record) => record.pendingMove?.id === item.id)
+}
 export function createBooking(
   records: Appointment[],
   input: Booking,
@@ -120,6 +125,9 @@ export function createBooking(
     input.practiceProfile && input.serviceId
       ? serviceById(input.practiceProfile, input.serviceId)
       : undefined
+  // As on the server: a confirmed appointment stays; only an own open request is replaced at once.
+  const kept = original?.status === 'confirmed' ? original : original && keptOriginal(original, records)
+  const superseded = original?.status === 'confirmed' ? original.pendingMove?.id : original?.id
   const duration =
     selected?.durationMinutes ??
     (original?.service === input.service ? original.durationMinutes : undefined) ??
@@ -128,15 +136,21 @@ export function createBooking(
     (input.serviceId && (!selected || selected.title !== input.service)) ||
     !isKnownService(input.service) ||
     (original?.date === input.date && original.time === input.time) ||
-    !slotsFor(input.date, records, today, duration, scheduleFor(today), replaceId).includes(
+    !slotsFor(input.date, records, today, duration, scheduleFor(today), superseded).includes(
       input.time,
     )
   )
     throw new Error(t('errors.slot_unavailable'))
-  const next = records.map((item) =>
-    item.id === replaceId ? { ...item, status: 'cancelled' as const } : item,
-  )
-  return [...next, { ...input, durationMinutes: duration, id, status: 'pending' }]
+  const next = records.map((item) => {
+    if (item.id === superseded) return { ...item, status: 'cancelled' as const }
+    if (item.id === kept?.id) return { ...item, pendingMove: { id, date: input.date, time: input.time } }
+    return item
+  })
+  const replaces = kept?.id ?? original?.id
+  return [
+    ...next,
+    { ...input, durationMinutes: duration, id, status: 'pending', ...(replaces ? { replaces } : {}) },
+  ]
 }
 export function cancelBooking(
   records: Appointment[],
@@ -146,7 +160,11 @@ export function cancelBooking(
   const item = records.find((record) => record.id === id)
   if (!item || !canChange(item, today))
     throw new Error(t('errors.cannot_cancel'))
-  return records.map((record) => (record.id === id ? { ...record, status: 'cancelled' } : record))
+  return records.map((record) => {
+    const { pendingMove, ...rest } = record
+    if (record.id === id || record.id === item.pendingMove?.id) return { ...rest, status: 'cancelled' }
+    return pendingMove?.id === id ? rest : record
+  })
 }
 export function seedAppointments(today = berlinToday()): Appointment[] {
   const seedDay = (offset: number) => {

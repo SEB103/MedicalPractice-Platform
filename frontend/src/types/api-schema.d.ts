@@ -429,6 +429,8 @@ export interface components {
             decline_reason?: string;
             replaces?: number | null;
             readonly can_change: boolean;
+            /** @description Open request to move this confirmed appointment; it stays valid until the practice decides. */
+            readonly pending_move: components["schemas"]["PendingMove"] | null;
         };
         Availability: {
             service: number;
@@ -558,6 +560,11 @@ export interface components {
             readonly status: components["schemas"]["StatusEnum"];
             readonly account_linked: boolean;
             readonly first_visit: boolean;
+        };
+        PendingMove: {
+            id: number;
+            /** Format: date-time */
+            start: string;
         };
         Register: {
             /** Format: email */

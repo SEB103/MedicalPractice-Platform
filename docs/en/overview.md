@@ -67,8 +67,9 @@ stateDiagram-v2
     Confirmed --> [*]: appointment took place
 ```
 
-Patients can change or cancel online until the day before the appointment. Moving an appointment
-cancels the old one and creates a new request.
+Patients can change or cancel online until the day before the appointment. If they ask to
+move a confirmed appointment, it stays valid until the practice confirms the new time; if the practice
+declines, they keep it. Moving a request that is still open replaces it at once.
 
 ## Privacy by design
 

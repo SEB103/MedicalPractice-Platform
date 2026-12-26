@@ -7,6 +7,7 @@ import LoadState from '../../components/LoadState.vue'
 import { useClock } from '../../composables/useClock'
 import { useAppointments } from '../../composables/useAppointments'
 import { isUpcoming, formatDate } from '../../services/appointments'
+import type { Appointment } from '../../types/domain'
 import { t } from '../../i18n'
 const { records, loading, error, load } = useAppointments()
 const now = useClock()
@@ -22,6 +23,10 @@ const rows = computed(() =>
     )
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
 )
+function moveText(item: Appointment): string {
+  const move = item.pendingMove
+  return move ? t('appointments.move_requested', { date: formatDate(move.date), time: move.time }) : ''
+}
 const columns = computed<QTableColumn[]>(() => [
   { name: 'date', label: t('appointments.column.date'), field: 'date', align: 'left', sortable: true },
   { name: 'time', label: t('appointments.column.time'), field: 'time', align: 'left' },
@@ -75,7 +80,10 @@ const columns = computed<QTableColumn[]>(() => [
             <q-td :props="props">{{ formatDate(props.row.date) }}</q-td>
           </template>
           <template #body-cell-status="props">
-            <q-td :props="props"><StatusChip :status="props.row.status" /></q-td>
+            <q-td :props="props">
+              <StatusChip :status="props.row.status" />
+              <div v-if="props.row.pendingMove" class="muted q-mt-xs">{{ moveText(props.row) }}</div>
+            </q-td>
           </template>
           <template #body-cell-action="props">
             <q-td :props="props">
@@ -98,6 +106,7 @@ const columns = computed<QTableColumn[]>(() => [
                     <StatusChip :status="props.row.status" />
                   </div>
                   <p class="q-mt-sm">{{ $t('appointments.time_service', { time: props.row.time, service: props.row.service }) }}</p>
+                  <p v-if="props.row.pendingMove" class="muted">{{ moveText(props.row) }}</p>
                   <q-btn
                     outline
                     no-caps

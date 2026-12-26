@@ -1,9 +1,9 @@
 // Patient journey: register → confirm e-mail → approval by reception → book → confirmation by
-// the practice → calendar file → cancel. Fictional data only; runs on desktop and phone size.
+// the practice → calendar file → move (declined, then confirmed) → cancel. Fictional data only; runs on desktop and phone size.
 import { expect, test } from '@playwright/test'
 import { staffPage } from '../support/admin'
 import { deleteMail, mailLink } from '../support/mailpit'
-import { bookNextFreeSlot, login } from '../support/patient'
+import { bookNextFreeSlot, login, requestMove } from '../support/patient'
 import { BACKEND } from '../support/urls'
 import { PATIENT_PASSWORD, RECEPTION, uniqueEmail } from '../support/users'
 
@@ -49,13 +49,15 @@ test('Patient registriert sich, wird freigegeben, bucht, erhält Bestätigung un
     await expect(page.getByText('Termin angefragt')).toBeVisible()
   })
 
-  await test.step('Empfang bestätigt die Anfrage', async () => {
+  async function openRequest() {
     await reception.goto(`${BACKEND}/cms/`)
     await reception.getByRole('link', { name: /Terminanfragen\s*\(?\d/ }).click()
     await reception.getByRole('row', { name: new RegExp(lastName) }).getByRole('link').first().click()
+  }
+  await test.step('Empfang bestätigt die Anfrage', async () => {
+    await openRequest()
     await reception.getByRole('button', { name: 'Bestätigen' }).click()
     await expect(reception.getByText(/bestätigt/i).first()).toBeVisible()
-    await reception.context().close()
   })
 
   await test.step('Patient sieht die Bestätigung und lädt die Kalenderdatei', async () => {
@@ -70,6 +72,34 @@ test('Patient registriert sich, wird freigegeben, bucht, erhält Bestätigung un
     let ics = ''
     for await (const chunk of stream) ics += chunk
     expect(ics).toContain('BEGIN:VEVENT')
+  })
+
+  const confirmedUrl = page.url()
+  await test.step('Verschiebung abgelehnt: der bestätigte Termin bleibt', async () => {
+    await requestMove(page)
+    await openRequest()
+    await expect(reception.getByText(/Verschiebung angefragt: von .* auf/)).toBeVisible()
+    await reception.getByRole('button', { name: 'Ablehnen' }).click()
+    await expect(reception.getByText('Termin aktualisiert.')).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('Termin abgelehnt')).toBeVisible()
+    await page.goto(confirmedUrl)
+    await expect(page.getByText('Termin bestätigt')).toBeVisible()
+  })
+
+  await test.step('Verschiebung bestätigt: nur der neue Termin bleibt', async () => {
+    const time = await requestMove(page)
+    const movedUrl = page.url()
+    await openRequest()
+    await reception.getByRole('button', { name: 'Bestätigen' }).click()
+    await expect(reception.getByText('Termin aktualisiert.')).toBeVisible()
+    await reception.context().close()
+    await page.goto(confirmedUrl)
+    await page.reload()
+    await expect(page.getByText('Termin abgesagt', { exact: true }).first()).toBeVisible()
+    await page.goto(movedUrl)
+    await expect(page.getByText('Termin bestätigt')).toBeVisible()
+    await expect(page.getByText(`${time} Uhr`).first()).toBeVisible()
   })
 
   await test.step('Patient sagt den Termin ab', async () => {

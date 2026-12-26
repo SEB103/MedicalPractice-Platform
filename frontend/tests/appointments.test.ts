@@ -7,6 +7,7 @@ import {
   canChange,
   cancelBooking,
   createBooking,
+  keptOriginal,
   isBookableDate,
   nextWorkday,
   seedAppointments,
@@ -51,9 +52,37 @@ describe('Booking rules', () => {
     expect(() => createBooking(records, booking, 'replacement', 'demo-1', today)).toThrow()
     expect(records.find((a) => a.id === 'demo-1')?.status).toBe('confirmed')
   })
-  it('atomically cancels original when new request succeeds', () => {
-    const next = createBooking(seedAppointments(today), booking, 'replacement', 'demo-1', today)
-    expect(next.find((a) => a.id === 'demo-1')?.status).toBe('cancelled')
+  it('keeps a confirmed appointment until the practice decides about the move', () => {
+    const next = createBooking(seedAppointments(today), booking, 'move', 'demo-1', today)
+    const old = next.find((a) => a.id === 'demo-1')!
+    const move = next.find((a) => a.id === 'move')!
+    expect(old.status).toBe('confirmed')
+    expect(old.pendingMove).toEqual({ id: 'move', date: booking.date, time: booking.time })
+    expect(move).toMatchObject({ status: 'pending', replaces: 'demo-1' })
+    expect(keptOriginal(move, next)?.id).toBe('demo-1')
+    expect(slotsFor(old.date, next, today)).not.toContain(old.time)
+
+    const withdrawn = cancelBooking(next, 'move', today)
+    expect(withdrawn.find((a) => a.id === 'demo-1')).toEqual(seedAppointments(today)[0])
+    const cancelled = cancelBooking(next, 'demo-1', today)
+    expect(cancelled.filter((a) => ['demo-1', 'move'].includes(a.id)).map((a) => a.status)).toEqual([
+      'cancelled',
+      'cancelled',
+    ])
+  })
+  it('replaces an open move request by a new one, started from either appointment', () => {
+    const moved = createBooking(seedAppointments(today), booking, 'move', 'demo-1', today)
+    const [, ...times] = slotsFor(booking.date, moved, today)
+    for (const source of ['demo-1', 'move']) {
+      const next = createBooking(moved, { ...booking, time: times.at(-1)! }, 'latest', source, today)
+      expect(next.find((a) => a.id === 'move')?.status).toBe('cancelled')
+      expect(next.find((a) => a.id === 'demo-1')).toMatchObject({ status: 'confirmed', pendingMove: { id: 'latest' } })
+      expect(next.find((a) => a.id === 'latest')?.replaces).toBe('demo-1')
+    }
+  })
+  it('cancels an unconfirmed request at once when it is moved', () => {
+    const next = createBooking(seedAppointments(today), booking, 'replacement', 'demo-2', today)
+    expect(next.find((a) => a.id === 'demo-2')?.status).toBe('cancelled')
     expect(next.find((a) => a.id === 'replacement')?.status).toBe('pending')
   })
   it('does not modify missing, completed or cancelled records', () => {

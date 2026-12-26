@@ -115,9 +115,9 @@ def test_practice_and_patient_cancellation_send_remove_file(
         assert field(content, "UID") == f"appointment-{appointment.pk}@localhost"
 
 
-def test_declined_move_removes_old_entry(service, day, mailoutbox, django_capture_on_commit_callbacks):
+def test_declined_move_of_a_request_removes_old_entry(service, day, mailoutbox, django_capture_on_commit_callbacks):
     patient = approved()
-    old = booking.book_by_staff(patient, service, local_dt(day, time(9)), by=None)
+    old = booking.request_appointment(patient, service, local_dt(day, time(9)))
     plain = booking.request_appointment(patient, service, local_dt(day, time(11)))
     move = booking.request_appointment(patient, service, local_dt(day, time(10)), replaces=old)
     mailoutbox.clear()

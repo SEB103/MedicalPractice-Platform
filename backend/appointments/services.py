@@ -1,8 +1,13 @@
-"""Appointment state changes for patients and practice staff."""
+"""Appointment state changes for patients and practice staff.
+
+A request to move a *confirmed* appointment leaves it untouched: the new time is a request with
+``replaces`` set, and only its confirmation cancels the old appointment, in the same transaction.
+"""
 
 from datetime import datetime, timedelta
 
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from wagtail.log_actions import log
@@ -74,6 +79,22 @@ def _span(service: Service, start: datetime) -> dict:
     return {"start": start, "end": end, "occupied_until": end + buffer}
 
 
+def _lock(appointment: Appointment) -> None:
+    """Lock an appointment with its move partners (always in the same order) and reload its state."""
+    family = Q(pk=appointment.pk) | Q(replaces=appointment.pk)
+    if appointment.replaces_id:
+        family |= Q(pk=appointment.replaces_id)
+    list(Appointment.objects.select_for_update().filter(family).order_by("pk"))
+    appointment.refresh_from_db(fields=["status", "replaces"])
+
+
+def _cancel(appointment: Appointment, by, action: str = "cancel") -> None:
+    """Cancel without an e-mail: the patient hears about the change that caused it."""
+    appointment.status = S.CANCELLED
+    appointment.save(update_fields=["status", "updated_at"])
+    _log(appointment, action, by)
+
+
 def patient_can_change(appointment: Appointment) -> bool:
     """Patients may cancel or move active appointments until the day before."""
     return appointment.status in (S.REQUESTED, S.CONFIRMED) and (
@@ -87,20 +108,25 @@ def request_appointment(
 ) -> Appointment:
     if patient.status != Patient.Status.APPROVED:
         raise PatientNotApproved()
+    # The patient's own request that the new one supersedes; its time is free for the new one.
+    superseded = None
     if replaces is not None:
-        replaces = Appointment.objects.select_for_update().get(pk=replaces.pk)
+        _lock(replaces)
         if replaces.patient_id != patient.pk or not patient_can_change(replaces):
             raise NotChangeable()
-    if not service.is_active or start not in available_slots(service, timezone.localdate(start), exclude=replaces):
+        if replaces.status == S.CONFIRMED:
+            superseded = replaces.pending_move
+        else:
+            superseded, replaces = replaces, replaces.kept_original or replaces
+    if not service.is_active or start not in available_slots(service, timezone.localdate(start), exclude=superseded):
         raise SlotUnavailable()
     open_requests = Appointment.objects.filter(patient=patient, status=S.REQUESTED, start__gt=timezone.now())
-    if replaces is not None:
-        open_requests = open_requests.exclude(pk=replaces.pk)
+    if superseded is not None:
+        open_requests = open_requests.exclude(pk=superseded.pk)
     if open_requests.count() >= ScheduleSettings.load().max_open_requests:
         raise TooManyOpenRequests()
-    if replaces is not None:
-        replaces.status = S.CANCELLED
-        replaces.save(update_fields=["status", "updated_at"])
+    if superseded is not None:
+        _cancel(superseded, patient.user)
     appointment = _create(
         patient=patient,
         service=service,
@@ -115,20 +141,24 @@ def request_appointment(
 
 @transaction.atomic
 def cancel_by_patient(appointment: Appointment, patient: Patient) -> Appointment:
+    """Cancel an appointment and an open request to move it, or only withdraw a request."""
+    _lock(appointment)
     if appointment.patient_id != patient.pk or not patient_can_change(appointment):
         raise NotChangeable()
-    appointment.status = S.CANCELLED
-    appointment.save(update_fields=["status", "updated_at"])
-    _log(appointment, "patient_cancel", patient.user)
-    _notify(appointment, "appointment_cancelled_by_patient")
+    kept, move = appointment.kept_original, appointment.pending_move
+    _cancel(appointment, patient.user, "patient_cancel")
+    if move:
+        _cancel(move, patient.user)
+    if kept:
+        _notify(appointment, "appointment_move_withdrawn", kept_start=kept.start)
+    else:
+        _notify(appointment, "appointment_cancelled_by_patient")
     return appointment
 
 
 def cancel_for_deleted_account(appointment: Appointment, *, by) -> Appointment:
     """Cancellation when the patient deletes their account: logged like a patient's cancellation."""
-    appointment.status = S.CANCELLED
-    appointment.save(update_fields=["status", "updated_at"])
-    _log(appointment, "patient_cancel", by)
+    _cancel(appointment, by, "patient_cancel")
     return appointment
 
 
@@ -143,26 +173,49 @@ def _set_status(appointment: Appointment, status: str, by, action: str, *, allow
     return appointment
 
 
+@transaction.atomic
 def confirm(appointment: Appointment, *, by) -> Appointment:
+    """Confirm a request; a confirmed move cancels the old appointment unless either has passed."""
+    _lock(appointment)
+    old = appointment.kept_original if appointment.start > timezone.now() else None
     _set_status(appointment, S.CONFIRMED, by, "confirm", allowed=(S.REQUESTED,))
-    _notify(appointment, "appointment_confirmed")
+    if old:
+        _cancel(old, by, "reschedule")
+        _notify(appointment, "appointment_rescheduled", old_start=old.start, requested=True)
+    else:
+        _notify(appointment, "appointment_confirmed")
     return appointment
 
 
-def decline(appointment: Appointment, *, by, reason: str = "") -> Appointment:
-    _set_status(appointment, S.DECLINED, by, "decline", allowed=(S.REQUESTED,), decline_reason=reason[:200])
+def _notify_declined(appointment: Appointment) -> None:
+    old = appointment.replaces
+    kept = appointment.kept_original
     _notify(
         appointment,
         "appointment_declined",
         has_note=bool(appointment.decline_reason),
-        replaced=bool(appointment.replaces_id),
+        kept_start=kept.start if kept else None,
+        replaced=bool(old and old.status == S.CANCELLED),
     )
+
+
+@transaction.atomic
+def decline(appointment: Appointment, *, by, reason: str = "") -> Appointment:
+    _lock(appointment)
+    _set_status(appointment, S.DECLINED, by, "decline", allowed=(S.REQUESTED,), decline_reason=reason[:200])
+    _notify_declined(appointment)
     return appointment
 
 
+@transaction.atomic
 def cancel_by_practice(appointment: Appointment, *, by) -> Appointment:
+    """Cancel an appointment. An open request to move it stays: the patient may still get that time."""
+    _lock(appointment)
     _set_status(appointment, S.CANCELLED, by, "cancel", allowed=(S.REQUESTED, S.CONFIRMED, S.BLOCKED))
-    _notify(appointment, "appointment_cancelled")
+    if appointment.kept_original:
+        _notify_declined(appointment)
+    else:
+        _notify(appointment, "appointment_cancelled")
     return appointment
 
 
@@ -173,7 +226,8 @@ def cancel_future_by_practice(patient: Patient, *, by) -> list[Appointment]:
         .select_related("patient__user")
         .filter(patient=patient, status__in=(S.REQUESTED, S.CONFIRMED), start__gt=timezone.now())
     )
-    for appointment in appointments:
+    # Confirmed ones first: a cancelled request must not announce that the old appointment stays.
+    for appointment in sorted(appointments, key=lambda a: a.status == S.REQUESTED):
         cancel_by_practice(appointment, by=by)
     return appointments
 
@@ -204,10 +258,13 @@ def block_time(start: datetime, end: datetime, *, by) -> Appointment:
 
 @transaction.atomic
 def reschedule_by_staff(appointment: Appointment, start: datetime, *, by) -> Appointment:
+    """Move directly to any free time; also ends an open request to move the same appointment."""
+    _lock(appointment)
     if appointment.status not in (S.REQUESTED, S.CONFIRMED) or appointment.service is None:
         raise NotChangeable()
-    appointment.status = S.CANCELLED
-    appointment.save(update_fields=["status", "updated_at"])
+    old, move = appointment.kept_original, appointment.pending_move
+    for replaced in filter(None, (appointment, old, move)):
+        _cancel(replaced, by)
     new = _create(
         patient=appointment.patient,
         service=appointment.service,
@@ -217,5 +274,5 @@ def reschedule_by_staff(appointment: Appointment, start: datetime, *, by) -> App
         **_span(appointment.service, start),
     )
     _log(new, "reschedule", by)
-    _notify(new, "appointment_rescheduled", old_start=appointment.start)
+    _notify(new, "appointment_rescheduled", old_start=(old or appointment).start)
     return new

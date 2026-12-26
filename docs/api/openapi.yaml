@@ -646,10 +646,18 @@ components:
         can_change:
           type: boolean
           readOnly: true
+        pending_move:
+          allOf:
+          - $ref: '#/components/schemas/PendingMove'
+          readOnly: true
+          nullable: true
+          description: Open request to move this confirmed appointment; it stays valid
+            until the practice decides.
       required:
       - can_change
       - end
       - id
+      - pending_move
       - service
       - start
       - status
@@ -928,6 +936,17 @@ components:
       - first_visit
       - last_name
       - status
+    PendingMove:
+      type: object
+      properties:
+        id:
+          type: integer
+        start:
+          type: string
+          format: date-time
+      required:
+      - id
+      - start
     Register:
       type: object
       properties:

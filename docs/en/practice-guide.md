@@ -45,7 +45,9 @@ website content (home page, about me, first visit, FAQ, colours).
 ## Daily work
 
 - **Overview**: open requests and new registrations, today's appointments, "Tagesliste drucken".
-- **Terminanfragen**: confirm or decline requests; the patient gets an e-mail either way.
+- **Terminanfragen**: confirm or decline requests; the patient gets an e-mail either way. With
+  "Verschiebung angefragt" the previous appointment stays booked: confirming cancels it, declining
+  keeps it.
 - **Kalender**: the week at a glance; click a free time to enter an appointment (for example after
   a phone call) or block time.
 - **Patienten → neue Registrierungen**: check and approve new patients, or link the account to an

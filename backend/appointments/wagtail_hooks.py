@@ -149,6 +149,9 @@ class AppointmentDetailView(LocalTimeInspectMixin, AppointmentTitleMixin, Inspec
         context = super().get_context_data(**kwargs)
         context["can_change"] = self.request.user.has_perm("appointments.change_appointment")
         context["patient_label"] = patient_name(self.object)
+        if self.object.display_status == "requested":
+            context["move_from"] = self.object.kept_original
+        context["move_to"] = self.object.pending_move
         return context
 
 
