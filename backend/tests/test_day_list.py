@@ -87,6 +87,8 @@ def test_day_list_bad_date_is_404(client, reception):
 
 def test_links_on_dashboard_and_calendar(client, reception):
     client.force_login(reception)
+    # The calendar hides weekend days without consultation hours; the test must pass on those days, too.
+    WeeklyWindow.objects.create(weekday=timezone.localdate().weekday(), start=time(9), end=time(12))
     url = reverse("appointments_day_list", args=[timezone.localdate().isoformat()])
     assert url in client.get("/cms/").content.decode()
     assert url in client.get(reverse("appointments_calendar")).content.decode()
