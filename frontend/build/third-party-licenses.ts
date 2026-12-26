@@ -5,7 +5,6 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type { Plugin } from 'vite'
 
 export interface ThirdPartyLicense {
   name: string
@@ -60,7 +59,20 @@ export function collectLicenses(moduleIds: Iterable<string>): ThirdPartyLicense[
   return [...found.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export function thirdPartyLicenses(): Plugin {
+/**
+ * Only the parts of Vite's plugin interface used here. Quasar brings its own Vite version, whose
+ * `Plugin` type does not match the one of the Vite version npm installs at the top level.
+ */
+interface LicensesPlugin {
+  name: string
+  apply: 'build'
+  generateBundle(this: {
+    emitFile(file: { type: 'asset'; fileName: string; source: string }): string
+    getModuleIds(): Iterable<string>
+  }): void
+}
+
+export function thirdPartyLicenses(): LicensesPlugin {
   return {
     name: 'medicalpractice-third-party-licenses',
     apply: 'build',
