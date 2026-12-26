@@ -9,11 +9,14 @@ export async function login(page: Page, email: string, password = PATIENT_PASSWO
   await expect(page).not.toHaveURL(/#\/anmelden/)
 }
 
-/** Requests the first time the booking calendar offers (no hard-coded day: DST- and weekday-safe). */
+/**
+ * Requests the first time of the second free day the booking calendar offers (no hard-coded day: DST-
+ * and weekday-safe). Not the first day: "tomorrow" stops being bookable when a run passes midnight.
+ */
 export async function bookNextFreeSlot(page: Page) {
   await page.goto('/#/patient/calendar')
   await page.getByRole('button', { name: 'Datum auswählen' }).click()
-  await page.getByLabel('Nächste freie Tage').getByRole('button').first().click()
+  await page.getByLabel('Nächste freie Tage').getByRole('button').nth(1).click()
   await page.getByRole('button', { name: /^\d\d:\d\d–\d\d:\d\d$/ }).first().click()
   await page.getByRole('button', { name: 'Anfrage prüfen' }).click()
   await page.getByRole('button', { name: 'Termin anfragen' }).click()
