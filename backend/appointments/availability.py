@@ -1,6 +1,7 @@
 """Free-slot calculation over all practice appointments (Europe/Berlin wall time)."""
 
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
@@ -32,7 +33,7 @@ class ScheduleData:
     occupied: list[Span]
 
     @classmethod
-    def load(cls, date_from: date, date_to: date, *, exclude: Appointment | None = None) -> "ScheduleData":
+    def load(cls, date_from: date, date_to: date, *, exclude: Iterable[Appointment] = ()) -> "ScheduleData":
         weekly, special = defaultdict(list), defaultdict(list)
         for weekday, start, end in WeeklyWindow.objects.values_list("weekday", "start", "end"):
             weekly[weekday].append((start, end))
@@ -40,13 +41,11 @@ class ScheduleData:
             "date", "start", "end"
         ):
             special[day].append((start, end))
-        occupied = Appointment.objects.filter(
+        occupied = Appointment.objects.exclude(pk__in=[appointment.pk for appointment in exclude]).filter(
             status__in=ACTIVE_STATUSES,
             start__lt=local_dt(date_to + timedelta(days=1), time.min),
             occupied_until__gt=local_dt(date_from, time.min),
         )
-        if exclude is not None:
-            occupied = occupied.exclude(pk=exclude.pk)
         return cls(
             rules=ScheduleSettings.load(),
             weekly=dict(weekly),
@@ -87,10 +86,28 @@ def available_slots(
     ``data`` avoids loading the schedule again for every day; it must cover ``day`` (``exclude`` is
     then given to ``ScheduleData.load``).
     """
-    data = data or ScheduleData.load(day, day, exclude=exclude)
-    rules = data.rules
-    if not is_bookable_day(day, today or timezone.localdate(), rules):
+    data = data or ScheduleData.load(day, day, exclude=[exclude] if exclude else [])
+    if not is_bookable_day(day, today or timezone.localdate(), data.rules):
         return []
+    return _free_starts(service, day, data)
+
+
+def staff_slots(
+    service: Service, day: date, *, exclude: Appointment | None = None, now: datetime | None = None
+) -> list[datetime]:
+    """Free start times for the practice team: also later today and beyond the booking horizon.
+
+    ``exclude`` is an appointment to move. Its time counts as free, and so does the time of its
+    partner in an open move request, because moving ends both; its current start is not offered.
+    """
+    now = now or timezone.now()
+    released = [a for a in (exclude, exclude.kept_original, exclude.pending_move) if a] if exclude else []
+    starts = _free_starts(service, day, ScheduleData.load(day, day, exclude=released))
+    return [start for start in starts if start > now and not (exclude and start == exclude.start)]
+
+
+def _free_starts(service: Service, day: date, data: ScheduleData) -> list[datetime]:
+    rules = data.rules
     duration = timedelta(minutes=service.duration_minutes)
     occupied = duration + timedelta(minutes=rules.buffer_minutes)
     step = timedelta(minutes=rules.slot_step_minutes)

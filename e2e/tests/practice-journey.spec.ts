@@ -1,5 +1,5 @@
-// Practice journey: reception enters a patient, books free time from the admin calendar,
-// invites the patient; the patient sets a password from the e-mail link and sees the time.
+// Practice journey: reception enters a patient, books free time from the admin calendar, moves it to
+// another free time with one click, invites the patient; the patient sets a password from the e-mail link and sees the time.
 import { expect, test } from '@playwright/test'
 import { staffPage } from '../support/admin'
 import { deleteMail, mailLink } from '../support/mailpit'
@@ -45,6 +45,24 @@ test('Empfang trägt Patientin ein, bucht im Kalender, lädt ein; Patientin sieh
     await reception.getByLabel('Terminart').selectOption({ label: 'Beratung' })
     await reception.getByRole('button').filter({ hasText: 'Erstellen' }).click()
     await expect(reception.getByText(/erstellt|gespeichert|hinzugefügt/i).first()).toBeVisible()
+  })
+
+  await test.step('Empfang verschiebt den Termin mit einem Klick auf eine freie Zeit', async () => {
+    await reception.goto(`${BACKEND}/cms/calendar/?week=${day}`)
+    await reception.getByRole('link', { name: new RegExp(lastName) }).click()
+    // The next day: free all day in the seeded practice, whatever the time of the run.
+    const next = new Date(`${day}T12:00:00Z`)
+    next.setUTCDate(next.getUTCDate() + 1)
+    day = next.toISOString().slice(0, 10)
+    const picker = reception.getByTestId('slot-picker')
+    await picker.getByLabel('Tag').fill(day)
+    const free = picker.getByRole('button', { name: '15:00' })
+    await free.click()
+    await expect(free).toHaveAttribute('aria-pressed', 'true')
+    await expect(reception.getByLabel('Neuer Beginn')).toHaveValue(`${day}T15:00`)
+    await reception.getByRole('button', { name: 'Verschieben' }).click()
+    await expect(reception.getByText('Termin aktualisiert.')).toBeVisible()
+    time = '15:00'
   })
 
   await test.step('Tagesliste zeigt den Termin', async () => {

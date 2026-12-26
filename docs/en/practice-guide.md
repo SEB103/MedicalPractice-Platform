@@ -50,6 +50,10 @@ website content (home page, about me, first visit, FAQ, colours).
   keeps it.
 - **Kalender**: the week at a glance; click a free time to enter an appointment (for example after
   a phone call) or block time.
+- **Enter or move an appointment**: choose a day and click a free time, also later today. Enter
+  exceptions, such as a time outside consultation hours, directly in the field below.
+- **Nicht erschienen** (no-show): record it at the appointment afterwards; a mistake can be undone in
+  the same place. The patient gets no e-mail about it.
 - **Patienten → neue Registrierungen**: check and approve new patients, or link the account to an
   existing patient record.
 - **Block a patient** ("Patient sperren"): stops sign-in and online booking; future appointments are

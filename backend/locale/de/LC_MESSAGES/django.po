@@ -582,8 +582,8 @@ msgstr "Neue Registrierung"
 msgid "New registrations:"
 msgstr "Neue Registrierungen:"
 
-msgid "New start (DD.MM.YYYY HH:MM)"
-msgstr "Neuer Beginn (TT.MM.JJJJ HH:MM)"
+msgid "New start"
+msgstr "Neuer Beginn"
 
 msgid "News"
 msgstr "Neuigkeiten"
@@ -1308,3 +1308,30 @@ msgstr "Der Patient möchte diesen Termin auf %(new)s verschieben. Er bleibt geb
 
 msgid "Open the request"
 msgstr "Anfrage öffnen"
+
+msgid "No-show undone"
+msgstr "„Nicht erschienen“ zurückgenommen"
+
+msgid "Patient did come: undo no-show"
+msgstr "Patient war da: „Nicht erschienen“ zurücknehmen"
+
+msgid "Another entry now occupies this time. Cancel or move that entry first, then undo the no-show."
+msgstr "Diese Zeit belegt inzwischen ein anderer Eintrag. Sagen Sie ihn zuerst ab oder verschieben Sie ihn, dann können Sie „Nicht erschienen“ zurücknehmen."
+
+msgid "Day"
+msgstr "Tag"
+
+msgid "Free times"
+msgstr "Freie Zeiten"
+
+msgid "Choose a free time or enter another one below:"
+msgstr "Wählen Sie eine freie Zeit oder geben Sie unten eine andere ein:"
+
+msgid "No free times on this day. Choose another day or enter a time below."
+msgstr "An diesem Tag ist nichts frei. Wählen Sie einen anderen Tag oder geben Sie unten eine Zeit ein."
+
+msgid "Choose an appointment type to see free times."
+msgstr "Wählen Sie eine Terminart, um freie Zeiten zu sehen."
+
+msgid "The free times could not be loaded. Please enter the time below."
+msgstr "Die freien Zeiten konnten nicht geladen werden. Bitte geben Sie die Zeit unten ein."

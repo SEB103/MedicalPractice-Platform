@@ -239,6 +239,20 @@ def mark_no_show(appointment: Appointment, *, by) -> Appointment:
 
 
 @transaction.atomic
+def undo_no_show(appointment: Appointment, *, by) -> Appointment:
+    """The patient did come: back to confirmed (shown as attended), without an e-mail."""
+    _lock(appointment)
+    try:
+        with transaction.atomic():
+            return _set_status(appointment, S.CONFIRMED, by, "no_show_undone", allowed=(S.NO_SHOW,))
+    except IntegrityError as error:
+        # A no-show gives its time free, so something else may have been entered there since.
+        raise SlotUnavailable(
+            _("Another entry now occupies this time. Cancel or move that entry first, then undo the no-show.")
+        ) from error
+
+
+@transaction.atomic
 def book_by_staff(patient: Patient, service: Service, start: datetime, *, by) -> Appointment:
     """Staff bookings (e.g. by phone) are confirmed directly and may use any free time."""
     appointment = _create(patient=patient, service=service, status=S.CONFIRMED, created_by=by, **_span(service, start))
