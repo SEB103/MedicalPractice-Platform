@@ -55,8 +55,7 @@ def register_news_menu_item():
 @hooks.register("insert_global_admin_css")
 def app_manifest_link():
     return format_html(
-        '<link rel="manifest" href="/cms-app/manifest.webmanifest">'
-        '<meta name="theme-color" content="#356653">'
+        '<link rel="manifest" href="/cms-app/manifest.webmanifest"><meta name="theme-color" content="#356653">'
     )
 
 

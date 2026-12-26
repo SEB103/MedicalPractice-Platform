@@ -49,7 +49,10 @@ def service():
 def patient(doctor):
     """Website registration with confirmed address, approved by the practice."""
     p = patients.register_from_website(
-        email="erika@example.invalid", password=PASSWORD, first_name="Erika", last_name="Beispiel",
+        email="erika@example.invalid",
+        password=PASSWORD,
+        first_name="Erika",
+        last_name="Beispiel",
         birth_date=date(1975, 3, 9),
     )
     p.user.email_verified_at = timezone.now()
@@ -80,8 +83,14 @@ def test_export_contains_all_sections(client, doctor, patient, history):
     response = client.get(reverse("patients_export", args=[patient.pk]))
     assert response.status_code == 200
     html = response.content.decode()
-    for heading in ("Stammdaten", "Verwaltung durch die Praxis", "Website-Konto", "Termine", "Verlauf",
-                    "Zwecke, Empfänger und Speicherdauer"):
+    for heading in (
+        "Stammdaten",
+        "Verwaltung durch die Praxis",
+        "Website-Konto",
+        "Termine",
+        "Verlauf",
+        "Zwecke, Empfänger und Speicherdauer",
+    ):
         assert heading in html
     assert "Beispiel" in html and "09.03.1975" in html and "erika@example.invalid" in html
     assert "Bitte anrufen" in html and "Termin abgelehnt" in html

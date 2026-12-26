@@ -51,8 +51,11 @@ def day():
 
 def registration(email="max@example.invalid"):
     return patients.register_from_website(
-        email=email, password="Demo-Passwort-2026!", first_name="Max",
-        last_name="Mustermann", birth_date=BIRTH,
+        email=email,
+        password="Demo-Passwort-2026!",
+        first_name="Max",
+        last_name="Mustermann",
+        birth_date=BIRTH,
     )
 
 
@@ -76,9 +79,14 @@ def test_doctor_manages_settings_and_cannot_create_superusers(client, doctor):
 
 def test_staff_creates_patient_without_account(client, reception):
     client.force_login(reception)
-    response = client.post(reverse("patients:add"), {
-        "first_name": "Erika", "last_name": "Musterfrau", "birth_date": "1975-01-02",
-    })
+    response = client.post(
+        reverse("patients:add"),
+        {
+            "first_name": "Erika",
+            "last_name": "Musterfrau",
+            "birth_date": "1975-01-02",
+        },
+    )
     assert response.status_code == 302
     patient = Patient.objects.get(last_name="Musterfrau")
     assert patient.status == "approved" and patient.source == "practice" and patient.user is None
@@ -97,8 +105,7 @@ def test_reception_approves_but_cannot_block(client, reception):
 
 
 def test_record_shows_match_and_links_account(client, doctor):
-    target = patients.create_by_staff(by=doctor, first_name="Max", last_name="Mustermann",
-                                      birth_date=BIRTH)
+    target = patients.create_by_staff(by=doctor, first_name="Max", last_name="Mustermann", birth_date=BIRTH)
     reg = registration()
     client.force_login(doctor)
     record = client.get(reverse("patients:inspect", args=[reg.pk]))
@@ -110,8 +117,7 @@ def test_record_shows_match_and_links_account(client, doctor):
 
 
 def test_staff_booking_form_confirms_and_rejects_overlap(client, reception, service, day):
-    patient = patients.create_by_staff(by=reception, first_name="Max", last_name="Mustermann",
-                                       birth_date=BIRTH)
+    patient = patients.create_by_staff(by=reception, first_name="Max", last_name="Mustermann", birth_date=BIRTH)
     client.force_login(reception)
     data = {"patient": patient.pk, "service": service.pk, "start": local_dt(day, time(9)).strftime("%Y-%m-%d %H:%M")}
     assert client.post(reverse("appointments:add"), data).status_code == 302

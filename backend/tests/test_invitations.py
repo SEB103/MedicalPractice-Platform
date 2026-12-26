@@ -82,7 +82,9 @@ def test_staff_invites_practice_patient(client, reception, erika, mailoutbox, dj
     assert erika.invited_at is not None
     assert ADDRESS not in signing.b64_decode(token_from(mail).split(":")[0].encode()).decode()
     assert ModelLogEntry.objects.filter(action="patients.invite").count() == 1
-    assert api().post(reverse("api-invitation"), format="json", data={"token": token_from(mail)}).json() == {"email": ADDRESS}
+    assert api().post(reverse("api-invitation"), format="json", data={"token": token_from(mail)}).json() == {
+        "email": ADDRESS
+    }
 
 
 def test_resend_invalidates_old_link(client, reception, erika, mailoutbox, django_capture_on_commit_callbacks):
@@ -94,7 +96,9 @@ def test_resend_invalidates_old_link(client, reception, erika, mailoutbox, djang
 
 
 def test_cannot_invite_without_email_with_account_or_existing_login(reception, erika):
-    no_email = patients.create_by_staff(by=reception, first_name="Jonas", last_name="Beispiel", birth_date=date(1985, 3, 4))
+    no_email = patients.create_by_staff(
+        by=reception, first_name="Jonas", last_name="Beispiel", birth_date=date(1985, 3, 4)
+    )
     assert "E-Mail-Adresse" in invitations.can_invite(no_email)
     get_user_model().objects.create_user(ADDRESS.upper(), PASSWORD)
     assert "bereits ein Website-Konto" in invitations.can_invite(erika)

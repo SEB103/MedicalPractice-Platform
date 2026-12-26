@@ -86,7 +86,9 @@ class StaffBookingForm(WagtailAdminModelForm):
         self.fields["patient"].help_text = _("Leave empty to only block time.")
         self.fields["service"].required = False
         self.fields["end"].required = False
-        self.fields["end"].help_text = _("Only for blocked time; appointments end automatically after the duration of the appointment type.")
+        self.fields["end"].help_text = _(
+            "Only for blocked time; appointments end automatically after the duration of the appointment type."
+        )
 
     def clean(self):
         data = super().clean()

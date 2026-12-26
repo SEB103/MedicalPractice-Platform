@@ -34,9 +34,7 @@ def send_account_mail(address: str, kind: str, *, language: str | None = None, s
         raise ValueError(f"Unknown account e-mail kind: {kind}")
     with translation.override(supported(language) or settings.DEFAULT_SITE_LANGUAGE):
         subject = t(f"email.{kind}.subject")
-        body = render_to_string(
-            f"accounts/{kind}_email.txt", {"site_url": site_url(), **context}
-        )
+        body = render_to_string(f"accounts/{kind}_email.txt", {"site_url": site_url(), **context})
 
     def send() -> None:
         try:

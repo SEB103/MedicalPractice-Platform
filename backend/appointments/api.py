@@ -139,7 +139,9 @@ class AvailabilityQuerySerializer(serializers.Serializer):
     def get_fields(self):
         # "from" is a Python keyword and cannot be declared as an attribute.
         return super().get_fields() | {
-            "from": serializers.DateField(required=False, help_text="Default: tomorrow (earlier dates count as tomorrow)"),
+            "from": serializers.DateField(
+                required=False, help_text="Default: tomorrow (earlier dates count as tomorrow)"
+            ),
             "to": serializers.DateField(required=False, help_text="Default and maximum: end of booking horizon"),
         }
 
@@ -210,9 +212,7 @@ class AppointmentCancelView(ApprovedPatientMixin, APIView):
 class AppointmentCalendarView(ApprovedPatientMixin, APIView):
     """The patient's own confirmed, upcoming appointment as a calendar file (no personal data)."""
 
-    @extend_schema(
-        responses={(200, "text/calendar"): OpenApiResponse(OpenApiTypes.STR, description="iCalendar file")}
-    )
+    @extend_schema(responses={(200, "text/calendar"): OpenApiResponse(OpenApiTypes.STR, description="iCalendar file")})
     def get(self, request, pk):
         appointment = self.own_appointment(request, pk)
         if appointment.status != Appointment.Status.CONFIRMED or appointment.start <= timezone.now():

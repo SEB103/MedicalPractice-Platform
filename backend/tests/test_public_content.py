@@ -23,8 +23,13 @@ def staff(role, email):
 
 
 def test_content_api_is_public_and_works_with_empty_content():
-    patients.register_from_website(email="max@example.invalid", password="Demo-Passwort-2026!",
-                                   first_name="Max", last_name="Mustermann", birth_date="1980-05-17")
+    patients.register_from_website(
+        email="max@example.invalid",
+        password="Demo-Passwort-2026!",
+        first_name="Max",
+        last_name="Mustermann",
+        birth_date="1980-05-17",
+    )
     response = APIClient().get(reverse("api-content"))
     assert response.status_code == 200
     body = response.json()
@@ -34,16 +39,23 @@ def test_content_api_is_public_and_works_with_empty_content():
 
 
 def test_edited_content_and_images_are_published():
-    image = Image.objects.create(title="Wartebereich", file=get_test_image_file(), focal_point_x=320,
-                                 focal_point_y=120, focal_point_width=10, focal_point_height=10)
+    image = Image.objects.create(
+        title="Wartebereich",
+        file=get_test_image_file(),
+        focal_point_x=320,
+        focal_point_y=120,
+        focal_point_width=10,
+        focal_point_height=10,
+    )
     site = SiteContent.load()
     site.headline = "Medizin mit Zeit."
     site.hero_image = image
     site.save()
     FaqItem.objects.create(question="Wie vereinbare ich einen Termin?", answer="Online.")
     LegalPage.objects.filter(slug="impressum").update(title="Impressum der Praxis")
-    service = Service.objects.create(title="Beratung", introduction="Zeit für Ihre Fragen.",
-                                     preparation="Versichertenkarte\n\nMedikamentenliste")
+    service = Service.objects.create(
+        title="Beratung", introduction="Zeit für Ihre Fragen.", preparation="Versichertenkarte\n\nMedikamentenliste"
+    )
 
     body = APIClient().get(reverse("api-content")).json()
 

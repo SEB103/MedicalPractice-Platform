@@ -34,8 +34,12 @@ def appointment(setup, days_ago, hour=10, **extra):
     staff, service, patient = setup
     start = local_dt(timezone.localdate() - timedelta(days=days_ago), time(hour))
     return Appointment.objects.create(
-        patient=patient, service=service, start=start, end=start + timedelta(minutes=30),
-        occupied_until=start + timedelta(minutes=30), status=extra.get("status", "confirmed"),
+        patient=patient,
+        service=service,
+        start=start,
+        end=start + timedelta(minutes=30),
+        occupied_until=start + timedelta(minutes=30),
+        status=extra.get("status", "confirmed"),
     )
 
 
@@ -64,11 +68,15 @@ def test_purges_only_older_than_n_months(setup):
     set_months(12)
     old = appointment(setup, 400, status="cancelled")
     blocked = Appointment.objects.create(
-        start=old.start + timedelta(hours=3), end=old.start + timedelta(hours=4),
-        occupied_until=old.start + timedelta(hours=4), status="blocked",
+        start=old.start + timedelta(hours=3),
+        end=old.start + timedelta(hours=4),
+        occupied_until=old.start + timedelta(hours=4),
+        status="blocked",
     )
     recent = appointment(setup, 300)
-    future = booking.book_by_staff(setup[2], setup[1], local_dt(timezone.localdate() + timedelta(days=3), time(9)), by=setup[0])
+    future = booking.book_by_staff(
+        setup[2], setup[1], local_dt(timezone.localdate() + timedelta(days=3), time(9)), by=setup[0]
+    )
     assert purge_old_appointments(dry_run=True) == 2
     assert Appointment.objects.count() == 4
     assert purge_old_appointments() == 2

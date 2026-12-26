@@ -60,10 +60,7 @@ def first_visit_dto(first_visit: FirstVisit) -> dict:
 
 
 def sections(stream) -> list[dict]:
-    return [
-        {"heading": block.value["heading"], "paragraphs": list(block.value["paragraphs"])}
-        for block in stream
-    ]
+    return [{"heading": block.value["heading"], "paragraphs": list(block.value["paragraphs"])} for block in stream]
 
 
 def faq_dto(item: FaqItem) -> dict:
@@ -102,52 +99,47 @@ class ContentView(APIView):
         contact = PracticeContact.load(request_or_site=request)
         appearance = Appearance.load(request_or_site=request)
         return {
-                "language": language,
-                "site": {
-                    "specialty": pick(site, "specialty"),
-                    "headline": pick(site, "headline"),
-                    "intro": pick(site, "intro"),
-                    "hero": {
-                        "eyebrow": pick(site, "hero_eyebrow"),
-                        "lead": pick(site, "hero_lead"),
-                        "emphasis": pick(site, "hero_emphasis"),
-                        "note": pick(site, "hero_note"),
-                        "image": image_dto(site.hero_image),
-                    },
-                    "portrait": image_dto(site.portrait),
-                    "values": [dict(block.value) for block in pick(site, "values")],
-                    "about": sections(pick(site, "about")),
-                    "gallery": [
-                        image_dto(block.value["image"], block.value["caption"])
-                        for block in site.gallery
-                    ],
+            "language": language,
+            "site": {
+                "specialty": pick(site, "specialty"),
+                "headline": pick(site, "headline"),
+                "intro": pick(site, "intro"),
+                "hero": {
+                    "eyebrow": pick(site, "hero_eyebrow"),
+                    "lead": pick(site, "hero_lead"),
+                    "emphasis": pick(site, "hero_emphasis"),
+                    "note": pick(site, "hero_note"),
+                    "image": image_dto(site.hero_image),
                 },
-                "contact": {
-                    "location_label": pick(contact, "location_label"),
-                    "address": contact.address,
-                    "address_verified": contact.address_verified,
-                    "place_id": contact.place_id,
-                    "phone": contact.phone,
-                    "phone_notice": pick(contact, "phone_notice"),
-                    "email": contact.email,
-                    "telephone_hours": pick(contact, "telephone_hours"),
-                },
-                "appearance": {
-                    "palette": appearance.palette,
-                    "custom_primary": appearance.custom_primary,
-                },
-                "first_visit": first_visit_dto(FirstVisit.load(request_or_site=request)),
-                "faq": [faq_dto(item) for item in FaqItem.objects.all()],
-                "legal": {page.slug: legal_dto(page) for page in LegalPage.objects.all()},
-                "services": [
-                    {
-                        "id": str(service.pk),
-                        "introduction": pick(service, "introduction"),
-                        "sections": sections(pick(service, "sections")),
-                        "preparation": [
-                            line.strip() for line in pick(service, "preparation").splitlines() if line.strip()
-                        ],
-                    }
-                    for service in Service.objects.filter(is_active=True)
-                ],
-            }
+                "portrait": image_dto(site.portrait),
+                "values": [dict(block.value) for block in pick(site, "values")],
+                "about": sections(pick(site, "about")),
+                "gallery": [image_dto(block.value["image"], block.value["caption"]) for block in site.gallery],
+            },
+            "contact": {
+                "location_label": pick(contact, "location_label"),
+                "address": contact.address,
+                "address_verified": contact.address_verified,
+                "place_id": contact.place_id,
+                "phone": contact.phone,
+                "phone_notice": pick(contact, "phone_notice"),
+                "email": contact.email,
+                "telephone_hours": pick(contact, "telephone_hours"),
+            },
+            "appearance": {
+                "palette": appearance.palette,
+                "custom_primary": appearance.custom_primary,
+            },
+            "first_visit": first_visit_dto(FirstVisit.load(request_or_site=request)),
+            "faq": [faq_dto(item) for item in FaqItem.objects.all()],
+            "legal": {page.slug: legal_dto(page) for page in LegalPage.objects.all()},
+            "services": [
+                {
+                    "id": str(service.pk),
+                    "introduction": pick(service, "introduction"),
+                    "sections": sections(pick(service, "sections")),
+                    "preparation": [line.strip() for line in pick(service, "preparation").splitlines() if line.strip()],
+                }
+                for service in Service.objects.filter(is_active=True)
+            ],
+        }

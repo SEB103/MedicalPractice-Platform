@@ -36,7 +36,9 @@ def booked(reception, day):
     for weekday in range(7):
         WeeklyWindow.objects.create(weekday=weekday, start=time(0), end=time(23, 59))
     service = Service.objects.create(title="Vorsorge", duration_minutes=30)
-    anna = patients.create_by_staff(by=reception, first_name="Anna", last_name="Früh", birth_date=date(1970, 2, 1), phone="0301234")
+    anna = patients.create_by_staff(
+        by=reception, first_name="Anna", last_name="Früh", birth_date=date(1970, 2, 1), phone="0301234"
+    )
     late = patients.create_by_staff(by=reception, first_name="Ben", last_name="Spät", birth_date=date(1985, 6, 7))
     gone = patients.create_by_staff(by=reception, first_name="Cora", last_name="Abgesagt", birth_date=date(1990, 1, 1))
     first = booking.book_by_staff(anna, service, local_dt(day, time(0, 15)), by=reception)

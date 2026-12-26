@@ -19,7 +19,6 @@ PLACEHOLDER = re.compile(r"\[[^\]]*(ergänzen|eintragen|prüfen)[^\]]*\]", re.IG
 IMAGE_FK = dict(null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
 
 
-
 @register_setting(icon="home")
 class SiteContent(BaseGenericSetting):
     specialty = models.CharField(_("Specialty"), max_length=120, blank=True)
@@ -48,7 +47,12 @@ class SiteContent(BaseGenericSetting):
         [
             MultiFieldPanel([FieldPanel("specialty"), FieldPanel("headline"), FieldPanel("intro")], _("Practice")),
             MultiFieldPanel(
-                [FieldPanel("hero_eyebrow"), FieldPanel("hero_lead"), FieldPanel("hero_emphasis"), FieldPanel("hero_note")],
+                [
+                    FieldPanel("hero_eyebrow"),
+                    FieldPanel("hero_lead"),
+                    FieldPanel("hero_emphasis"),
+                    FieldPanel("hero_note"),
+                ],
                 _("Home page"),
             ),
             FieldPanel("values"),
@@ -81,9 +85,7 @@ class SiteContent(BaseGenericSetting):
 class PracticeContact(BaseGenericSetting):
     location_label = models.CharField(_("Location name"), max_length=160, blank=True)
     address = models.CharField(_("Address"), max_length=200, blank=True)
-    address_verified = models.BooleanField(
-        _("Address checked (show map links)"), default=False
-    )
+    address_verified = models.BooleanField(_("Address checked (show map links)"), default=False)
     place_id = models.CharField(_("Google Place ID (optional)"), max_length=200, blank=True)
     phone = models.CharField(_("Phone"), max_length=40, blank=True)
     phone_notice = models.CharField(_("Phone note"), max_length=200, blank=True)
@@ -128,7 +130,9 @@ class FirstVisit(BaseGenericSetting):
     form_document = models.ForeignKey(
         "wagtaildocs.Document",
         verbose_name=_("Blank medical history form (PDF)"),
-        help_text=_("Only a blank form without patient data, PDF up to 5 MB. Patients print it and bring it filled in."),
+        help_text=_(
+            "Only a blank form without patient data, PDF up to 5 MB. Patients print it and bring it filled in."
+        ),
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
@@ -165,9 +169,7 @@ class Appearance(BaseGenericSetting):
         CUSTOM = "custom", _("Custom colour")
 
     palette = models.CharField(_("Colour palette"), max_length=20, choices=Palette.choices, default=Palette.WALDGRUEN)
-    custom_primary = models.CharField(
-        _("Custom colour (hex, e.g. #356653)"), max_length=7, default="#356653"
-    )
+    custom_primary = models.CharField(_("Custom colour (hex, e.g. #356653)"), max_length=7, default="#356653")
 
     def clean(self):
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", self.custom_primary or ""):

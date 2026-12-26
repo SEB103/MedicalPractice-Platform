@@ -33,8 +33,11 @@ def day():
 
 def approved_patient(email="max@example.invalid"):
     patient = patients.register_from_website(
-        email=email, password="Demo-Passwort-2026!", first_name="Max",
-        last_name="Mustermann", birth_date=date(1980, 5, 17),
+        email=email,
+        password="Demo-Passwort-2026!",
+        first_name="Max",
+        last_name="Mustermann",
+        birth_date=date(1980, 5, 17),
     )
     return patients.approve(patient, by=None)
 
@@ -46,8 +49,7 @@ def client_for(patient):
 
 
 def book(client, service, start):
-    return client.post(reverse("api-appointments"), {"service": service.pk, "start": start.isoformat()},
-                       format="json")
+    return client.post(reverse("api-appointments"), {"service": service.pk, "start": start.isoformat()}, format="json")
 
 
 def test_slot_grid_respects_duration_and_buffer(service, day):
@@ -75,8 +77,11 @@ def test_slots_use_berlin_offset_in_winter_and_summer(service):
 
 def test_pending_patient_cannot_book(service, day):
     pending = patients.register_from_website(
-        email="neu@example.invalid", password="Demo-Passwort-2026!", first_name="Erika",
-        last_name="Musterfrau", birth_date=date(1975, 1, 2),
+        email="neu@example.invalid",
+        password="Demo-Passwort-2026!",
+        first_name="Erika",
+        last_name="Musterfrau",
+        birth_date=date(1975, 1, 2),
     )
     response = book(client_for(pending), service, local_dt(day, time(9)))
     assert response.status_code == 403
@@ -93,8 +98,13 @@ def test_double_booking_is_rejected(service, day):
 
 def test_database_constraint_prevents_overlap(service, day):
     start = local_dt(day, time(9))
-    fields = dict(service=service, status="confirmed", start=start,
-                  end=start + timedelta(minutes=30), occupied_until=start + timedelta(minutes=40))
+    fields = dict(
+        service=service,
+        status="confirmed",
+        start=start,
+        end=start + timedelta(minutes=30),
+        occupied_until=start + timedelta(minutes=40),
+    )
     Appointment.objects.create(**fields)
     with pytest.raises(IntegrityError), transaction.atomic():
         Appointment.objects.create(**{**fields, "start": start + timedelta(minutes=15)})
@@ -125,8 +135,7 @@ def test_reschedule_keeps_original_on_conflict(service, day):
     patient = approved_patient()
     client = client_for(patient)
     original = book(client, service, local_dt(day, time(9))).json()
-    booking.book_by_staff(approved_patient("erika@example.invalid"), service,
-                          local_dt(day, time(10)), by=None)
+    booking.book_by_staff(approved_patient("erika@example.invalid"), service, local_dt(day, time(10)), by=None)
     url = reverse("api-appointment-reschedule", args=[original["id"]])
 
     conflict = client.post(url, {"start": local_dt(day, time(10)).isoformat()}, format="json")
@@ -148,8 +157,12 @@ def test_staff_confirm_decline_and_no_show(service, day):
 
     past_start = timezone.now() - timedelta(days=2)
     past = Appointment.objects.create(
-        patient=patient, service=service, status="confirmed", start=past_start,
-        end=past_start + timedelta(minutes=30), occupied_until=past_start + timedelta(minutes=40),
+        patient=patient,
+        service=service,
+        status="confirmed",
+        start=past_start,
+        end=past_start + timedelta(minutes=30),
+        occupied_until=past_start + timedelta(minutes=40),
     )
     assert past.display_status == "completed"
     assert booking.mark_no_show(past, by=None).status == "no_show"
@@ -157,8 +170,7 @@ def test_staff_confirm_decline_and_no_show(service, day):
 
 def test_public_availability_contains_only_times(service, day):
     booking.book_by_staff(approved_patient(), service, local_dt(day, time(9)), by=None)
-    response = APIClient().get(reverse("api-availability"),
-                               {"service": service.pk, "from": day, "to": day})
+    response = APIClient().get(reverse("api-availability"), {"service": service.pk, "from": day, "to": day})
     assert response.status_code == 200
     body = response.json()
     assert set(body) == {"service", "duration_minutes", "days"}

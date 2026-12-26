@@ -52,8 +52,12 @@ def monday():
 
 def register(language, email="max@example.invalid"):
     patient = patients.register_from_website(
-        email=email, password=PASSWORD, first_name="Max", last_name="Mustermann",
-        birth_date=date(1980, 5, 17), language=language,
+        email=email,
+        password=PASSWORD,
+        first_name="Max",
+        last_name="Mustermann",
+        birth_date=date(1980, 5, 17),
+        language=language,
     )
     patient.user.email_verified_at = timezone.now()
     patient.user.save()
@@ -93,7 +97,10 @@ def test_german_user_keeps_german_mail(sent, service, monday):
 
 def test_invitation_mail_defaults_to_german(sent):
     erika = patients.create_by_staff(
-        by=None, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2),
+        by=None,
+        first_name="Erika",
+        last_name="Musterfrau",
+        birth_date=date(1975, 1, 2),
         email="erika@example.invalid",
     )
     [mail] = sent(invitations.send_invitation, erika, by=None)
@@ -123,8 +130,12 @@ def test_registration_stores_site_language():
     response = api("en").post(
         reverse("api-register"),
         {
-            "email": "lea@example.invalid", "password": PASSWORD, "first_name": "Lea",
-            "last_name": "Beispiel", "birth_date": "1990-03-04", "privacy_accepted": True,
+            "email": "lea@example.invalid",
+            "password": PASSWORD,
+            "first_name": "Lea",
+            "last_name": "Beispiel",
+            "birth_date": "1990-03-04",
+            "privacy_accepted": True,
         },
         format="json",
     )

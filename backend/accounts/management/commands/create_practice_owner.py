@@ -17,13 +17,10 @@ class Command(BaseCommand):
         User = get_user_model()
         if User.objects.filter(email__iexact=email).exists():
             raise CommandError("A user with this e-mail address already exists.")
-        user = User.objects.create_user(
-            email=email, password=None, first_name=first_name, last_name=last_name
-        )
+        user = User.objects.create_user(email=email, password=None, first_name=first_name, last_name=last_name)
         user.groups.add(Group.objects.get(name=PRAXISLEITUNG))
         self.stdout.write(
             self.style.SUCCESS(
-                f"Created {user.email}. Set the password with: "
-                f"python manage.py changepassword {user.email}"
+                f"Created {user.email}. Set the password with: python manage.py changepassword {user.email}"
             )
         )

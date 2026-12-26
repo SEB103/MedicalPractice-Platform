@@ -35,7 +35,10 @@ def csrf_client():
 
 def make_patient(email="max@example.invalid"):
     return services.register_from_website(
-        email=email, password=PASSWORD, first_name="Max", last_name="Mustermann",
+        email=email,
+        password=PASSWORD,
+        first_name="Max",
+        last_name="Mustermann",
         birth_date="1980-05-17",
     )
 
@@ -53,9 +56,7 @@ def test_login_without_csrf_token_is_rejected():
 def test_login_with_csrf_then_me_returns_pending_status():
     make_patient()
     client = csrf_client()
-    response = client.post(
-        reverse("api-login"), {"email": "MAX@example.invalid", "password": PASSWORD}, format="json"
-    )
+    response = client.post(reverse("api-login"), {"email": "MAX@example.invalid", "password": PASSWORD}, format="json")
     assert response.status_code == 200
     me = client.get(reverse("api-me")).json()
     assert me["email"] == "max@example.invalid"
@@ -94,12 +95,8 @@ def test_login_blocked_user_same_error_as_wrong_password():
     patient = make_patient()
     services.block(patient, by=None)
     client = csrf_client()
-    blocked = client.post(
-        reverse("api-login"), {"email": "max@example.invalid", "password": PASSWORD}, format="json"
-    )
-    wrong = client.post(
-        reverse("api-login"), {"email": "max@example.invalid", "password": "falsch"}, format="json"
-    )
+    blocked = client.post(reverse("api-login"), {"email": "max@example.invalid", "password": PASSWORD}, format="json")
+    wrong = client.post(reverse("api-login"), {"email": "max@example.invalid", "password": "falsch"}, format="json")
     assert blocked.status_code == wrong.status_code == 400
     assert blocked.json() == wrong.json()
     assert blocked.json()["code"] == "invalid_credentials"
@@ -110,9 +107,7 @@ def test_patch_me_changes_phone_not_birth_date():
     patient = make_patient()
     client = APIClient()
     client.force_authenticate(patient.user)
-    response = client.patch(
-        reverse("api-me"), {"phone": "+49 30 23125 000", "birth_date": "1990-01-01"}, format="json"
-    )
+    response = client.patch(reverse("api-me"), {"phone": "+49 30 23125 000", "birth_date": "1990-01-01"}, format="json")
     assert response.status_code == 200
     patient.refresh_from_db()
     assert patient.phone == "+49 30 23125 000"
@@ -124,9 +119,7 @@ def test_password_reset_sends_mail_only_for_known_email():
     make_patient()
     client = csrf_client()
     known = client.post(reverse("api-password-reset"), {"email": "max@example.invalid"}, format="json")
-    unknown = client.post(
-        reverse("api-password-reset"), {"email": "niemand@example.invalid"}, format="json"
-    )
+    unknown = client.post(reverse("api-password-reset"), {"email": "niemand@example.invalid"}, format="json")
     assert known.status_code == unknown.status_code == 202
     assert known.json() == unknown.json()
     assert len(mail.outbox) == 1

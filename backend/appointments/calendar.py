@@ -161,7 +161,8 @@ def build_week(monday: date, *, can_add: bool, now: datetime | None = None) -> W
             Day(
                 date=day,
                 windows=[
-                    Block("window", local_dt(day, s), local_dt(day, e), _("Consultation time"), None) for s, e in windows
+                    Block("window", local_dt(day, s), local_dt(day, e), _("Consultation time"), None)
+                    for s, e in windows
                 ],
                 blocks=[_appointment_block(a) for a in todays] + _free_blocks(day, windows, busy, shortest, now),
                 closed=_closed_label(closure) if closure else None,

@@ -40,9 +40,7 @@ class Appointment(models.Model):
     occupied_until = models.DateTimeField(_("Occupied until"))
     status = models.CharField(_("Status"), max_length=20, choices=Status.choices)
     decline_reason = models.CharField(_("Note to the patient"), max_length=200, blank=True)
-    replaces = models.ForeignKey(
-        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="replaced_by"
-    )
+    replaces = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="replaced_by")
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )

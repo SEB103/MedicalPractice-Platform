@@ -91,13 +91,9 @@ def request_appointment(
         replaces = Appointment.objects.select_for_update().get(pk=replaces.pk)
         if replaces.patient_id != patient.pk or not patient_can_change(replaces):
             raise NotChangeable()
-    if not service.is_active or start not in available_slots(
-        service, timezone.localdate(start), exclude=replaces
-    ):
+    if not service.is_active or start not in available_slots(service, timezone.localdate(start), exclude=replaces):
         raise SlotUnavailable()
-    open_requests = Appointment.objects.filter(
-        patient=patient, status=S.REQUESTED, start__gt=timezone.now()
-    )
+    open_requests = Appointment.objects.filter(patient=patient, status=S.REQUESTED, start__gt=timezone.now())
     if replaces is not None:
         open_requests = open_requests.exclude(pk=replaces.pk)
     if open_requests.count() >= ScheduleSettings.load().max_open_requests:
@@ -154,9 +150,7 @@ def confirm(appointment: Appointment, *, by) -> Appointment:
 
 
 def decline(appointment: Appointment, *, by, reason: str = "") -> Appointment:
-    _set_status(
-        appointment, S.DECLINED, by, "decline", allowed=(S.REQUESTED,), decline_reason=reason[:200]
-    )
+    _set_status(appointment, S.DECLINED, by, "decline", allowed=(S.REQUESTED,), decline_reason=reason[:200])
     _notify(
         appointment,
         "appointment_declined",
@@ -167,9 +161,7 @@ def decline(appointment: Appointment, *, by, reason: str = "") -> Appointment:
 
 
 def cancel_by_practice(appointment: Appointment, *, by) -> Appointment:
-    _set_status(
-        appointment, S.CANCELLED, by, "cancel", allowed=(S.REQUESTED, S.CONFIRMED, S.BLOCKED)
-    )
+    _set_status(appointment, S.CANCELLED, by, "cancel", allowed=(S.REQUESTED, S.CONFIRMED, S.BLOCKED))
     _notify(appointment, "appointment_cancelled")
     return appointment
 
@@ -195,9 +187,7 @@ def mark_no_show(appointment: Appointment, *, by) -> Appointment:
 @transaction.atomic
 def book_by_staff(patient: Patient, service: Service, start: datetime, *, by) -> Appointment:
     """Staff bookings (e.g. by phone) are confirmed directly and may use any free time."""
-    appointment = _create(
-        patient=patient, service=service, status=S.CONFIRMED, created_by=by, **_span(service, start)
-    )
+    appointment = _create(patient=patient, service=service, status=S.CONFIRMED, created_by=by, **_span(service, start))
     _log(appointment, "book", by)
     _notify(appointment, "appointment_booked")
     return appointment

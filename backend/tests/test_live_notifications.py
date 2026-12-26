@@ -48,8 +48,11 @@ def day():
 
 def register(email="max@example.invalid", last_name="Mustermann"):
     return patients.register_from_website(
-        email=email, password="Demo-Passwort-2026!", first_name="Max",
-        last_name=last_name, birth_date=BIRTH,
+        email=email,
+        password="Demo-Passwort-2026!",
+        first_name="Max",
+        last_name=last_name,
+        birth_date=BIRTH,
     )
 
 

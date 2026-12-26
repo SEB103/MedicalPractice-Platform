@@ -45,7 +45,10 @@ def monday():
 
 def patient(last_name="Mustermann", email="max@example.invalid"):
     registered = patients.register_from_website(
-        email=email, password="Demo-Passwort-2026!", first_name="Max", last_name=last_name,
+        email=email,
+        password="Demo-Passwort-2026!",
+        first_name="Max",
+        last_name=last_name,
         birth_date=date(1980, 5, 17),
     )
     return patients.approve(registered, by=None)
@@ -85,7 +88,9 @@ def test_dst_week_positions_by_local_time(reception, service):
 
 
 def test_closure_and_short_gaps_are_not_offered(reception, service, monday):
-    Closure.objects.create(start_date=monday + timedelta(days=2), end_date=monday + timedelta(days=2), reason="Fortbildung")
+    Closure.objects.create(
+        start_date=monday + timedelta(days=2), end_date=monday + timedelta(days=2), reason="Fortbildung"
+    )
     booking.block_time(local_dt(monday, time(9, 15)), local_dt(monday, time(12)), by=reception)
     week = build_week(monday, can_add=True)
     assert [k for k, *_ in blocks(week, 0)] == ["blocked"]  # 09:00–09:15 is shorter than 30 minutes

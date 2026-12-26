@@ -184,7 +184,10 @@ TEMPLATES: dict[str, dict] = {
         "title": "Patienteninformation zum Datenschutz",
         "intro": "Informationen nach Art. 13 DSGVO zur Behandlung in der Praxis.",
         "sections": [
-            ("Verantwortlicher", "[Name, Praxisname, Anschrift und Kontakt ergänzen; gegebenenfalls Datenschutzbeauftragte/r.]"),
+            (
+                "Verantwortlicher",
+                "[Name, Praxisname, Anschrift und Kontakt ergänzen; gegebenenfalls Datenschutzbeauftragte/r.]",
+            ),
             (
                 "Zwecke und Rechtsgrundlagen",
                 f"Wir verarbeiten Ihre Daten für Ihre Behandlung, deren Dokumentation und die "
@@ -211,7 +214,10 @@ TEMPLATES: dict[str, dict] = {
                 "Patientenakte nach § 630g BGB. Eine erteilte Einwilligung können Sie jederzeit für "
                 "die Zukunft widerrufen.",
             ),
-            ("Beschwerderecht", "Zuständige Aufsichtsbehörde: [Name und Anschrift der Landesdatenschutzbehörde ergänzen]."),
+            (
+                "Beschwerderecht",
+                "Zuständige Aufsichtsbehörde: [Name und Anschrift der Landesdatenschutzbehörde ergänzen].",
+            ),
         ],
     },
     "barrierefreiheit": {
@@ -247,7 +253,10 @@ TEMPLATES: dict[str, dict] = {
                 "Zuständig ist die Marktüberwachungsstelle der Länder für die Barrierefreiheit von "
                 "Produkten und Dienstleistungen (MLBF). [Aktuelle Anschrift prüfen und ergänzen.]",
             ),
-            ("Erstellung", "Erstellt am [Datum ergänzen] auf Grundlage einer [Selbstbewertung/externen Prüfung – ergänzen]."),
+            (
+                "Erstellung",
+                "Erstellt am [Datum ergänzen] auf Grundlage einer [Selbstbewertung/externen Prüfung – ergänzen].",
+            ),
         ],
     },
 }

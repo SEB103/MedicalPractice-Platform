@@ -50,7 +50,10 @@ def day():
 def register(email="max@example.invalid", capture=None):
     if capture is None:
         return patients.register_from_website(
-            email=email, password=PASSWORD, first_name="Max", last_name="Mustermann",
+            email=email,
+            password=PASSWORD,
+            first_name="Max",
+            last_name="Mustermann",
             birth_date=date(1980, 5, 17),
         )
     with capture(execute=True):
@@ -170,9 +173,7 @@ def delete(client, password=PASSWORD):
     return client.post(reverse("api-account-delete"), {"password": password}, format="json")
 
 
-def test_approved_patient_deletes_account_record_stays(
-    service, day, mailoutbox, django_capture_on_commit_callbacks
-):
+def test_approved_patient_deletes_account_record_stays(service, day, mailoutbox, django_capture_on_commit_callbacks):
     patient = patients.approve(register(), by=None)
     confirm(patient.user)
     requested = booking.request_appointment(patient, service, local_dt(day, time(9)))

@@ -23,16 +23,12 @@ class Service(models.Model):
     )
     sort_order = models.PositiveSmallIntegerField(_("Order"), default=0)
     introduction = models.TextField(_("Detail page: introduction"), blank=True)
-    sections = StreamField(
-        [("section", SectionBlock())], blank=True, verbose_name=_("Detail page: sections")
-    )
+    sections = StreamField([("section", SectionBlock())], blank=True, verbose_name=_("Detail page: sections"))
     preparation = models.TextField(_("Detail page: preparation (one hint per line)"), blank=True)
     title_en = models.CharField(_("Label"), max_length=120, blank=True)
     description_en = models.TextField(_("Description"), blank=True)
     introduction_en = models.TextField(_("Detail page: introduction"), blank=True)
-    sections_en = StreamField(
-        [("section", SectionBlock())], blank=True, verbose_name=_("Detail page: sections")
-    )
+    sections_en = StreamField([("section", SectionBlock())], blank=True, verbose_name=_("Detail page: sections"))
     preparation_en = models.TextField(_("Detail page: preparation (one hint per line)"), blank=True)
 
     edit_handler = language_tabs(
@@ -146,7 +142,9 @@ class SpecialHours(models.Model):
 @register_setting(icon="date")
 class ScheduleSettings(BaseGenericSetting):
     slot_step_minutes = models.PositiveSmallIntegerField(
-        _("Grid (minutes)"), default=15, help_text=_("Start times are offered in these steps, e.g. 15 = 8:00, 8:15, 8:30.")
+        _("Grid (minutes)"),
+        default=15,
+        help_text=_("Start times are offered in these steps, e.g. 15 = 8:00, 8:15, 8:30."),
     )
     buffer_minutes = models.PositiveSmallIntegerField(
         _("Break after an appointment (minutes)"),

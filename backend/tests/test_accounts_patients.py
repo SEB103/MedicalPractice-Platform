@@ -19,14 +19,12 @@ BIRTH = date(1980, 5, 17)
 
 @pytest.fixture
 def owner(db):
-    call_command("create_practice_owner", email="dr.linden@example.invalid",
-                 first_name="Anna", last_name="Linden")
+    call_command("create_practice_owner", email="dr.linden@example.invalid", first_name="Anna", last_name="Linden")
     return get_user_model().objects.get(email="dr.linden@example.invalid")
 
 
 def register(email="max@example.invalid", **extra):
-    data = dict(email=email, password="Demo-Passwort-2026!", first_name="Max",
-                last_name="Mustermann", birth_date=BIRTH)
+    data = dict(email=email, password="Demo-Passwort-2026!", first_name="Max", last_name="Mustermann", birth_date=BIRTH)
     data.update(extra)
     return services.register_from_website(**data)
 
@@ -78,8 +76,7 @@ def test_register_creates_pending_website_patient_and_ignores_taken_email():
 
 
 def test_link_registration_moves_account_and_removes_duplicate(owner):
-    target = services.create_by_staff(by=owner, first_name="Max", last_name="Mustermann",
-                                      birth_date=BIRTH)
+    target = services.create_by_staff(by=owner, first_name="Max", last_name="Mustermann", birth_date=BIRTH)
     registration = register(phone="+49 30 23125 000")
     assert list(services.possible_matches(registration)) == [target]
 

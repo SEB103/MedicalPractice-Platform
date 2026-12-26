@@ -18,7 +18,9 @@ pytestmark = pytest.mark.django_db
 
 def test_internal_note_not_in_public_schedule(client):
     day = timezone.localdate() + timedelta(days=3)
-    Closure.objects.create(start_date=day, end_date=day, reason="Praxisurlaub", internal_note="Fortbildung Beispielstadt")
+    Closure.objects.create(
+        start_date=day, end_date=day, reason="Praxisurlaub", internal_note="Fortbildung Beispielstadt"
+    )
     response = client.get("/api/v1/practice/schedule/")
     assert response.json()["closures"] == [{"start_date": f"{day}", "end_date": f"{day}", "reason": "Praxisurlaub"}]
     assert "Beispielstadt" not in response.content.decode()

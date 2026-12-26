@@ -24,8 +24,7 @@ QUESTIONS = [
     ("Nehmen Sie regelmäßig Medikamente ein (auch Nahrungsergänzung)? Bitte Medikamentenplan mitbringen.", WHICH),
     ("Nehmen Sie blutverdünnende Medikamente ein?", WHICH),
     (
-        "Haben Sie chronische Erkrankungen (z. B. Bluthochdruck, Diabetes, Asthma, Herz- oder "
-        "Schilddrüsenerkrankung)?",
+        "Haben Sie chronische Erkrankungen (z. B. Bluthochdruck, Diabetes, Asthma, Herz- oder Schilddrüsenerkrankung)?",
         WHICH,
     ),
     ("Wurden Sie schon einmal operiert oder im Krankenhaus behandelt?", "Wenn ja, was und wann:"),

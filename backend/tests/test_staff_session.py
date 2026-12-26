@@ -65,8 +65,11 @@ def test_staff_session_expires_at_browser_close(reception_client):
 def test_patient_session_not_affected_by_staff_timeout(clock, settings):
     patients.approve(
         patients.register_from_website(
-            email="max@example.invalid", password=PASSWORD, first_name="Max",
-            last_name="Mustermann", birth_date="1980-05-17",
+            email="max@example.invalid",
+            password=PASSWORD,
+            first_name="Max",
+            last_name="Mustermann",
+            birth_date="1980-05-17",
         ),
         by=None,
     )

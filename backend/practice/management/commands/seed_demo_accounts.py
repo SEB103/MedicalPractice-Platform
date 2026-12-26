@@ -61,13 +61,19 @@ class Command(BaseCommand):
         # A practice-created record plus a matching pending registration shows the linking workflow.
         if not Patient.objects.filter(last_name="Mustermann", source=Patient.Source.PRACTICE).exists():
             services.create_by_staff(
-                by=None, first_name="Max", last_name="Mustermann", birth_date=date(1980, 5, 17),
+                by=None,
+                first_name="Max",
+                last_name="Mustermann",
+                birth_date=date(1980, 5, 17),
                 phone="+49 30 23125 000",
             )
         if not User.objects.filter(email__iexact="max.mustermann@example.invalid").exists():
             services.register_from_website(
-                email="max.mustermann@example.invalid", password=secrets.token_urlsafe(16),
-                first_name="Max", last_name="Mustermann", birth_date=date(1980, 5, 17),
+                email="max.mustermann@example.invalid",
+                password=secrets.token_urlsafe(16),
+                first_name="Max",
+                last_name="Mustermann",
+                birth_date=date(1980, 5, 17),
             )
 
         LOGIN_FILE.write_text(

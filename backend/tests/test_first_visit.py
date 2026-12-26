@@ -105,9 +105,7 @@ def test_first_visit_flag_until_a_confirmed_visit_took_place(service):
     Appointment.objects.filter(pk=appointment.pk).update(start=timezone.now() - timedelta(days=1))
     assert patient.first_visit is False
 
-    known = patients.create_by_staff(
-        by=None, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2)
-    )
+    known = patients.create_by_staff(by=None, first_name="Erika", last_name="Musterfrau", birth_date=date(1975, 1, 2))
     assert known.first_visit is False
 
 

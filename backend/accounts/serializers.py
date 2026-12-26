@@ -36,9 +36,7 @@ class RegisterSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
-        candidate = get_user_model()(
-            email=attrs["email"], first_name=attrs["first_name"], last_name=attrs["last_name"]
-        )
+        candidate = get_user_model()(email=attrs["email"], first_name=attrs["first_name"], last_name=attrs["last_name"])
         try:
             validate_password(attrs["password"], user=candidate)
         except DjangoValidationError as error:
@@ -97,9 +95,7 @@ class MeSerializer(serializers.Serializer):
             "email": user.email,
             "email_verified": user.email_verified_at is not None,
             "language": user.language,
-            "patient": PatientMeSerializer(getattr(user, "patient", None)).data
-            if hasattr(user, "patient")
-            else None,
+            "patient": PatientMeSerializer(getattr(user, "patient", None)).data if hasattr(user, "patient") else None,
         }
 
 
