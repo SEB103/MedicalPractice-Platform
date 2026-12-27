@@ -51,7 +51,13 @@ class Patient(models.Model):
     )
     account_linked_at = models.DateTimeField(_("Account linked on"), null=True, blank=True)
     invited_at = models.DateTimeField(_("Invited to the website on"), null=True, blank=True)
-    reminders_enabled = models.BooleanField(_("Appointment reminders by e-mail"), default=True)
+    # Change both only with services.set_reminders(): reminders need a consent that can be proved.
+    reminders_enabled = models.BooleanField(
+        _("Appointment reminders by e-mail"),
+        default=False,
+        help_text=_("Only tick this if the patient has expressly agreed. The date is saved as proof."),
+    )
+    reminders_consent_at = models.DateTimeField(_("Consent to reminders given on"), null=True, blank=True)
     privacy_noticed_at = models.DateTimeField(_("Privacy notice acknowledged on"), null=True, blank=True)
     privacy_notice_version = models.CharField(_("Privacy notice version"), max_length=40, blank=True)
 

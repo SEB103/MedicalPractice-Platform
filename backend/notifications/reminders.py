@@ -52,6 +52,7 @@ def due_reminders(now: datetime) -> list[Appointment]:
             start__gt=now + MIN_NOTICE,
             start__lt=_local_midnight(last_day + timedelta(days=1)),
             patient__reminders_enabled=True,
+            patient__reminders_consent_at__isnull=False,
         )
         .filter(
             Q(patient__user__email_verified_at__isnull=False) | Q(patient__user__isnull=True) & ~Q(patient__email="")

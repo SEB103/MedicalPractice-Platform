@@ -206,7 +206,12 @@ class InvitationAcceptView(AnonymousCsrfView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         try:
-            user = invitations.accept_invitation(data["token"], data["password"], site_language(request))
+            user = invitations.accept_invitation(
+                data["token"],
+                data["password"],
+                site_language(request),
+                reminders_consent=data["reminders_consent"],
+            )
         except invitations.InvitationError as error:
             raise _invitation_error(error) from error
         except DjangoValidationError as error:

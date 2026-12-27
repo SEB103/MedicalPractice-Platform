@@ -63,6 +63,11 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
   (zum Beispiel nach einem Anruf) oder Zeit zu blockieren.
 - **Termin eintragen oder verschieben**: Tag wählen und auf eine freie Zeit klicken, auch noch für
   heute. Ausnahmen, etwa außerhalb der Sprechzeit, tragen Sie direkt im Feld darunter ein.
+- **Terminerinnerungen per E-Mail** gehen nur an Patienten, die ausdrücklich zugestimmt haben: bei der
+  Registrierung, in ihren Einstellungen oder gegenüber der Praxis. Im letzten Fall kreuzen Sie das Feld in
+  der Patientenakte an; Datum und Weg werden als Nachweis gespeichert. Widerruft jemand, entfernen Sie den
+  Haken. In der Datenschutzerklärung braucht es dazu den Abschnitt „Terminerinnerungen“ (in der Vorlage
+  enthalten, in bestehenden Seiten selbst ergänzen).
 - **Nicht erschienen**: nach dem Termin am Termin vermerken; ein Versehen lässt sich dort wieder
   zurücknehmen. Der Patient erhält dazu keine E-Mail.
 - **Wiederkehrende Blockierungen** („Praxis-Einstellungen“, Praxisleitung): Zeit ohne Online-Buchung

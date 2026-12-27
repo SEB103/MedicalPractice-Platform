@@ -2,6 +2,7 @@ import json
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
@@ -50,6 +51,9 @@ def register_patient_log_actions(actions):
         ("patients.invite", _("Invited to the website")),
         ("patients.invitation_accepted", _("Invitation accepted")),
         ("patients.email_changed", _("E-mail address changed by the patient")),
+        ("patients.reminders_consent", _("Consent to reminders given by the patient")),
+        ("patients.reminders_consent_staff", _("Consent to reminders recorded by the practice")),
+        ("patients.reminders_withdrawn", _("Consent to reminders withdrawn")),
     ):
         actions.register_action(key, label, label)
     actions.register_action(
@@ -85,7 +89,11 @@ class PatientTitleMixin:
 
 
 class PatientEditView(PatientTitleMixin, EditView):
-    pass
+    @transaction.atomic
+    def save_instance(self):
+        patient = super().save_instance()
+        services.set_reminders(patient, self.form.cleaned_data["reminders_enabled"], by=self.request.user)
+        return patient
 
 
 class PatientCreateView(CreateView):
@@ -136,7 +144,14 @@ class PatientViewSet(ModelViewSet):
     edit_view_class = PatientEditView
     inspect_view_enabled = True
     inspect_view_class = PatientRecordView
-    inspect_view_fields = FORM_FIELDS + ["status", "source", "created_at", "approved_at", "account_linked_at"]
+    inspect_view_fields = FORM_FIELDS + [
+        "reminders_consent_at",
+        "status",
+        "source",
+        "created_at",
+        "approved_at",
+        "account_linked_at",
+    ]
     copy_view_enabled = False
     search_fields = ["last_name", "first_name", "email"]
     list_filter = ["status", "source"]

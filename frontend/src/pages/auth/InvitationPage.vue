@@ -6,6 +6,7 @@ import { authApi, roleFor } from '../../services/api'
 import { ApiError, fieldErrors } from '../../services/http'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
+import ReminderConsent from '../../components/ReminderConsent.vue'
 import { t } from '../../i18n'
 
 const route = useRoute()
@@ -16,6 +17,7 @@ const state = ref<'loading' | 'ready' | 'invalid' | 'exists'>('loading')
 const email = ref('')
 const password = ref('')
 const agreed = ref(false)
+const reminders = ref(false)
 const busy = ref(false)
 const error = ref('')
 
@@ -43,7 +45,7 @@ async function accept() {
   busy.value = true
   error.value = ''
   try {
-    demo.me = await authApi.acceptInvitation(token, password.value)
+    demo.me = await authApi.acceptInvitation(token, password.value, reminders.value)
     demo.state.role = roleFor(demo.me)
     void router.push('/patient/overview')
   } catch (e) {
@@ -81,6 +83,7 @@ async function accept() {
             <q-checkbox v-model="agreed" :label="$t('auth.privacy.noticed') + ' *'" />
             <router-link to="/datenschutz" class="q-ml-sm">{{ $t('auth.privacy.read') }}</router-link>
           </div>
+          <ReminderConsent v-model="reminders" />
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn
             color="primary"

@@ -26,6 +26,9 @@ back; medicines, complaints and findings do not belong in the form.
 3. The practice checks the registration. You get an e-mail as soon as it is approved; until then you
    can sign in and look at free times.
 
+You only get reminders by e-mail before your appointments if you tick the optional box or switch them on
+later in the settings.
+
 If the practice entered you itself, it can send an invitation e-mail: open the link and choose a
 password; the account is ready at once.
 
@@ -60,7 +63,8 @@ reserved: whoever requests it first gets it. If it does not suit you, choose "We
 ## Profile and settings
 
 - **Profil**: change phone number and address. Name and date of birth are changed by the practice.
-- **Einstellungen**: language (also for e-mails and calendar files), display and reminder e-mails.
+- **Einstellungen**: language (also for e-mails and calendar files), display and reminder e-mails
+  (optional; switching them off withdraws your consent).
 - **Change the e-mail address** ("Einstellungen → Konto"): enter the new address and your password,
   then open the link we send to the new address (valid for 24 hours). Until then the current address
   stays valid; afterwards you sign in with the new one. The previous address gets a notice.

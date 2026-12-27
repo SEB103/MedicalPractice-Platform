@@ -77,6 +77,7 @@ ab, behalten sie ihn. Eine noch offene Anfrage wird beim Verschieben sofort erse
 - Gespeichert wird nur, was für Termine nötig ist: Name, Geburtsdatum, Kontaktdaten, Termine. Keine
   Befunde, Diagnosen oder Gesundheitsfragebögen.
 - E-Mails und Desktop-Benachrichtigungen enthalten keine medizinischen Angaben.
+- Terminerinnerungen gibt es nur mit ausdrücklicher Einwilligung; sie lässt sich jederzeit widerrufen.
 - Patienten erhalten über die Praxis eine Datenauskunft und die Löschung (Art. 15, 17 DSGVO).
 - Vergangene Termine können nach einer Frist automatisch gelöscht werden, die die Praxis nach
   rechtlicher Prüfung festlegt.
