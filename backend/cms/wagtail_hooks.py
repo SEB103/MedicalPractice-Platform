@@ -8,7 +8,7 @@ from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
 from config.site import site_url
 
-from .admin_branding import accent_css, admin_accent
+from .admin_branding import accent_css, admin_accent, admin_accent_dark
 from .models import Appearance, FaqItem, LegalPage
 
 
@@ -39,9 +39,10 @@ register_snippet(WebsiteGroup)
 @hooks.register("insert_global_admin_css")
 def practice_branding_css():
     """Admin accent colour follows the website palette; the favicon is the practice logo."""
+    appearance = Appearance.load()
     return format_html(
         '<style>{}</style><link rel="icon" href="{}">',
-        accent_css(admin_accent(Appearance.load())),
+        accent_css(admin_accent(appearance), admin_accent_dark(appearance)),
         static("cms/practice-logo.svg"),
     )
 

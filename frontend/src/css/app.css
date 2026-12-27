@@ -42,6 +42,11 @@ body.body--dark {
   --line: #46604d;
   --primary-on: #17231d;
   --shadow: none;
+  /* Readable red for text, icons and outlines; Quasar sets the brand colour inline on the body. */
+  --q-negative: #ffb4ab !important;
+}
+body.body--dark .bg-negative {
+  background: #b3261e !important;
 }
 [data-palette='psychiatry'] body.body--dark {
   --surface: #251f29;

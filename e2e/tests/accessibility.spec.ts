@@ -39,10 +39,33 @@ test('Barrierefreiheit: Terminbuchung', async ({ page }) => {
   expect(await seriousFindings(page)).toEqual([])
 })
 
+test('Barrierefreiheit: Einstellungen im dunklen Design', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await login(page, BEN)
+  await page.goto('/patient/settings')
+  await expect(page.getByRole('button', { name: 'Konto löschen …' })).toBeVisible()
+  await expect(page.locator('body')).toHaveClass(/body--dark/)
+  expect(await seriousFindings(page)).toEqual([])
+})
+
+test('Barrierefreiheit: Verwaltung im dunklen Design', async ({ browser }) => {
+  const reception = await staffPage(browser, RECEPTION)
+  await reception.emulateMedia({ colorScheme: 'dark' })
+  for (const path of ['/cms/', '/cms/calendar/', '/cms/patients/']) {
+    await reception.goto(`${BACKEND}${path}`)
+    await expect(reception.getByRole('main')).toBeVisible()
+    expect(await seriousFindings(reception, 'main')).toEqual([])
+  }
+  await reception.context().close()
+})
+
 test('Barrierefreiheit: Praxiskalender (nur eigener Inhaltsbereich)', async ({ browser }) => {
   const reception = await staffPage(browser, RECEPTION)
   await reception.goto(`${BACKEND}/cms/calendar/`)
-  await expect(reception.getByRole('link', { name: /frei/ }).first()).toBeVisible()
+  const free = reception.getByRole('link', { name: /frei/ })
+  // Late on a Sunday the current week has no free time left.
+  if ((await free.count()) === 0) await reception.getByRole('link', { name: /Nächste Woche/ }).click()
+  await expect(free.first()).toBeVisible()
   // Wagtail's own navigation is third-party markup: scan only the calendar content.
   expect(await seriousFindings(reception, 'main')).toEqual([])
   await reception.context().close()

@@ -8,7 +8,14 @@ from django.contrib.auth.models import Group
 from django.urls import reverse
 
 from accounts.roles import EMPFANG
-from cms.admin_branding import accent_css, admin_accent, contrast_with_white
+from cms.admin_branding import (
+    DARK_SURFACES,
+    accent_css,
+    admin_accent,
+    admin_accent_dark,
+    contrast,
+    contrast_with_white,
+)
 from cms.models import Appearance
 from patients import services as patients
 
@@ -52,4 +59,39 @@ def test_palette_colours_keep_white_text_readable(palette):
 def test_custom_colour_falls_back_when_contrast_too_low():
     assert admin_accent(Appearance(palette="custom", custom_primary="#9FD1BA")) == "#356653"
     assert admin_accent(Appearance(palette="custom", custom_primary="#1F3A60")) == "#1f3a60"
-    assert accent_css("#356653").startswith(":root{--w-color-secondary-hue:156.7")
+    assert accent_css("#356653", "#9fd1ba").startswith(":root{--w-color-secondary-hue:156.7")
+
+
+@pytest.mark.parametrize(
+    "appearance",
+    [
+        Appearance(palette="waldgruen"),
+        Appearance(palette="pflaume"),
+        Appearance(palette="stahlblau"),
+        Appearance(palette="custom", custom_primary="#1F3A60"),
+        Appearance(palette="custom", custom_primary="#000000"),
+        Appearance(palette="custom", custom_primary="#B00020"),
+        Appearance(palette="custom", custom_primary="#9FD1BA"),  # too light for buttons: falls back
+    ],
+    ids=lambda a: f"{a.palette}-{a.custom_primary}",
+)
+def test_links_are_readable_in_light_and_dark_mode(appearance):
+    light, dark = admin_accent(appearance), admin_accent_dark(appearance)
+    assert contrast(light, "#ffffff") >= 4.5
+    for surface in DARK_SURFACES:
+        assert contrast(dark, surface) >= 4.5
+    # Buttons keep the light-mode accent in both modes (white label); links and outlines get the dark shade.
+    css = accent_css(light, dark)
+    assert f".w-theme-dark{{--w-color-text-link-default:{dark};" in css
+    assert f"@media (prefers-color-scheme:dark){{.w-theme-system{{--w-color-text-link-default:{dark};" in css
+
+
+@pytest.mark.two_factor
+def test_two_factor_page_uses_the_practice_colour(client):
+    Appearance.objects.filter(pk=Appearance.load().pk).update(palette="pflaume")
+    user = get_user_model().objects.create_user("praxis@example.invalid", "Demo-Passwort-2026!")
+    user.groups.add(Group.objects.get(name=EMPFANG))
+    client.force_login(user)
+    html = client.get(reverse("staff_2fa_setup")).content.decode()
+    assert "--w-color-secondary-hue:301.9" in html
+    assert "admin-live.js" not in html and "admin-help.js" not in html  # no admin scripts before the second factor

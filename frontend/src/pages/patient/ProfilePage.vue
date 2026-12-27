@@ -89,9 +89,11 @@ function edit() {
             <template v-if="apiMode && editing">
               <q-input v-model="contact.phone" outlined type="tel" :label="$t('profile.field.phone')" autocomplete="tel" />
               <q-input v-model="contact.street" outlined :label="$t('profile.field.street')" autocomplete="street-address" />
-              <div class="row q-col-gutter-md">
-                <q-input v-model="contact.postal_code" class="col-4" outlined :label="$t('auth.field.postal_code')" autocomplete="postal-code" />
-                <q-input v-model="contact.city" class="col-8" outlined :label="$t('auth.field.city')" autocomplete="address-level2" />
+              <div>
+                <div class="row q-col-gutter-md">
+                  <q-input v-model="contact.postal_code" class="col-4" outlined :label="$t('auth.field.postal_code')" autocomplete="postal-code" />
+                  <q-input v-model="contact.city" class="col-8" outlined :label="$t('auth.field.city')" autocomplete="address-level2" />
+                </div>
               </div>
             </template>
             <template v-else-if="apiMode">
