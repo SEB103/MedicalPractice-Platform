@@ -111,6 +111,12 @@ msgstr "Terminerinnerung (Tage vorher)"
 msgid "Appointment reminders by e-mail"
 msgstr "Terminerinnerungen per E-Mail"
 
+msgid "Only tick this if the patient has expressly agreed. The date is saved as proof."
+msgstr "Nur ankreuzen, wenn die Patientin oder der Patient ausdrücklich zugestimmt hat. Das Datum wird als Nachweis gespeichert."
+
+msgid "Consent to reminders given on"
+msgstr "Einwilligung in Erinnerungen am"
+
 msgid "Appointment request"
 msgstr "Terminanfrage"
 
@@ -372,8 +378,8 @@ msgstr "E-Mail bestätigt am"
 msgid "E-mail not yet confirmed — the patient receives no e-mails"
 msgstr "E-Mail noch nicht bestätigt — der Patient erhält keine E-Mails"
 
-msgid "E-mail reminder of confirmed appointments; 0 = no reminders."
-msgstr "E-Mail-Erinnerung an bestätigte Termine; 0 = keine Erinnerungen."
+msgid "By e-mail, phone or SMS (“Messages and reminders”); 0 = no reminders."
+msgstr "Per E-Mail, Telefon oder SMS („Nachrichten und Erinnerungen“); 0 = keine Erinnerungen."
 
 msgid "Enable desktop notifications"
 msgstr "Desktop-Benachrichtigungen aktivieren"
@@ -1435,6 +1441,15 @@ msgstr "Bereits gebuchte Termine in dieser Zeit: %(count)s (%(starts)s). Sie ble
 msgid "E-mail address changed by the patient"
 msgstr "E-Mail-Adresse vom Patienten geändert"
 
+msgid "Consent to reminders given by the patient"
+msgstr "Einwilligung in Erinnerungen vom Patienten erteilt"
+
+msgid "Consent to reminders recorded by the practice"
+msgstr "Einwilligung in Erinnerungen von der Praxis eingetragen"
+
+msgid "Consent to reminders withdrawn"
+msgstr "Einwilligung in Erinnerungen widerrufen"
+
 msgid "Waiting list"
 msgstr "Warteliste"
 
@@ -1593,3 +1608,198 @@ msgstr "Nur Summen, ohne Namen. Jeder Termin zählt einmal, in dem Monat, für d
 
 msgid "Appointments are deleted after %(retention_months)s months (appointment rules). Older months are therefore incomplete or empty; save the CSV file in time if you need the numbers longer."
 msgstr "Termine werden nach %(retention_months)s Monaten gelöscht (Terminregeln). Ältere Monate sind deshalb unvollständig oder leer; speichern Sie die CSV-Datei rechtzeitig, wenn Sie die Zahlen länger brauchen."
+
+msgid "Mailbox of the server (entered by the technical administrator)"
+msgstr "Postfach des Servers (vom technischen Administrator eingetragen)"
+
+msgid "Another provider"
+msgstr "Anderer Anbieter"
+
+msgid "STARTTLS, port 587"
+msgstr "STARTTLS, Port 587"
+
+msgid "SSL/TLS, port 465"
+msgstr "SSL/TLS, Port 465"
+
+msgid "Mailbox"
+msgstr "Postfach"
+
+msgid "Sender address"
+msgstr "Absenderadresse"
+
+msgid "Patients see this address and can answer to it."
+msgstr "Patienten sehen diese Adresse und können darauf antworten."
+
+msgid "User name"
+msgstr "Benutzername"
+
+msgid "Empty = the sender address."
+msgstr "Leer = die Absenderadresse."
+
+msgid "Mail server (SMTP)"
+msgstr "Mailserver (SMTP)"
+
+msgid "Only for “Another provider”; you find it in the help pages of your provider."
+msgstr "Nur bei „Anderer Anbieter“; Sie finden ihn in der Hilfe Ihres Anbieters."
+
+msgid "Connection"
+msgstr "Verbindung"
+
+msgid "Only for “Another provider”."
+msgstr "Nur bei „Anderer Anbieter“."
+
+msgid "E-mails about decisions"
+msgstr "E-Mails zu Entscheidungen"
+
+msgid "Registration approved or rejected; appointment confirmed, declined, moved or cancelled. Switched off, these patients appear in the call list."
+msgstr "Registrierung freigegeben oder abgelehnt; Termin bestätigt, abgelehnt, verschoben oder abgesagt. Ausgeschaltet stehen diese Patienten in der Anrufliste."
+
+msgid "Switched off, the call list shows whom to call when a time becomes free."
+msgstr "Ausgeschaltet zeigt die Anrufliste, wen Sie anrufen sollen, wenn eine Zeit frei wird."
+
+msgid "Only to patients who have expressly agreed to it."
+msgstr "Nur an Patienten, die ausdrücklich zugestimmt haben."
+
+msgid "Appointment reminders by phone or SMS"
+msgstr "Terminerinnerungen per Telefon oder SMS"
+
+msgid "The call list shows whom to remind on the last working day before. Only patients who have expressly agreed to it and get no reminder by e-mail."
+msgstr "Die Anrufliste zeigt am letzten Arbeitstag davor, wen Sie erinnern sollen. Nur Patienten, die ausdrücklich zugestimmt haben und keine Erinnerung per E-Mail bekommen."
+
+msgid "Which mailbox sends the e-mails?"
+msgstr "Welches Postfach verschickt die E-Mails?"
+
+msgid "Which messages do patients get?"
+msgstr "Welche Nachrichten bekommen Patienten?"
+
+msgid "Messages and reminders"
+msgstr "Nachrichten und Erinnerungen"
+
+msgid "Call"
+msgstr "Anruf"
+
+msgid "Call list"
+msgstr "Anrufliste"
+
+msgid "Password of the mailbox"
+msgstr "Passwort des Postfachs"
+
+msgid "Google: an app password, not your normal password. It is stored encrypted and never shown again; leave the field empty to keep the stored one."
+msgstr "Google: ein App-Passwort, nicht Ihr normales Passwort. Es wird verschlüsselt gespeichert und nie wieder angezeigt; leer lassen, um das gespeicherte zu behalten."
+
+msgid "Please enter the password of the mailbox."
+msgstr "Bitte geben Sie das Passwort des Postfachs ein."
+
+msgid "Enter the full name of a mail server, e.g. smtp.example.com."
+msgstr "Geben Sie den vollständigen Namen eines Mailservers ein, z. B. smtp.example.com."
+
+msgid "This field is required."
+msgstr "Dieses Feld ist erforderlich."
+
+msgid "Registration approved"
+msgstr "Registrierung freigegeben"
+
+msgid "Waiting list: a time is free"
+msgstr "Warteliste: eine Zeit ist frei"
+
+msgid "Reminder of the appointment"
+msgstr "Terminerinnerung"
+
+msgid "The change is saved. E-mails about decisions are switched off: please inform the patient by phone."
+msgstr "Die Änderung ist gespeichert. E-Mails zu Entscheidungen sind ausgeschaltet: Bitte informieren Sie den Patienten telefonisch."
+
+msgid "Deleting finished calls"
+msgstr "Löschen erledigter Anrufe"
+
+msgid "Reminded by phone or SMS on"
+msgstr "Per Telefon oder SMS erinnert am"
+
+msgid "Consent to reminders by phone or SMS given on"
+msgstr "Einwilligung in Erinnerungen per Telefon oder SMS am"
+
+msgid "Consent to reminders by phone or SMS given by the patient"
+msgstr "Einwilligung in Erinnerungen per Telefon oder SMS vom Patienten erteilt"
+
+msgid "Consent to reminders by phone or SMS recorded by the practice"
+msgstr "Einwilligung in Erinnerungen per Telefon oder SMS von der Praxis eingetragen"
+
+msgid "Consent to reminders by phone or SMS withdrawn"
+msgstr "Einwilligung in Erinnerungen per Telefon oder SMS widerrufen"
+
+msgid "Patient called"
+msgstr "Patient angerufen"
+
+msgid "Call marked as open again"
+msgstr "Anruf wieder als offen markiert"
+
+msgid "Nothing changed: somebody else has already dealt with this call."
+msgstr "Nichts geändert: Um diesen Anruf hat sich schon jemand gekümmert."
+
+msgid "The mail server refused the user name or the password. Google needs an app password."
+msgstr "Der Mailserver hat Benutzername oder Passwort abgelehnt. Bei Google brauchen Sie ein App-Passwort."
+
+msgid "The stored password can no longer be read. Please enter it again."
+msgstr "Das gespeicherte Passwort ist nicht mehr lesbar. Bitte geben Sie es erneut ein."
+
+msgid "The mail server refused the sender address or the recipient."
+msgstr "Der Mailserver hat die Absenderadresse oder den Empfänger abgelehnt."
+
+msgid "The mail server refused the e-mail."
+msgstr "Der Mailserver hat die E-Mail abgelehnt."
+
+msgid "The mail server cannot be reached. Check its name and the connection."
+msgstr "Der Mailserver ist nicht erreichbar. Prüfen Sie seinen Namen und die Verbindung."
+
+msgid "Test e-mail of the practice website"
+msgstr "Test-E-Mail der Praxis-Website"
+
+msgid "This e-mail arrived: the website can send e-mails with the current settings."
+msgstr "Diese E-Mail ist angekommen: Die Website kann mit den aktuellen Einstellungen E-Mails verschicken."
+
+#, python-format
+msgid "The test e-mail could not be sent. %(problem)s"
+msgstr "Die Test-E-Mail konnte nicht gesendet werden. %(problem)s"
+
+#, python-format
+msgid "The test e-mail was sent to %(address)s."
+msgstr "Die Test-E-Mail wurde an %(address)s gesendet."
+
+msgid "This looks like a personal mailbox. For e-mails to patients the practice needs a data processing agreement with the provider, which personal mailboxes usually do not include."
+msgstr "Das sieht nach einem privaten Postfach aus. Für E-Mails an Patienten braucht die Praxis einen Vertrag zur Auftragsverarbeitung mit dem Anbieter; private Postfächer enthalten ihn in der Regel nicht."
+
+msgid "Save and send a test e-mail"
+msgstr "Speichern und Test-E-Mail senden"
+
+msgid "The test e-mail goes to your own address."
+msgstr "Die Test-E-Mail geht an Ihre eigene Adresse."
+
+msgid "Patients who have to hear something from the practice and get no e-mail about it. On the phone of the practice, the buttons open a call or a prepared SMS."
+msgstr "Patienten, die etwas von der Praxis erfahren müssen und dazu keine E-Mail bekommen. Auf dem Diensttelefon öffnen die Knöpfe einen Anruf oder eine fertige SMS."
+
+msgid "Reminders by phone or SMS are switched off (Settings → Messages and reminders)."
+msgstr "Erinnerungen per Telefon oder SMS sind ausgeschaltet (Einstellungen → Nachrichten und Erinnerungen)."
+
+#, python-format
+msgid "Call %(phone)s"
+msgstr "%(phone)s anrufen"
+
+msgid "Text of the SMS"
+msgstr "Text der SMS"
+
+msgid "No phone number"
+msgstr "Keine Telefonnummer"
+
+msgid "Nobody to call."
+msgstr "Niemand anzurufen."
+
+msgid "Done today"
+msgstr "Heute erledigt"
+
+msgid "Open again"
+msgstr "Wieder öffnen"
+
+msgid "Google Workspace"
+msgstr "Google Workspace"
+
+msgid "Microsoft 365"
+msgstr "Microsoft 365"

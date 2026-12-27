@@ -19,7 +19,7 @@ from wagtail.log_actions import log
 from accounts.mail import send_account_mail
 
 from .models import Patient
-from .services import privacy_notice
+from .services import privacy_notice, set_reminders
 
 SALT = "patients.invitation"
 VALID_FOR = timedelta(days=7)
@@ -103,7 +103,14 @@ def patient_for_token(token: str) -> Patient:
 
 
 @transaction.atomic
-def accept_invitation(token: str, password: str, language: str = "de"):
+def accept_invitation(
+    token: str,
+    password: str,
+    language: str = "de",
+    *,
+    reminders_consent: bool = False,
+    phone_reminders_consent: bool = False,
+):
     """Create the login account for the invited patient; raises ``InvitationError`` or Django's
     ``ValidationError`` (password rules)."""
     patient = _matching_patient(token, Patient.objects.select_for_update())
@@ -122,4 +129,8 @@ def accept_invitation(token: str, password: str, language: str = "de"):
         setattr(patient, field, value)
     patient.save(update_fields=["user", "account_linked_at", *notice])
     _log(patient, "invitation_accepted", user)
+    if reminders_consent:  # an empty box does not withdraw a consent the practice has recorded
+        set_reminders(patient, True, by=user)
+    if phone_reminders_consent:
+        set_reminders(patient, True, by=user, channel="phone")
     return user

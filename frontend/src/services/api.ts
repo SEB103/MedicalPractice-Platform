@@ -65,6 +65,12 @@ export function toAppointment(dto: AppointmentDto): Appointment {
   }
 }
 
+/** Consent to reminders by e-mail, and by phone or SMS. */
+export interface ReminderChoice {
+  reminders_consent: boolean
+  phone_reminders_consent: boolean
+}
+
 export const authApi = {
   async me(): Promise<MeDto | null> {
     try {
@@ -101,10 +107,10 @@ export const authApi = {
     api<void>('auth/email/confirm/', { method: 'POST', body: { token } }),
   invitation: (token: string) =>
     api<Schemas['Invitation']>('auth/invitation/', { method: 'POST', body: { token } }),
-  acceptInvitation: (token: string, password: string) =>
+  acceptInvitation: (token: string, password: string, consent: ReminderChoice) =>
     api<MeDto>('auth/invitation/accept/', {
       method: 'POST',
-      body: { token, password, privacy_accepted: true },
+      body: { token, password, privacy_accepted: true, ...consent },
     }),
   resendVerification: () => api<unknown>('me/verify-email/resend/', { method: 'POST' }),
 }
@@ -182,6 +188,7 @@ export interface ContentDto {
     /** The practice switched the contact form on. */
     form_enabled?: boolean
   }
+  reminders?: { email: boolean; phone: boolean }
   appearance: { palette: string; custom_primary: string }
   faq: { q: string; a: string }[]
   first_visit?: { hint: string; form: { label: string; url: string; size_kb: number } | null }

@@ -40,6 +40,7 @@ JOB_LABELS = {
     "old-appointments": _("Deleting past appointments"),
     "old-waitlist": _("Deleting old waiting list entries"),
     "old-messages": _("Deleting old messages of the contact form"),
+    "old-calls": _("Deleting finished calls"),
     "system-check": _("System check"),
 }
 

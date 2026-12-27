@@ -10,5 +10,7 @@ drf-spectacular==0.30.0
 # Two-factor login for practice staff (TOTP and backup codes) and its QR code (ADR 0004).
 django-otp==1.8.1
 segno==1.6.6
+# Encrypts the mailbox password entered in the admin (ADR 0008).
+cryptography==51.0.1
 # WSGI server in the Docker image (deployment/compose.prod.yml).
 gunicorn==27.0.1

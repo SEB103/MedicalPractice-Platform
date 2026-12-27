@@ -76,6 +76,7 @@ declines, they keep it. Moving a request that is still open replaces it at once.
 - Only data needed for appointments is stored: name, date of birth, contact details, appointments.
   No findings, diagnoses or health questionnaires.
 - E-mails and desktop notifications contain no medical details.
+- Appointment reminders need the patient's express consent, which can be withdrawn at any time.
 - Patients can get a data export and deletion through the practice (Art. 15, 17 DSGVO).
 - Past appointments can be deleted automatically after a period the practice sets after legal review.
 

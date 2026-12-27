@@ -597,6 +597,10 @@ export interface components {
             token: string;
             password: string;
             privacy_accepted: boolean;
+            /** @default false */
+            reminders_consent: boolean;
+            /** @default false */
+            phone_reminders_consent: boolean;
         };
         InvitationToken: {
             token: string;
@@ -651,8 +655,16 @@ export interface components {
             postal_code?: string;
             /** Ort */
             city?: string;
-            /** Terminerinnerungen per E-Mail */
+            /**
+             * Terminerinnerungen per E-Mail
+             * @description true is the consent to reminder e-mails, false withdraws it.
+             */
             reminders_enabled?: boolean;
+            /**
+             * Terminerinnerungen per Telefon oder SMS
+             * @description true is the consent to reminders by phone or SMS, false withdraws it.
+             */
+            phone_reminders_enabled?: boolean;
             readonly status?: components["schemas"]["StatusEnum"];
             readonly account_linked?: boolean;
             readonly first_visit?: boolean;
@@ -676,8 +688,16 @@ export interface components {
             postal_code?: string;
             /** Ort */
             city?: string;
-            /** Terminerinnerungen per E-Mail */
+            /**
+             * Terminerinnerungen per E-Mail
+             * @description true is the consent to reminder e-mails, false withdraws it.
+             */
             reminders_enabled?: boolean;
+            /**
+             * Terminerinnerungen per Telefon oder SMS
+             * @description true is the consent to reminders by phone or SMS, false withdraws it.
+             */
+            phone_reminders_enabled?: boolean;
             readonly status: components["schemas"]["StatusEnum"];
             readonly account_linked: boolean;
             readonly first_visit: boolean;
@@ -704,6 +724,10 @@ export interface components {
             /** @default  */
             city: string;
             privacy_accepted: boolean;
+            /** @default false */
+            reminders_consent: boolean;
+            /** @default false */
+            phone_reminders_consent: boolean;
         };
         Reschedule: {
             /** Format: date-time */

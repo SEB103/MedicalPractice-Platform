@@ -4,10 +4,12 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
 from patients.models import Patient
+from patients.services import REMINDER_CHANNELS, set_reminders
 from texts.catalog import t
 
 MIN_BIRTH_DATE = date(1900, 1, 1)
@@ -24,6 +26,8 @@ class RegisterSerializer(serializers.Serializer):
     postal_code = serializers.CharField(max_length=10, required=False, allow_blank=True, default="")
     city = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
     privacy_accepted = serializers.BooleanField()
+    reminders_consent = serializers.BooleanField(required=False, default=False)
+    phone_reminders_consent = serializers.BooleanField(required=False, default=False)
 
     def validate_birth_date(self, value):
         if not MIN_BIRTH_DATE <= value <= timezone.localdate():
@@ -63,16 +67,36 @@ class PatientMeSerializer(serializers.ModelSerializer):
             "postal_code",
             "city",
             "reminders_enabled",
+            "phone_reminders_enabled",
             "status",
             "account_linked",
             "first_visit",
         ]
         read_only_fields = ["first_name", "last_name", "birth_date", "status", "first_visit"]
+        extra_kwargs = {
+            "reminders_enabled": {"help_text": "true is the consent to reminder e-mails, false withdraws it."},
+            "phone_reminders_enabled": {
+                "help_text": "true is the consent to reminders by phone or SMS, false withdraws it."
+            },
+        }
 
     first_visit = serializers.BooleanField(read_only=True)
 
     def get_account_linked(self, patient) -> bool:
         return patient.account_linked_at is not None
+
+    @transaction.atomic
+    def update(self, patient, validated_data):
+        """Switching reminders on or off is the patient's consent or its withdrawal."""
+        choices = {
+            channel: validated_data.pop(field)
+            for channel, (field, _consent, _action) in REMINDER_CHANNELS.items()
+            if field in validated_data
+        }
+        patient = super().update(patient, validated_data)
+        for channel, enabled in choices.items():
+            set_reminders(patient, enabled, by=patient.user, channel=channel)
+        return patient
 
 
 class MeUpdateSerializer(PatientMeSerializer):
@@ -137,6 +161,8 @@ class InvitationAcceptSerializer(serializers.Serializer):
     token = serializers.CharField()
     password = serializers.CharField(write_only=True, trim_whitespace=False)
     privacy_accepted = serializers.BooleanField()
+    reminders_consent = serializers.BooleanField(required=False, default=False)
+    phone_reminders_consent = serializers.BooleanField(required=False, default=False)
 
     def validate_privacy_accepted(self, value):
         if value is not True:

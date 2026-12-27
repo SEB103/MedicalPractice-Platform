@@ -226,7 +226,7 @@ class ScheduleSettings(BaseGenericSetting):
     reminder_days_before = models.PositiveSmallIntegerField(
         _("Appointment reminder (days before)"),
         default=1,
-        help_text=_("E-mail reminder of confirmed appointments; 0 = no reminders."),
+        help_text=_("By e-mail, phone or SMS (“Messages and reminders”); 0 = no reminders."),
     )
     appointment_retention_months = models.PositiveSmallIntegerField(
         _("Delete appointments after (months)"),

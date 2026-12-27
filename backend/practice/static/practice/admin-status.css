@@ -20,3 +20,30 @@
 .mp-warning { border: 2px solid var(--w-color-critical-200, #b3261e); border-radius: 0.5rem; padding: 1rem 1.25rem; }
 .mp-warning h2 { margin-top: 0; }
 .mp-warning ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 0; }
+
+/* Call list: one row per patient, wraps on the phone of the practice. */
+.call-list {
+  list-style: none;
+  margin: 1rem 0 2rem;
+  padding: 0;
+}
+.call-list li {
+  align-items: center;
+  border-bottom: 1px solid var(--w-color-border-furniture);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 0;
+}
+.call-list__who {
+  flex: 1 1 16rem;
+}
+.call-list__who summary {
+  cursor: pointer;
+}
+.call-list__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
