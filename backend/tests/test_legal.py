@@ -131,14 +131,14 @@ def test_purge_keeps_registration_with_appointment_history():
     assert Patient.objects.filter(pk=patient.pk).exists()
 
 
-def test_admin_legal_links_use_hash_route(client, settings):
+def test_admin_links_to_the_legal_pages(client, settings):
     body = client.get(reverse("wagtailadmin_login")).content.decode()
     for path in ("/impressum", "/datenschutz", "/rechtliches"):
-        assert f'href="{settings.FRONTEND_BASE_URL}/#{path}"' in body
+        assert f'href="{settings.FRONTEND_BASE_URL}{path}"' in body
     lead = get_user_model().objects.create_user("dr.linden@example.invalid", PASSWORD)
     lead.groups.add(Group.objects.get(name=PRAXISLEITUNG))
     client.force_login(lead)
-    assert f"{settings.FRONTEND_BASE_URL}/#/rechtliches" in client.get(reverse("wagtailadmin_home")).content.decode()
+    assert f"{settings.FRONTEND_BASE_URL}/rechtliches" in client.get(reverse("wagtailadmin_home")).content.decode()
 
 
 def _finish_go_live():

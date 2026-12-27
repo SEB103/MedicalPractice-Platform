@@ -6,7 +6,7 @@ import { BEN } from '../support/users'
 
 test('Hilfe: F1 öffnet das Thema der Seite, Status erklärt sich', async ({ page }) => {
   await login(page, BEN)
-  await page.goto('/#/patient/overview')
+  await page.goto('/patient/overview')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
   await page.keyboard.press('F1')

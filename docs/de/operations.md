@@ -40,6 +40,9 @@ Danach arbeitet die Praxis „Einrichtung der Praxis“ auf der Startseite der V
 1. Alle Punkte der „Einrichtung der Praxis“ sind erledigt, `PRACTICE_NAME` enthält den echten Namen.
 2. `sh deployment/go-live.sh` prüft das und endet mit „READY“.
 3. `SITE_PUBLIC=1` setzen und neu starten: erst jetzt dürfen Suchmaschinen die Website aufnehmen.
+   `robots.txt` nennt ihnen dann `https://<Domain>/sitemap.xml` mit allen öffentlichen Seiten; bis dahin
+   sperrt `robots.txt` sie aus. Bis eine neue Website in den Ergebnissen erscheint, vergehen oft Tage bis
+   Wochen.
 
 Wird später ein rechtlicher Text wieder unvollständig, läuft die Website weiter; die Praxisleitung
 sieht auf der Startseite der Verwaltung eine rote Warnung.

@@ -12,67 +12,67 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'termine',
         component: () => import('../pages/patient/CalendarPage.vue'),
-        meta: { titleKey: 'route.termine', helpKey: 'booking' },
+        meta: { titleKey: 'route.termine', descriptionKey: 'seo.termine', helpKey: 'booking' },
       },
       {
         path: '',
         component: () => import('../pages/public/HomePage.vue'),
-        meta: { titleKey: 'route.home', helpKey: 'site' },
+        meta: { titleKey: 'route.home', descriptionKey: 'seo.home', helpKey: 'site' },
       },
       {
         path: 'leistungen',
         component: () => import('../pages/public/ServicesPage.vue'),
-        meta: { titleKey: 'route.leistungen', helpKey: 'services' },
+        meta: { titleKey: 'route.leistungen', descriptionKey: 'seo.leistungen', helpKey: 'services' },
       },
       {
         path: 'leistungen/:id',
         component: () => import('../pages/public/ServiceDetailPage.vue'),
-        meta: { titleKey: 'route.leistungen_detail', helpKey: 'services' },
+        meta: { titleKey: 'route.leistungen_detail', descriptionKey: 'seo.leistungen_detail', helpKey: 'services' },
       },
       {
         path: 'ueber-mich',
         component: () => import('../pages/public/AboutPage.vue'),
-        meta: { titleKey: 'route.ueber_mich', helpKey: 'site' },
+        meta: { titleKey: 'route.ueber_mich', descriptionKey: 'seo.ueber_mich', helpKey: 'site' },
       },
       {
         path: 'praxis',
         component: () => import('../pages/public/PracticePage.vue'),
-        meta: { titleKey: 'route.praxis', helpKey: 'site' },
+        meta: { titleKey: 'route.praxis', descriptionKey: 'seo.praxis', helpKey: 'site' },
       },
       {
         path: 'kontakt',
         component: () => import('../pages/public/ContactPage.vue'),
-        meta: { titleKey: 'route.kontakt', helpKey: 'contact' },
+        meta: { titleKey: 'route.kontakt', descriptionKey: 'seo.kontakt', helpKey: 'contact' },
       },
       {
         path: 'patienteninformationen',
         component: () => import('../pages/public/InformationPage.vue'),
-        meta: { titleKey: 'route.patienteninformationen', helpKey: 'information' },
+        meta: { titleKey: 'route.patienteninformationen', descriptionKey: 'seo.patienteninformationen', helpKey: 'information' },
       },
       {
         path: 'impressum',
         component: () => import('../pages/public/LegalPage.vue'),
-        meta: { titleKey: 'route.impressum', helpKey: 'legal' },
+        meta: { titleKey: 'route.impressum', descriptionKey: 'seo.impressum', helpKey: 'legal' },
       },
       {
         path: 'datenschutz',
         component: () => import('../pages/public/LegalPage.vue'),
-        meta: { titleKey: 'route.datenschutz', helpKey: 'legal' },
+        meta: { titleKey: 'route.datenschutz', descriptionKey: 'seo.datenschutz', helpKey: 'legal' },
       },
       {
         path: 'patientendatenschutz',
         component: () => import('../pages/public/LegalPage.vue'),
-        meta: { titleKey: 'route.patientendatenschutz', helpKey: 'legal' },
+        meta: { titleKey: 'route.patientendatenschutz', descriptionKey: 'seo.patientendatenschutz', helpKey: 'legal' },
       },
       {
         path: 'barrierefreiheit',
         component: () => import('../pages/public/LegalPage.vue'),
-        meta: { titleKey: 'route.barrierefreiheit', helpKey: 'legal' },
+        meta: { titleKey: 'route.barrierefreiheit', descriptionKey: 'seo.barrierefreiheit', helpKey: 'legal' },
       },
       {
         path: 'rechtliches',
         component: () => import('../pages/public/LegalHubPage.vue'),
-        meta: { titleKey: 'route.rechtliches', helpKey: 'legal' },
+        meta: { titleKey: 'route.rechtliches', descriptionKey: 'seo.rechtliches', helpKey: 'legal' },
       },
       {
         path: 'cookies',
@@ -87,7 +87,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'hilfe',
         component: () => import('../pages/public/HelpPage.vue'),
-        meta: { titleKey: 'route.hilfe', helpKey: 'help' },
+        meta: { titleKey: 'route.hilfe', descriptionKey: 'seo.hilfe', helpKey: 'help' },
       },
       {
         path: 'anmelden',

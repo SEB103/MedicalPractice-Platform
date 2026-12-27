@@ -48,6 +48,9 @@ Then switch it on under "Einstellungen → Kontaktformular".
 Also check the appointment rules ("Terminregeln": grid, break, how far ahead, reminders) and the
 website content (home page, about me, first visit, FAQ, colours).
 
+**Search engines** show a short description of each page below the result. Change it under
+"Einstellungen → Texte der Website" (area `seo`), best in no more than 160 characters.
+
 ## Daily work
 
 - **Overview**: open requests and new registrations, today's appointments, "Tagesliste drucken".

@@ -29,15 +29,15 @@ test('@docs Website: Startseite, Terminbuchung, Übersicht und Hilfe (DE und EN)
   await bookNextFreeSlot(page) // the dashboard then shows an open request
 
   for (const language of ['de', 'en'] as const) {
-    await page.goto('/#/')
+    await page.goto('/')
     await useLanguage(page, language)
     await shoot(page, `${language}/home.png`)
 
-    await page.goto('/#/termine')
+    await page.goto('/termine')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await shoot(page, `${language}/booking.png`)
 
-    await page.goto('/#/patient/overview')
+    await page.goto('/patient/overview')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.getByText(/^(Loading appointments|Termine werden geladen)/)).toHaveCount(0)
     await expect(page.getByRole('button', { name: /^(What does|Was bedeutet)/ }).first()).toBeVisible()

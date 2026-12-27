@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
+from cms.search_engines import robots_txt, sitemap_xml
 from operations.views import ReadyView
 
 
@@ -41,6 +42,8 @@ urlpatterns = [
     path("api/v1/", include("cms.urls")),
     path("api/v1/", include("contact.urls")),
     path("api/v1/", include("texts.urls")),
+    path("robots.txt", robots_txt, name="robots"),
+    path("sitemap.xml", sitemap_xml, name="sitemap"),
     path("cms-app/", include("notifications.urls")),
     path("cms/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),

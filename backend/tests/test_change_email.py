@@ -20,7 +20,7 @@ from patients import services as patients
 pytestmark = pytest.mark.django_db
 PASSWORD = "Demo-Passwort-2026!"
 OLD, NEW = "max@example.invalid", "max.neu@example.invalid"
-LINK = re.compile(r"#/email-aendern\?token=(\S+)")
+LINK = re.compile(r"/email-aendern\?token=(\S+)")
 CHANGE, CONFIRM = reverse("api-email-change"), reverse("api-email-change-confirm")
 
 

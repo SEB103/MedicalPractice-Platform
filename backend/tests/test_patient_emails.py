@@ -68,7 +68,7 @@ def by_practice(email=""):
 def test_registration_decisions_are_sent_once(sent):
     patient = register()
     [approved] = sent(patients.approve, patient, by=None)
-    assert approved.to == [ACCOUNT] and "/#/anmelden" in approved.body
+    assert approved.to == [ACCOUNT] and "/anmelden" in approved.body
     assert sent(patients.approve, patient, by=None) == []
     [rejected] = sent(patients.reject, patient, by=None)
     assert "nicht freigeben" in rejected.body and "Mustermann" not in rejected.body
@@ -112,7 +112,7 @@ def test_patient_without_account_gets_phone_number_instead_of_link(sent, service
     patient = by_practice(email="erika@example.invalid")
     [mail] = sent(booking.book_by_staff, patient, service, local_dt(day, time(9)), by=None)
     assert mail.to == ["erika@example.invalid"]
-    assert contact.phone in mail.body and "/#/" not in mail.body
+    assert contact.phone in mail.body and "http" not in mail.body
 
 
 def test_no_email_without_address_for_blocks_past_or_patient_requests(sent, service, day):

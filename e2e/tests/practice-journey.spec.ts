@@ -82,12 +82,12 @@ test('Empfang trägt Patientin ein, bucht im Kalender, lädt ein; Patientin sieh
   })
 
   await test.step('Patientin richtet ihr Konto ein und sieht den Termin', async () => {
-    const link = await mailLink(email, 'Einladung', /http:\/\/localhost:9100\/#\/einladung\S+/)
+    const link = await mailLink(email, 'Einladung', /http:\/\/localhost:9100\/einladung\S+/)
     await page.goto(link)
     await page.getByLabel('Passwort').fill(PATIENT_PASSWORD)
     await page.getByRole('checkbox', { name: /Datenschutzhinweise zur Kenntnis genommen/ }).click()
     await page.getByRole('button', { name: 'Konto einrichten' }).click()
-    await expect(page).toHaveURL(/#\/patient\/overview/)
+    await expect(page).toHaveURL(/\/patient\/overview/)
     await expect(page.getByText(`${time} Uhr`).first()).toBeVisible()
   })
 

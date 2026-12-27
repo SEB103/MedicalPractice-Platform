@@ -44,10 +44,14 @@ jobs:
         env:
           MEDICALPRACTICE_BASE_PATH: /MedicalPractice-Platform/
         run: npm run build --workspace frontend
+      # GitHub Pages answers unknown paths such as /kontakt with 404.html: the website opens the page.
+      - name: Open every page of the demo by its address
+        run: cp frontend/dist/spa/index.html frontend/dist/spa/404.html
       - name: Verify published assets and public base path
         shell: bash
         run: |
           test -f frontend/dist/spa/index.html
+          test -f frontend/dist/spa/404.html
           test -f frontend/dist/spa/praxis-room.svg
           test -f frontend/dist/spa/praxis-room-psychiatry.svg
           test -f frontend/dist/spa/praxis-room-gemeinschaft.svg

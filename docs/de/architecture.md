@@ -17,7 +17,9 @@ flowchart LR
 ```
 
 - **Website** (`frontend/`): Vue 3, Quasar, TypeScript. Eine Single-Page-Anwendung mit
-  Hash-Routing (`/#/termine`). Sie spricht mit Django nur über die versionierte REST-API `/api/v1/`.
+  einer Adresse je Seite (`/termine`); Caddy liefert dafür immer `index.html`, ältere Links mit `/#/`
+  leitet die Website weiter. Seiten mit einer Beschreibung (`descriptionKey` in `routes.ts`) dürfen in
+  Suchmaschinen, alle anderen tragen `noindex`. Sie spricht mit Django nur über die versionierte REST-API `/api/v1/`.
 - **Backend** (`backend/`): Django verantwortet alle Regeln, Berechtigungen, Termine und Daten.
   Django REST Framework liefert die API; Wagtail ist die Praxisverwaltung unter `/cms/`.
 - **Datenbank**: PostgreSQL 16. Zeiten werden in UTC gespeichert und in Europe/Berlin angezeigt.

@@ -50,6 +50,9 @@ tragen Sie ihn selbst ein. Danach unter „Einstellungen → Kontaktformular“ 
 Prüfen Sie außerdem die Terminregeln (Raster, Pause, wie weit im Voraus, Erinnerungen) und die
 Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
 
+**Suchmaschinen**: Unter dem Treffer steht je Seite eine kurze Beschreibung. Ändern können Sie sie unter
+„Einstellungen → Texte der Website“ (Bereich `seo`), am besten in höchstens 160 Zeichen.
+
 ## Tägliche Arbeit
 
 - **Übersicht**: offene Anfragen und neue Registrierungen, heutige Termine, „Tagesliste drucken“.

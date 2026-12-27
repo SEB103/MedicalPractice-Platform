@@ -14,7 +14,7 @@ test('Besucherin schreibt über das Kontaktformular, Empfang erledigt die Nachri
   await deleteMail(PRACTICE_MAIL)
 
   await test.step('Ohne Telefon und E-Mail nennt das Formular den Grund', async () => {
-    await page.goto('/#/kontakt')
+    await page.goto('/kontakt')
     await expect(page.getByText('Nicht für Notfälle und nicht für medizinische Angaben')).toBeVisible()
     await page.getByLabel('Name *').fill(name)
     await page.getByLabel('Ihre Nachricht *').fill(text)

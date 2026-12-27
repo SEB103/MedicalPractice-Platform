@@ -59,7 +59,7 @@ def test_reminder_is_sent_once_the_day_before_across_dst(patient, service, mailo
     result, [mail] = run(at(sunday, 8), mailoutbox)
     assert result.sent == 1 and mail.to == ["max@example.invalid"]
     assert "Montag, 29. März 2027 um 09:00 Uhr" in mail.body
-    assert "bis Sonntag, 28. März, 23:59 Uhr" in mail.body and "/#/patient/appointments" in mail.body
+    assert "bis Sonntag, 28. März, 23:59 Uhr" in mail.body and "/patient/appointments" in mail.body
     assert not any(word in mail.body for word in ("Max", "Mustermann", "Beratung"))
     appointment.refresh_from_db()
     assert appointment.reminder_sent_at == at(sunday, 8)

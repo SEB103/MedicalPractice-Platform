@@ -174,7 +174,7 @@ def test_mail_names_no_service(service, run, mailoutbox):
     run(NOW)
     [mail] = mailoutbox
     assert "Montag, 29. März 2027" in mail.body and "09:00" in mail.body and "nicht reserviert" in mail.body
-    assert "/#/patient/appointments" in mail.body
+    assert "/patient/appointments" in mail.body
     assert not any(word in mail.subject + mail.body for word in ("Beratung", "Anna", "Mustermann"))
 
 

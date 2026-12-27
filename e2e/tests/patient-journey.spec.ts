@@ -16,7 +16,7 @@ test('Patient registriert sich, wird freigegeben, bucht, erhält Bestätigung un
   const lastName = `Testmann-${email.split('.')[1]!.split('@')[0]}`
 
   await test.step('Registrieren', async () => {
-    await page.goto('/#/registrieren')
+    await page.goto('/registrieren')
     await page.getByLabel('Vorname').fill('Tom')
     await page.getByLabel('Nachname').fill(lastName)
     await page.getByLabel('Geburtsdatum').fill('1980-05-06')
@@ -31,7 +31,7 @@ test('Patient registriert sich, wird freigegeben, bucht, erhält Bestätigung un
   })
 
   await test.step('E-Mail-Adresse bestätigen', async () => {
-    const link = await mailLink(email, 'E-Mail-Adresse', /http:\/\/localhost:9100\/#\/email-bestaetigen\?\S+/)
+    const link = await mailLink(email, 'E-Mail-Adresse', /http:\/\/localhost:9100\/email-bestaetigen\?\S+/)
     await page.goto(link)
     await expect(page.getByText('Ihre E-Mail-Adresse ist bestätigt')).toBeVisible()
   })
@@ -111,7 +111,7 @@ test('Patient registriert sich, wird freigegeben, bucht, erhält Bestätigung un
   })
 
   await test.step('Patient setzt sich auf die Warteliste und trägt sich wieder aus', async () => {
-    await page.goto('/#/patient/calendar')
+    await page.goto('/patient/calendar')
     await page.getByRole('button', { name: 'Datum auswählen' }).click()
     await page.getByRole('button', { name: 'Keine passende Zeit? Auf die Warteliste' }).click()
     await expect(page.getByText('In diesem Zeitraum sind schon Zeiten frei:')).toBeVisible()
@@ -125,18 +125,18 @@ test('Patient registriert sich, wird freigegeben, bucht, erhält Bestätigung un
 
   const newEmail = uniqueEmail('tom.neu')
   await test.step('Patient ändert die E-Mail-Adresse', async () => {
-    await page.goto('/#/patient/settings')
+    await page.goto('/patient/settings')
     await page.getByRole('button', { name: 'E-Mail-Adresse ändern' }).click()
     await page.getByLabel('Neue E-Mail-Adresse').fill(newEmail)
     await page.getByLabel('Passwort zur Bestätigung').fill(PATIENT_PASSWORD)
     await page.getByRole('button', { name: 'Link senden' }).click()
     await expect(page.getByText(`Link an ${newEmail} gesendet`)).toBeVisible()
     await expect(page.getByText(email, { exact: true })).toBeVisible()
-    const link = await mailLink(newEmail, 'neue E-Mail-Adresse', /http:\/\/localhost:9100\/#\/email-aendern\?\S+/)
+    const link = await mailLink(newEmail, 'neue E-Mail-Adresse', /http:\/\/localhost:9100\/email-aendern\?\S+/)
     await page.goto(link)
     await expect(page.getByText('Ihre neue E-Mail-Adresse ist bestätigt')).toBeVisible()
     expect(await mailText(email, 'E-Mail-Adresse wurde geändert')).toContain('an die Praxis')
-    await page.goto('/#/patient/settings')
+    await page.goto('/patient/settings')
     await expect(page.getByText(newEmail, { exact: true })).toBeVisible()
   })
 
