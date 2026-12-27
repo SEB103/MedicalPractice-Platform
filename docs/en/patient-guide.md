@@ -13,6 +13,10 @@ first visit, and see free appointment times. For urgent medical problems outside
 call the medical on-call service 116117, in an emergency 112. Please do not send health information
 by e-mail.
 
+If the practice offers a form on the contact page, you can ask organisational questions there. A phone
+number or an e-mail address is enough for the answer. For a prescription or referral you ask for a call
+back; medicines, complaints and findings do not belong in the form.
+
 ## Creating an account
 
 1. "Registrieren": name, date of birth, e-mail address and a password (at least 8 characters, not too

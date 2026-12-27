@@ -5,7 +5,7 @@
 {% block content %}
     {% include "wagtailadmin/shared/header.html" with title=_("News") icon="info-circle" %}
     <div class="nice-padding">
-        <p>{% translate "New appointment requests, cancellations by patients and registrations via the website. Bold = new since your last visit to this page." %}</p>
+        <p>{% translate "New appointment requests, cancellations by patients, registrations and messages via the website. Bold = new since your last visit to this page." %}</p>
 
         <div class="w-mb-8" data-live-desktop hidden>
             <button type="button" class="button button-small button-secondary" data-live-enable>{% translate "Enable desktop notifications" %}</button>
@@ -15,12 +15,12 @@
 
         {% if entries %}
             <table class="listing">
-                <thead><tr><th>{% translate "Event" %}</th><th>{% translate "Patient" %}</th><th>{% translate "Appointment" %}</th><th>{% translate "Received" %}</th></tr></thead>
+                <thead><tr><th>{% translate "Event" %}</th><th>{% translate "Name" %}</th><th>{% translate "Appointment" %}</th><th>{% translate "Received" %}</th></tr></thead>
                 <tbody>
                     {% for entry in entries %}
                         <tr{% if entry.new %} style="font-weight: 700"{% endif %}>
                             <td>{% if entry.url %}<a href="{{ entry.url }}">{{ entry.label }}</a>{% else %}{{ entry.label }}{% endif %}</td>
-                            <td>{{ entry.patient|default:"—" }}</td>
+                            <td>{{ entry.name|default:"—" }}</td>
                             <td>{% if entry.start %}{% blocktranslate with start=entry.start|date:"D d.m.Y, H:i" %}{{ start }}{% endblocktranslate %}{% else %}—{% endif %}</td>
                             <td title="{{ entry.timestamp|date:'d.m.Y H:i' }}">{% blocktranslate with since=entry.timestamp|timesince %}{{ since }} ago{% endblocktranslate %}</td>
                         </tr>

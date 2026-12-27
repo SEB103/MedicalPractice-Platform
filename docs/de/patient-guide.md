@@ -13,6 +13,10 @@ freie Termine sehen. Bei dringenden medizinischen Problemen außerhalb der Sprec
 ärztlichen Bereitschaftsdienst 116117 an, im Notfall 112. Bitte senden Sie keine
 Gesundheitsinformationen per E-Mail.
 
+Bietet die Praxis auf der Kontaktseite ein Formular an, können Sie dort organisatorische Fragen
+stellen. Telefon oder E-Mail genügt für die Antwort. Für ein Rezept oder eine Überweisung bitten Sie um
+einen Rückruf; Medikamente, Beschwerden und Befunde gehören nicht in das Formular.
+
 ## Konto anlegen
 
 1. „Registrieren“: Name, Geburtsdatum, E-Mail-Adresse und ein Passwort (mindestens 8 Zeichen, nicht

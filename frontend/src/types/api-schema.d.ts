@@ -274,6 +274,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contact/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Message of a visitor to the practice; only staff can read it afterwards. */
+        post: operations["contact_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/": {
         parameters: {
             query?: never;
@@ -547,6 +564,19 @@ export interface components {
              */
             reason?: string;
         };
+        ContactMessage: {
+            name: string;
+            /** E-Mail */
+            email?: string;
+            /** Telefon */
+            phone?: string;
+            /** Thema */
+            topic: components["schemas"]["TopicEnum"];
+            /** Nachricht */
+            message?: string;
+            /** @description Trap for spam programs: hidden on the website and always empty. Filled = not stored. */
+            website?: string;
+        };
         EmailChange: {
             /** Format: email */
             new_email: string;
@@ -727,6 +757,14 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /**
+         * @description * `organisation` - Organisatorische Frage
+         *     * `appointment` - Termin
+         *     * `prescription` - Rezept oder Überweisung (bitte zurückrufen)
+         *     * `other` - Sonstiges
+         * @enum {string}
+         */
+        TopicEnum: "organisation" | "appointment" | "prescription" | "other";
         WaitlistEntry: {
             readonly id: number;
             readonly service: components["schemas"]["Service"];
@@ -1181,6 +1219,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Availability"];
                 };
+            };
+        };
+    };
+    contact_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactMessage"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContactMessage"];
+                "multipart/form-data": components["schemas"]["ContactMessage"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description The form is switched off */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

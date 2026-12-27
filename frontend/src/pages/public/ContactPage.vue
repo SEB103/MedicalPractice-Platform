@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { apiMode } from '../../config/api'
 import { consultationHours, practiceContact, mapLinks, phoneLink } from '../../services/practice-config'
+import ContactForm from '../../components/ContactForm.vue'
 import PageHeading from '../../components/PageHeading.vue'
 import PracticeMedia from '../../components/PracticeMedia.vue'
 import { useDemoStore } from '../../stores/demo'
@@ -58,7 +59,7 @@ const maps = computed(() => mapLinks(contact))
                 <q-item v-for="[day, hour] in consultationHours" :key="day">
                   <q-item-section>
                     <q-item-label>{{ day }}</q-item-label>
-                    <q-item-label caption>{{ hour }}</q-item-label>
+                    <q-item-label class="text-caption muted">{{ hour }}</q-item-label>
                   </q-item-section>
                 </q-item>
               </q-list>
@@ -105,6 +106,7 @@ const maps = computed(() => mapLinks(contact))
           </q-card>
         </div>
       </div>
+      <ContactForm v-if="contact.formEnabled" class="q-mt-xl" />
       <section class="section-space row q-col-gutter-xl">
         <div class="col-12 col-md-6">
           <h2 class="section-title">{{ $t('contact.question.title') }}</h2>

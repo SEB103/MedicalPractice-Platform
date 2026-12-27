@@ -43,6 +43,10 @@ Die Startseite zeigt „Einrichtung der Praxis“, bis alle Schritte erledigt si
 7. **Konto für den Empfang**: für jedes Teammitglied ein Konto mit der Rolle „Empfang“ anlegen.
 8. **Zwei-Faktor-Anmeldung**: alle Mitarbeitenden richten sie bei der ersten Anmeldung ein.
 
+**Kontaktformular (freiwillig, anfangs aus)**: Die Datenschutzerklärung braucht zuerst einen geprüften
+Abschnitt „Kontaktformular“; neue Installationen enthalten eine Vorlage dafür, in bestehende Seiten
+tragen Sie ihn selbst ein. Danach unter „Einstellungen → Kontaktformular“ einschalten.
+
 Prüfen Sie außerdem die Terminregeln (Raster, Pause, wie weit im Voraus, Erinnerungen) und die
 Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
 
@@ -67,6 +71,11 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
   System so viele Wartende an, wie dort Platz haben, die ältesten Einträge zuerst; nach vier Stunden sind
   die nächsten an der Reihe. Die Anfrage bestätigen Sie wie jede andere. Wer wartet, steht in der
   Patientenakte.
+- **Nachrichten** (nur mit eingeschaltetem Kontaktformular): Besucher schreiben über die Kontaktseite.
+  Nachricht öffnen, telefonisch oder per E-Mail antworten, „Als erledigt markieren“. Die Praxis erhält
+  dazu eine E-Mail ohne Namen und Text an ihre Adresse unter „Kontakt“. Jeder kann jeden Namen
+  eintragen: Geben Sie aufgrund einer Nachricht keine Auskunft über Patienten. Erledigte Nachrichten
+  werden nach 90 Tagen gelöscht (einstellbar), offene bleiben.
 - **Patienten → neue Registrierungen**: neue Patienten prüfen und freigeben oder das Konto mit einer
   vorhandenen Patientenakte verbinden.
 - **Patient sperren**: beendet Anmeldung und Online-Buchung; auf Wunsch werden zukünftige Termine
@@ -86,6 +95,8 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
 - **Löschung** (Art. 17 DSGVO): „Patient löschen …“ entfernt Akte, Konto und Termine, nachdem Sie den
   Nachnamen eingegeben haben; künftige Termine werden mit der üblichen E-Mail abgesagt. Vorher
   gesetzliche Aufbewahrungspflichten prüfen. Das lässt sich nicht rückgängig machen.
+- **Nachrichten aus dem Kontaktformular** gehören zu keiner Patientenakte: unter „Nachrichten“ nach dem
+  Namen suchen und sie bei Auskunft oder Löschung ebenfalls berücksichtigen.
 
 ## Regeln für alle
 

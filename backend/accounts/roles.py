@@ -12,6 +12,8 @@ COMMON_PERMISSIONS = [
     ("appointments", "view_appointment"),
     ("appointments", "add_appointment"),
     ("appointments", "change_appointment"),
+    ("contact", "view_contactmessage"),
+    ("contact", "handle_contactmessage"),
 ]
 
 PRACTICE_SETTINGS_PERMISSIONS = [
@@ -42,6 +44,8 @@ ROLE_PERMISSIONS = {
         ("patients", "block_patient"),
         ("patients", "export_patient"),
         ("patients", "erase_patient"),
+        ("contact", "delete_contactmessage"),
+        ("contact", "change_contactsettings"),
         ("accounts", "view_user"),
         ("accounts", "add_user"),
         ("accounts", "change_user"),

@@ -431,6 +431,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/Availability'
           description: ''
+  /api/v1/contact/:
+    post:
+      operationId: contact_create
+      description: Message of a visitor to the practice; only staff can read it afterwards.
+      tags:
+      - contact
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactMessage'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactMessage'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactMessage'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+        '404':
+          description: The form is switched off
   /api/v1/content/:
     get:
       operationId: content_retrieve
@@ -853,6 +884,39 @@ components:
       required:
       - end_date
       - start_date
+    ContactMessage:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        email:
+          title: E-Mail
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Telefon
+          maxLength: 40
+        topic:
+          allOf:
+          - $ref: '#/components/schemas/TopicEnum'
+          title: Thema
+        message:
+          type: string
+          title: Nachricht
+          maxLength: 2000
+        website:
+          type: string
+          description: 'Trap for spam programs: hidden on the website and always empty.
+            Filled = not stored.'
+      required:
+      - name
+      - topic
     EmailChange:
       type: object
       properties:
@@ -1251,6 +1315,18 @@ components:
       - language
       - texts
       - version
+    TopicEnum:
+      enum:
+      - organisation
+      - appointment
+      - prescription
+      - other
+      type: string
+      description: |-
+        * `organisation` - Organisatorische Frage
+        * `appointment` - Termin
+        * `prescription` - Rezept oder Überweisung (bitte zurückrufen)
+        * `other` - Sonstiges
     WaitlistEntry:
       type: object
       properties:

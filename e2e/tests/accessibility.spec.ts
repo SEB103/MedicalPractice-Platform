@@ -21,6 +21,7 @@ async function seriousFindings(page: Page, include?: string) {
 for (const [name, path] of [
   ['Startseite', '/#/'],
   ['Registrierung', '/#/registrieren'],
+  ['Kontakt mit Formular', '/#/kontakt'],
   ['Patienteninformationen', '/#/patienteninformationen'],
 ] as const) {
   test(`Barrierefreiheit: ${name}`, async ({ page }) => {

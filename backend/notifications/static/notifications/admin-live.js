@@ -40,9 +40,10 @@
   }
 
   function apply(data) {
-    const open = data.requests + data.registrations;
+    const open = data.requests + data.registrations + data.messages;
     setMenuCount('requests', data.requests);
     setMenuCount('registrations', data.registrations);
+    setMenuCount('messages', data.messages);
     setMenuCount('unseen', data.unseen);
     document.title = open ? `(${open}) ${baseTitle}` : baseTitle;
     if ('setAppBadge' in navigator) {

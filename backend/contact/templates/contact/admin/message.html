@@ -1,0 +1,23 @@
+{% extends "wagtailadmin/generic/inspect.html" %}
+{% load i18n %}
+
+{% block main_content %}
+    <p><strong>{{ object.name }}</strong>
+        {% if object.phone %}· {% translate "Phone" %}: {{ object.phone }}{% endif %}
+        {% if object.email %}· <a href="mailto:{{ object.email }}">{{ object.email }}</a>{% endif %}
+        · {% include "practice/admin/status_badge.html" with tone=object.status_tone label=object.status_label %}</p>
+    {% if object.message %}<div class="help-block" style="overflow-wrap: anywhere">{{ object.message|linebreaks }}</div>{% endif %}
+    <p class="help">{% translate "Anyone can enter any name here. Do not send medical details by e-mail; call instead." %}</p>
+    {{ block.super }}
+    {% if can_handle %}
+        {% if object.handled_at %}
+            <form method="post" action="{% url 'contact_message_action' object.pk 'reopen' %}">
+                {% csrf_token %}<button type="submit" class="button button-secondary">{% translate "Mark as open" %}</button>
+            </form>
+        {% else %}
+            <form method="post" action="{% url 'contact_message_action' object.pk 'done' %}">
+                {% csrf_token %}<button type="submit" class="button">{% translate "Mark as done" %}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+{% endblock %}

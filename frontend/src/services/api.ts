@@ -16,6 +16,8 @@ type AvailabilityDto = Schemas['Availability']
 type AppointmentDto = Schemas['Appointment']
 export type WaitlistEntryDto = Schemas['WaitlistEntry']
 export type RegistrationInput = Schemas['Register']
+type ContactMessageInput = Schemas['ContactMessage']
+export type ContactTopic = ContactMessageInput['topic']
 /** date (YYYY-MM-DD) → list of { time (HH:mm Berlin), start (ISO with offset) } */
 export type AvailabilityMap = Record<string, { time: string; start: string }[]>
 
@@ -148,6 +150,10 @@ export const waitlistApi = {
   leave: (id: number) => api<void>(`waitlist/${id}/`, { method: 'DELETE' }),
 }
 
+export const contactApi = {
+  send: (message: ContactMessageInput) => api<unknown>('contact/', { method: 'POST', body: message }),
+}
+
 export interface ContentSectionDto {
   heading: string
   paragraphs: string[]
@@ -173,6 +179,8 @@ export interface ContentDto {
     phone_notice: string
     email: string
     telephone_hours: string
+    /** The practice switched the contact form on. */
+    form_enabled?: boolean
   }
   appearance: { palette: string; custom_primary: string }
   faq: { q: string; a: string }[]

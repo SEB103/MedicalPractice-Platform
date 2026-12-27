@@ -21,7 +21,18 @@ from texts.management.commands.compile_translations import read_po
 
 BACKEND = Path(settings.BASE_DIR)
 PO = BACKEND / "locale" / "de" / "LC_MESSAGES" / "django.po"
-APPS = ["accounts", "appointments", "cms", "notifications", "operations", "patients", "practice", "texts", "waitlist"]
+APPS = [
+    "accounts",
+    "appointments",
+    "cms",
+    "contact",
+    "notifications",
+    "operations",
+    "patients",
+    "practice",
+    "texts",
+    "waitlist",
+]
 
 PY_CALL = re.compile(r'(?<![\w.])_\(\s*((?:"(?:[^"\\\n]|\\.)*"\s*)+)\)')
 PY_PIECE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')

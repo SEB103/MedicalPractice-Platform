@@ -53,6 +53,7 @@ export function applySharedContent(api: ContentDto | null, schedule: ScheduleDto
       ...(c.phone ? { phone: c.phone, phoneNotice: c.phone_notice || undefined } : {}),
       ...(c.email ? { email: c.email } : {}),
       ...(c.telephone_hours ? { telephoneHours: c.telephone_hours } : {}),
+      formEnabled: c.form_enabled === true,
     })
     if (api.first_visit) {
       const form = api.first_visit.form

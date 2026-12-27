@@ -573,8 +573,8 @@ msgstr "Netz"
 msgid "New appointment request"
 msgstr "Neue Terminanfrage"
 
-msgid "New appointment requests, cancellations by patients and registrations via the website. Bold = new since your last visit to this page."
-msgstr "Neue Terminanfragen, Absagen durch Patienten und Registrierungen über die Website. Fett = neu seit Ihrem letzten Besuch dieser Seite."
+msgid "New appointment requests, cancellations by patients, registrations and messages via the website. Bold = new since your last visit to this page."
+msgstr "Neue Terminanfragen, Absagen durch Patienten, Registrierungen und Nachrichten über die Website. Fett = neu seit Ihrem letzten Besuch dieser Seite."
 
 msgid "New registration"
 msgstr "Neue Registrierung"
@@ -1455,3 +1455,84 @@ msgstr "Löschen alter Wartelisten-Einträge"
 
 msgid "The patient gets an e-mail when a time becomes free in the period. You can offer a time by phone as well."
 msgstr "Der Patient erhält eine E-Mail, wenn im Zeitraum etwas frei wird. Sie können eine Zeit auch telefonisch anbieten."
+
+msgid "Contact form"
+msgstr "Kontaktformular"
+
+msgid "Contact form on the website"
+msgstr "Kontaktformular auf der Website"
+
+msgid "Visitors can write to the practice on the contact page. Before you switch it on, the privacy policy needs a section about the contact form (“Kontaktformular”) and the date of its review."
+msgstr "Besucher können der Praxis auf der Kontaktseite schreiben. Vor dem Einschalten braucht die Datenschutzerklärung einen Abschnitt zum Kontaktformular und das Datum der Prüfung."
+
+msgid "Delete messages after (days)"
+msgstr "Nachrichten löschen nach (Tage)"
+
+msgid "Counted from the day a message is marked as done. Name the same period in the privacy policy."
+msgstr "Gezählt ab dem Tag, an dem eine Nachricht als erledigt markiert wird. Nennen Sie dieselbe Frist in der Datenschutzerklärung."
+
+msgid "First add a section about the contact form (“Kontaktformular”) to the privacy policy and enter the date of its review (Website → Legal pages)."
+msgstr "Ergänzen Sie zuerst in der Datenschutzerklärung einen Abschnitt zum Kontaktformular und tragen Sie das Datum der Prüfung ein (Website → Rechtliche Seiten)."
+
+msgid "Organisational question"
+msgstr "Organisatorische Frage"
+
+msgid "Prescription or referral (please call back)"
+msgstr "Rezept oder Überweisung (bitte zurückrufen)"
+
+msgid "Other"
+msgstr "Sonstiges"
+
+msgid "Topic"
+msgstr "Thema"
+
+msgid "Message"
+msgstr "Nachricht"
+
+msgid "Messages"
+msgstr "Nachrichten"
+
+msgid "Done on"
+msgstr "Erledigt am"
+
+msgid "Done by"
+msgstr "Erledigt von"
+
+msgid "Done"
+msgstr "Erledigt"
+
+msgid "Not done yet"
+msgstr "Offen"
+
+msgid "Message received"
+msgstr "Nachricht eingegangen"
+
+msgid "Message marked as done"
+msgstr "Nachricht als erledigt markiert"
+
+msgid "Message marked as open"
+msgstr "Nachricht als offen markiert"
+
+msgid "The message is marked as done."
+msgstr "Die Nachricht ist als erledigt markiert."
+
+msgid "The message is open again."
+msgstr "Die Nachricht ist wieder offen."
+
+msgid "Mark as done"
+msgstr "Als erledigt markieren"
+
+msgid "Mark as open"
+msgstr "Als offen markieren"
+
+msgid "Anyone can enter any name here. Do not send medical details by e-mail; call instead."
+msgstr "Hier kann jeder jeden Namen eintragen. Senden Sie keine medizinischen Angaben per E-Mail, sondern rufen Sie an."
+
+msgid "New message"
+msgstr "Neue Nachricht"
+
+msgid "Message via the contact form"
+msgstr "Nachricht über das Kontaktformular"
+
+msgid "Deleting old messages of the contact form"
+msgstr "Löschen alter Nachrichten des Kontaktformulars"

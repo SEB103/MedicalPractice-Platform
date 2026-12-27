@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "practice",
     "appointments",
     "cms",
+    "contact",
     "notifications",
     "operations",
     "texts",
@@ -155,6 +156,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "auth": os.getenv("API_AUTH_THROTTLE_RATE", "10/min"),
         "availability": os.getenv("API_AVAILABILITY_THROTTLE_RATE", "60/min"),
+        "contact": os.getenv("API_CONTACT_THROTTLE_RATE", "5/hour"),
     },
     # Same source for the client address as the login limits (never a header the client can invent).
     "NUM_PROXIES": TRUSTED_PROXY_COUNT,

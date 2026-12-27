@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from config.language import site_language, supported
+from contact.models import ContactSettings
 from practice.models import Service
 
 from .localization import filled, page_language, pick
@@ -125,6 +126,7 @@ class ContentView(APIView):
                 "phone_notice": pick(contact, "phone_notice"),
                 "email": contact.email,
                 "telephone_hours": pick(contact, "telephone_hours"),
+                "form_enabled": ContactSettings.load(request_or_site=request).enabled,
             },
             "appearance": {
                 "palette": appearance.palette,
