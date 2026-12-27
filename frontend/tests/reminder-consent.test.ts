@@ -7,6 +7,7 @@ import { QCheckbox, Quasar } from 'quasar'
 import { defineComponent } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import RegisterPage from '../src/pages/auth/RegisterPage.vue'
+import { practiceContact } from '../src/services/practice-config'
 
 const register = vi.fn()
 vi.mock('../src/config/api', () => ({ apiMode: true }))
@@ -36,6 +37,7 @@ async function mountPage() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  delete practiceContact.reminders
   register.mockResolvedValue(undefined)
 })
 
@@ -50,4 +52,22 @@ it.each([false, true])('registers with reminders_consent = %s', async (ticked) =
   await w.get('form').trigger('submit')
   await flushPromises()
   expect(register).toHaveBeenCalledWith(expect.objectContaining({ reminders_consent: ticked, privacy_accepted: true }))
+})
+
+it('asks only for consent to reminders the practice uses', async () => {
+  practiceContact.reminders = { email: false, phone: true }
+  const w = await mountPage()
+  const [privacy, phone, ...others] = w.findAllComponents(QCheckbox)
+  expect(phone!.text()).toContain('Telefon oder SMS')
+  expect(others).toEqual([])
+  await privacy!.trigger('click')
+  await phone!.trigger('click')
+  await w.get('form').trigger('submit')
+  await flushPromises()
+  expect(register).toHaveBeenCalledWith(
+    expect.objectContaining({ reminders_consent: false, phone_reminders_consent: true }),
+  )
+  practiceContact.reminders = { email: false, phone: false }
+  await flushPromises()
+  expect((await mountPage()).findAllComponents(QCheckbox)).toHaveLength(1)
 })

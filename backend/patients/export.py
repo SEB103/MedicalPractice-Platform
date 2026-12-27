@@ -65,6 +65,8 @@ def patient_data(patient: Patient) -> dict:
 
 
 def _patient_data(patient: Patient) -> dict:
+    from notifications.calls import LABELS as CALL_LABELS
+
     user = patient.user
     appointments = list(patient.appointments.select_related("service").order_by("start"))
     return {
@@ -85,6 +87,8 @@ def _patient_data(patient: Patient) -> dict:
             {"feld": _label("invited_at"), "wert": _local(patient.invited_at)},
             {"feld": _label("reminders_enabled"), "wert": "Ja" if patient.reminders_enabled else "Nein"},
             {"feld": _label("reminders_consent_at"), "wert": _local(patient.reminders_consent_at)},
+            {"feld": _label("phone_reminders_enabled"), "wert": "Ja" if patient.phone_reminders_enabled else "Nein"},
+            {"feld": _label("phone_reminders_consent_at"), "wert": _local(patient.phone_reminders_consent_at)},
             {"feld": _label("privacy_noticed_at"), "wert": _local(patient.privacy_noticed_at)},
             {"feld": _label("privacy_notice_version"), "wert": patient.privacy_notice_version},
         ],
@@ -118,6 +122,15 @@ def _patient_data(patient: Patient) -> dict:
                 "benachrichtigt_am": _local(entry.notified_at),
             }
             for entry in patient.waitlist.select_related("service")
+        ],
+        "anrufliste": [
+            {
+                "anlass": str(CALL_LABELS.get(call.kind, call.kind)),
+                "termin": _local(call.start),
+                "eingetragen_am": _local(call.created_at),
+                "erledigt_am": _local(call.done_at),
+            }
+            for call in patient.calls.all()
         ],
         "verlauf": _history(patient, [a.pk for a in appointments]),
         "empfaenger_und_speicherdauer": (

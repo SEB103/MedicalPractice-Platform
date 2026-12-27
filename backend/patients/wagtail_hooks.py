@@ -35,6 +35,7 @@ FORM_FIELDS = [
     "postal_code",
     "city",
     "reminders_enabled",
+    "phone_reminders_enabled",
 ]
 
 
@@ -54,6 +55,11 @@ def register_patient_log_actions(actions):
         ("patients.reminders_consent", _("Consent to reminders given by the patient")),
         ("patients.reminders_consent_staff", _("Consent to reminders recorded by the practice")),
         ("patients.reminders_withdrawn", _("Consent to reminders withdrawn")),
+        ("patients.phone_reminders_consent", _("Consent to reminders by phone or SMS given by the patient")),
+        ("patients.phone_reminders_consent_staff", _("Consent to reminders by phone or SMS recorded by the practice")),
+        ("patients.phone_reminders_withdrawn", _("Consent to reminders by phone or SMS withdrawn")),
+        ("patients.called", _("Patient called")),
+        ("patients.call_reopened", _("Call marked as open again")),
     ):
         actions.register_action(key, label, label)
     actions.register_action(
@@ -92,7 +98,8 @@ class PatientEditView(PatientTitleMixin, EditView):
     @transaction.atomic
     def save_instance(self):
         patient = super().save_instance()
-        services.set_reminders(patient, self.form.cleaned_data["reminders_enabled"], by=self.request.user)
+        for channel, (field, _consent, _action) in services.REMINDER_CHANNELS.items():
+            services.set_reminders(patient, self.form.cleaned_data[field], by=self.request.user, channel=channel)
         return patient
 
 
@@ -108,6 +115,9 @@ class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
 
     def get_reminders_enabled_display_value(self):
         return _("Yes") if self.object.reminders_enabled else _("No")
+
+    def get_phone_reminders_enabled_display_value(self):
+        return _("Yes") if self.object.phone_reminders_enabled else _("No")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -146,6 +156,7 @@ class PatientViewSet(ModelViewSet):
     inspect_view_class = PatientRecordView
     inspect_view_fields = FORM_FIELDS + [
         "reminders_consent_at",
+        "phone_reminders_consent_at",
         "status",
         "source",
         "created_at",
@@ -237,7 +248,7 @@ def patient_block(request, pk):
             text = f"{text} " + _("%(count)s future appointment(s) were cancelled.") % {"count": len(cancelled)}
         messages.success(request, text)
         for appointment in cancelled:
-            if getattr(appointment, "email_failed", False) or getattr(appointment, "email_unconfirmed", False):
+            if any(getattr(appointment, f"email_{x}", False) for x in ("failed", "switched_off", "unconfirmed")):
                 warn_if_email_failed(request, appointment)
                 break
         return redirect(record_url(patient))

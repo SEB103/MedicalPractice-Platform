@@ -54,6 +54,7 @@ export function applySharedContent(api: ContentDto | null, schedule: ScheduleDto
       ...(c.email ? { email: c.email } : {}),
       ...(c.telephone_hours ? { telephoneHours: c.telephone_hours } : {}),
       formEnabled: c.form_enabled === true,
+      ...(api.reminders ? { reminders: api.reminders } : {}),
     })
     if (api.first_visit) {
       const form = api.first_visit.form

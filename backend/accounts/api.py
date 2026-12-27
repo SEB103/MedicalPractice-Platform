@@ -211,6 +211,7 @@ class InvitationAcceptView(AnonymousCsrfView):
                 data["password"],
                 site_language(request),
                 reminders_consent=data["reminders_consent"],
+                phone_reminders_consent=data["phone_reminders_consent"],
             )
         except invitations.InvitationError as error:
             raise _invitation_error(error) from error

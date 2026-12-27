@@ -148,12 +148,12 @@ TEMPLATES: dict[str, dict] = {
             ),
             (
                 "Terminerinnerungen",
-                "Eine Erinnerung per E-Mail vor Ihrem Termin senden wir nur, wenn Sie ausdrücklich "
-                "eingewilligt haben (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO). Die "
-                "Einwilligung ist freiwillig; Termine können Sie genauso ohne sie vereinbaren. Sie "
-                "können sie jederzeit mit Wirkung für die Zukunft widerrufen: in den Einstellungen des "
-                "Patientenportals oder formlos bei der Praxis. Als Nachweis speichern wir, wann und auf "
-                "welchem Weg Sie eingewilligt haben (Art. 7 Abs. 1 DSGVO).",
+                "An Ihren Termin erinnern wir Sie per E-Mail, Telefon oder SMS nur, wenn Sie dem "
+                "jeweiligen Weg ausdrücklich zugestimmt haben (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 "
+                "lit. a DSGVO). Die Einwilligung ist freiwillig; Termine können Sie genauso ohne sie "
+                "vereinbaren. Sie können sie jederzeit mit Wirkung für die Zukunft widerrufen: in den "
+                "Einstellungen des Patientenportals oder formlos bei der Praxis. Als Nachweis speichern "
+                "wir, wann und auf welchem Weg Sie eingewilligt haben (Art. 7 Abs. 1 DSGVO).",
             ),
             (
                 "Empfänger",

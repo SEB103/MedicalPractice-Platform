@@ -19,7 +19,12 @@ from notifications.services import notify_patient
 from .models import Patient
 
 LINKABLE_FIELDS = {"email", "phone", "street", "postal_code", "city"}
-STAFF_CREATE_FIELDS = LINKABLE_FIELDS | {"reminders_enabled"}
+STAFF_CREATE_FIELDS = LINKABLE_FIELDS | {"reminders_enabled", "phone_reminders_enabled"}
+# Fields and log actions of the two consents to reminders: by e-mail, and by phone or SMS.
+REMINDER_CHANNELS = {
+    "email": ("reminders_enabled", "reminders_consent_at", "reminders"),
+    "phone": ("phone_reminders_enabled", "phone_reminders_consent_at", "phone_reminders"),
+}
 
 
 def privacy_notice(now=None) -> dict:
@@ -38,20 +43,21 @@ def _log(patient: Patient, action: str, by) -> None:
 
 
 @transaction.atomic
-def set_reminders(patient: Patient, enabled: bool, *, by, given_at=None) -> None:
-    """Record or withdraw the consent to reminder e-mails (Art. 6 Abs. 1 a, Art. 9 Abs. 2 a DSGVO).
+def set_reminders(patient: Patient, enabled: bool, *, by, channel: str = "email", given_at=None) -> None:
+    """Record or withdraw the consent to reminders (Art. 6 Abs. 1 a, Art. 9 Abs. 2 a DSGVO).
 
     The moment of the consent stays until it is withdrawn; the log says who gave or recorded it.
     """
-    changed = enabled != (patient.reminders_consent_at is not None)
-    patient.reminders_enabled = enabled
+    enabled_field, consent_field, action = REMINDER_CHANNELS[channel]
+    changed = enabled != (getattr(patient, consent_field) is not None)
+    setattr(patient, enabled_field, enabled)
     if changed:
-        patient.reminders_consent_at = (given_at or timezone.now()) if enabled else None
-    patient.save(update_fields=["reminders_enabled", "reminders_consent_at"])
+        setattr(patient, consent_field, (given_at or timezone.now()) if enabled else None)
+    patient.save(update_fields=[enabled_field, consent_field])
     if changed:
         by_patient = by is not None and by.pk == patient.user_id
-        given = "reminders_consent" if by_patient else "reminders_consent_staff"
-        _log(patient, given if enabled else "reminders_withdrawn", by)
+        given = f"{action}_consent" if by_patient else f"{action}_consent_staff"
+        _log(patient, given if enabled else f"{action}_withdrawn", by)
 
 
 @transaction.atomic
@@ -68,6 +74,7 @@ def register_from_website(
     city: str = "",
     language: str = "de",
     reminders_consent: bool = False,
+    phone_reminders_consent: bool = False,
 ) -> Patient | None:
     """Create a pending website patient; ``None`` (and no change) if the e-mail is taken.
 
@@ -94,6 +101,8 @@ def register_from_website(
     _log(patient, "register", user)
     if reminders_consent:
         set_reminders(patient, True, by=user)
+    if phone_reminders_consent:
+        set_reminders(patient, True, by=user, channel="phone")
     send_verification(user)
     return patient
 
@@ -104,6 +113,7 @@ def create_by_staff(*, by, first_name: str, last_name: str, birth_date: date, **
     if unknown:
         raise ValidationError(f"Unknown fields: {sorted(unknown)}")
     reminders = contact.pop("reminders_enabled", False)
+    phone_reminders = contact.pop("phone_reminders_enabled", False)
     patient = Patient.objects.create(
         first_name=first_name,
         last_name=last_name,
@@ -118,6 +128,8 @@ def create_by_staff(*, by, first_name: str, last_name: str, birth_date: date, **
     _log(patient, "create", by)
     if reminders:
         set_reminders(patient, True, by=by)
+    if phone_reminders:
+        set_reminders(patient, True, by=by, channel="phone")
     return patient
 
 
@@ -234,8 +246,9 @@ def link_registration(registration: Patient, target: Patient, *, by, copy_fields
     target.account_linked_at = timezone.now()
     target.save()
     _log(target, "link", by)
-    if registration.reminders_consent_at:
-        set_reminders(target, True, by=user, given_at=registration.reminders_consent_at)
+    for channel, (_enabled, consent_field, _action) in REMINDER_CHANNELS.items():
+        if given_at := getattr(registration, consent_field):
+            set_reminders(target, True, by=user, channel=channel, given_at=given_at)
     notify_patient(target, "registration_approved", source=target)
     return target
 

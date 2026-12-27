@@ -58,6 +58,14 @@ class Patient(models.Model):
         help_text=_("Only tick this if the patient has expressly agreed. The date is saved as proof."),
     )
     reminders_consent_at = models.DateTimeField(_("Consent to reminders given on"), null=True, blank=True)
+    phone_reminders_enabled = models.BooleanField(
+        _("Appointment reminders by phone or SMS"),
+        default=False,
+        help_text=_("Only tick this if the patient has expressly agreed. The date is saved as proof."),
+    )
+    phone_reminders_consent_at = models.DateTimeField(
+        _("Consent to reminders by phone or SMS given on"), null=True, blank=True
+    )
     privacy_noticed_at = models.DateTimeField(_("Privacy notice acknowledged on"), null=True, blank=True)
     privacy_notice_version = models.CharField(_("Privacy notice version"), max_length=40, blank=True)
 

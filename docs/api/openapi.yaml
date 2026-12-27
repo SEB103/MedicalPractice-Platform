@@ -968,6 +968,9 @@ components:
         reminders_consent:
           type: boolean
           default: false
+        phone_reminders_consent:
+          type: boolean
+          default: false
       required:
       - password
       - privacy_accepted
@@ -1091,6 +1094,11 @@ components:
           type: boolean
           title: Terminerinnerungen per E-Mail
           description: true is the consent to reminder e-mails, false withdraws it.
+        phone_reminders_enabled:
+          type: boolean
+          title: Terminerinnerungen per Telefon oder SMS
+          description: true is the consent to reminders by phone or SMS, false withdraws
+            it.
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -1139,6 +1147,11 @@ components:
           type: boolean
           title: Terminerinnerungen per E-Mail
           description: true is the consent to reminder e-mails, false withdraws it.
+        phone_reminders_enabled:
+          type: boolean
+          title: Terminerinnerungen per Telefon oder SMS
+          description: true is the consent to reminders by phone or SMS, false withdraws
+            it.
         status:
           allOf:
           - $ref: '#/components/schemas/StatusEnum'
@@ -1205,6 +1218,9 @@ components:
         privacy_accepted:
           type: boolean
         reminders_consent:
+          type: boolean
+          default: false
+        phone_reminders_consent:
           type: boolean
           default: false
       required:

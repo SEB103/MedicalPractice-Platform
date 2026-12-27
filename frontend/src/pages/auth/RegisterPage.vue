@@ -26,6 +26,7 @@ const form = reactive<Omit<RegistrationInput, 'privacy_accepted'>>({
   city: '',
   password: '',
   reminders_consent: false,
+  phone_reminders_consent: false,
 })
 const required = (v: string) => !!v || t('common.field.required')
 async function register() {
@@ -87,7 +88,7 @@ async function register() {
             <q-checkbox v-model="agreed" :label="$t('auth.privacy.noticed') + ' *'" />
             <router-link to="/datenschutz" class="q-ml-sm">{{ $t('auth.privacy.read') }}</router-link>
           </div>
-          <ReminderConsent v-model="form.reminders_consent" />
+          <ReminderConsent v-model:email="form.reminders_consent" v-model:phone="form.phone_reminders_consent" />
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn color="primary" unelevated no-caps type="submit" class="full-width"
             :label="$t('auth.register.submit')" :loading="busy" :disable="!agreed" />

@@ -48,6 +48,17 @@ Then switch it on under "Einstellungen → Kontaktformular".
 Also check the appointment rules ("Terminregeln": grid, break, how far ahead, reminders) and the
 website content (home page, about me, first visit, FAQ, colours).
 
+**E-mails and reminders** ("Einstellungen → Nachrichten und Erinnerungen", Praxisleitung):
+
+- **Mailbox**: the website writes from the mailbox of the server or from your own (Google Workspace,
+  Microsoft 365 or another provider). Enter the sender address and the password, then choose "Speichern und
+  Test-E-Mail senden". Google needs an app password; Microsoft is phasing out signing in with a password.
+  You need a data processing agreement with the provider; a personal mailbox is not enough.
+- **What is sent**: e-mails about decisions, to the waiting list and reminders can be switched off one by
+  one. Whoever gets no e-mail then appears in the call list. E-mails about the account itself (confirm the
+  address, new password) always stay on.
+- **Reminders by phone or SMS** are off at first.
+
 **Search engines** show a short description of each page below the result. Change it under
 "Einstellungen → Texte der Website" (area `seo`), best in no more than 160 characters.
 
@@ -61,7 +72,12 @@ website content (home page, about me, first visit, FAQ, colours).
   a phone call) or block time.
 - **Enter or move an appointment**: choose a day and click a free time, also later today. Enter
   exceptions, such as a time outside consultation hours, directly in the field below.
-- **Appointment reminders by e-mail** only go to patients who have expressly agreed: when registering, in
+- **Anrufliste** (call list): patients who have to hear something and get no e-mail, because it is switched
+  off, could not be sent or there is no confirmed address. With reminders by phone or SMS switched on, it
+  also shows on the last working day before whom to remind. Open it on the phone of the practice if you
+  can: "Anrufen" dials, "SMS" opens a prepared message without name and type of appointment that you send
+  yourself. Then choose "Erledigt".
+- **Appointment reminders** only go to patients who have expressly agreed: when registering, in
   their settings or towards the practice. In the last case tick the box in the patient record; date and
   way are saved as proof. If somebody withdraws the consent, remove the tick. The privacy policy needs the
   section "Terminerinnerungen" for this (part of the template, add it yourself in existing pages).

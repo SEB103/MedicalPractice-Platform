@@ -15,6 +15,7 @@ from django.utils import timezone
 from appointments.models import Appointment
 from practice.models import ScheduleSettings
 
+from .models import MessageSettings
 from .services import log_failure, recipient, send_now
 
 logger = logging.getLogger(__name__)
@@ -40,8 +41,19 @@ def _reminder_from(appointment: Appointment, days: int) -> datetime:
     return timezone.make_aware(datetime.combine(day, QUIET_BEFORE))
 
 
+def gets_reminder_email(patient, message_settings: MessageSettings) -> bool:
+    return bool(
+        message_settings.reminder_emails
+        and patient.reminders_enabled
+        and patient.reminders_consent_at
+        and recipient(patient)
+    )
+
+
 def due_reminders(now: datetime) -> list[Appointment]:
     days = ScheduleSettings.load().reminder_days_before
+    if not MessageSettings.load().reminder_emails:
+        return []
     if days == 0 or not QUIET_BEFORE <= timezone.localtime(now).time() < QUIET_FROM:
         return []
     last_day = timezone.localdate(now) + timedelta(days=days)

@@ -14,6 +14,8 @@ export interface PracticeContact {
   telephoneHours: string
   /** Contact form of the website; never in the static demo, which has no server. */
   formEnabled?: boolean
+  /** Reminders the practice uses; patients are asked for their consent to these only. */
+  reminders?: { email: boolean; phone: boolean }
 }
 const demoContact: PracticeContact = {
   locationLabel: 'Rathaus Göppingen · Demostandort, keine Arztpraxis',

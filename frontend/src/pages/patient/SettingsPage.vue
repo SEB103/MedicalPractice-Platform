@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { apiMode } from '../../config/api'
 import { authApi } from '../../services/api'
+import { practiceContact } from '../../services/practice-config'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
 import ThemeControls from '../../components/ThemeControls.vue'
@@ -12,11 +13,31 @@ import { t } from '../../i18n'
 const demo = useDemoStore()
 const $q = useQuasar()
 const saving = ref(false)
-const reminders = computed(() => demo.me?.patient?.reminders_enabled ?? false)
-async function setReminders(enabled: boolean) {
+type ReminderField = 'reminders_enabled' | 'phone_reminders_enabled'
+// What the practice uses, and what is still on: a consent can always be withdrawn.
+const reminders = computed(() => {
+  const patient = demo.me?.patient
+  const offered = practiceContact.reminders ?? { email: true, phone: false }
+  const all: { field: ReminderField; label: string; offered: boolean; on: boolean }[] = [
+    {
+      field: 'reminders_enabled',
+      label: t('settings.reminders.label'),
+      offered: offered.email,
+      on: patient?.reminders_enabled ?? false,
+    },
+    {
+      field: 'phone_reminders_enabled',
+      label: t('settings.phone_reminders.label'),
+      offered: offered.phone,
+      on: patient?.phone_reminders_enabled ?? false,
+    },
+  ]
+  return all.filter((item) => item.offered || item.on)
+})
+async function setReminders(field: ReminderField, enabled: boolean) {
   saving.value = true
   try {
-    demo.me = await authApi.updateContact({ reminders_enabled: enabled })
+    demo.me = await authApi.updateContact({ [field]: enabled })
     $q.notify({ type: 'positive', message: enabled ? t('settings.reminders.on') : t('settings.reminders.off') })
   } catch {
     $q.notify({ type: 'negative', message: t('settings.save_failed') })
@@ -48,14 +69,16 @@ async function setReminders(enabled: boolean) {
             <q-card-section class="q-pa-lg">
               <h2 class="text-h6">{{ $t('settings.notifications') }}</h2>
               <template v-if="apiMode">
-                <q-toggle
-                  :model-value="reminders"
-                  :disable="saving || !demo.me?.patient"
-                  :label="$t('settings.reminders.label')"
-                  @update:model-value="setReminders"
-                />
+                <div v-for="item in reminders" :key="item.field">
+                  <q-toggle
+                    :model-value="item.on"
+                    :disable="saving || !demo.me?.patient"
+                    :label="item.label"
+                    @update:model-value="(value: boolean) => setReminders(item.field, value)"
+                  />
+                </div>
                 <p class="muted q-mt-md">
-                  {{ $t('settings.reminders.text') }}
+                  {{ $t(reminders.length ? 'settings.reminders.text' : 'settings.reminders.unused') }}
                 </p>
               </template>
               <template v-else>
