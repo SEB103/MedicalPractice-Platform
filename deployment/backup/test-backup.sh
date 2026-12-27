@@ -12,7 +12,9 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 box() { docker exec "$NAME" sh -c "$1"; }
 trap 'docker rm -f -v "$NAME" >/dev/null 2>&1 || true' EXIT
 
-docker run -d --name "$NAME" -e POSTGRES_USER=practice -e POSTGRES_DB=practice \
+# --init: PostgreSQL as process 1 would inherit what `timeout` kills below, take it for a crashed
+# server process and restart in the middle of the test.
+docker run -d --init --name "$NAME" -e POSTGRES_USER=practice -e POSTGRES_DB=practice \
     -e POSTGRES_PASSWORD=throw-away -e POSTGRES_HOST=127.0.0.1 "$IMAGE" >/dev/null
 docker cp . "$NAME:/scripts" >/dev/null
 for _ in $(seq 1 60); do
