@@ -44,6 +44,7 @@ ROLE_PERMISSIONS = {
         ("patients", "block_patient"),
         ("patients", "export_patient"),
         ("patients", "erase_patient"),
+        ("appointments", "view_statistics"),
         ("contact", "delete_contactmessage"),
         ("contact", "change_contactsettings"),
         ("accounts", "view_user"),

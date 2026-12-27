@@ -49,6 +49,7 @@ def our_admin_screens() -> list[str]:
         if type(viewset).__module__.split(".")[0] in OUR_APPS and getattr(viewset, "menu_url", None):
             urls.append(viewset.menu_url)
     urls += [reverse("appointments_calendar"), reverse("notifications_news"), reverse("login_report")]
+    urls.append(reverse("appointments_statistics"))
     urls += [reverse("wagtailsettings:edit", args=["practice", "schedulesettings"]), reverse("admin_handbook")]
     return urls
 

@@ -80,6 +80,10 @@ website content (home page, about me, first visit, FAQ, colours).
   cancelled if you wish. "Sperre aufheben" undoes it (both Praxisleitung). "Registrierung erneut
   prüfen" reopens a registration that was rejected by mistake.
 - **Neuigkeiten**: what patients did since your last visit; optional desktop notifications.
+- **Berichte → Statistik** (statistics, Praxisleitung): appointments per month and appointment type –
+  attended, no-show, cancelled, declined, not answered, booked online or entered by the practice; also
+  as a CSV file for Excel. Totals only, no names. A moved appointment counts once. Deleted appointments
+  are missing: with a deletion period in the appointment rules, save the file in time.
 
 ![Week calendar](../images/admin/admin-calendar.png)
 
