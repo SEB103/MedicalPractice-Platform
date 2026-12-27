@@ -84,6 +84,7 @@ def _patient_data(patient: Patient) -> dict:
             {"feld": _label("approved_at"), "wert": _local(patient.approved_at)},
             {"feld": _label("invited_at"), "wert": _local(patient.invited_at)},
             {"feld": _label("reminders_enabled"), "wert": "Ja" if patient.reminders_enabled else "Nein"},
+            {"feld": _label("reminders_consent_at"), "wert": _local(patient.reminders_consent_at)},
             {"feld": _label("privacy_noticed_at"), "wert": _local(patient.privacy_noticed_at)},
             {"feld": _label("privacy_notice_version"), "wert": patient.privacy_notice_version},
         ],

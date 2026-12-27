@@ -14,7 +14,7 @@ vi.mock('../src/config/api', () => ({ apiMode: true }))
 vi.mock('../src/services/api', () => ({
   authApi: {
     invitation: (token: string) => invitation(token),
-    acceptInvitation: (token: string, password: string) => acceptInvitation(token, password),
+    acceptInvitation: (...input: unknown[]) => acceptInvitation(...input),
   },
   roleFor: () => 'approved',
 }))
@@ -66,7 +66,7 @@ it('shows the invited address and signs the patient in', async () => {
   await inputs[inputs.length - 1]!.setValue('Demo-Passwort-2026!')
   await w.get('form').trigger('submit')
   await flushPromises()
-  expect(acceptInvitation).toHaveBeenCalledWith('abc', 'Demo-Passwort-2026!')
+  expect(acceptInvitation).toHaveBeenCalledWith('abc', 'Demo-Passwort-2026!', false)
   expect(router.currentRoute.value.path).toBe('/patient/overview')
 })
 

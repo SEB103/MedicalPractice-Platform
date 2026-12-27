@@ -101,10 +101,10 @@ export const authApi = {
     api<void>('auth/email/confirm/', { method: 'POST', body: { token } }),
   invitation: (token: string) =>
     api<Schemas['Invitation']>('auth/invitation/', { method: 'POST', body: { token } }),
-  acceptInvitation: (token: string, password: string) =>
+  acceptInvitation: (token: string, password: string, remindersConsent: boolean) =>
     api<MeDto>('auth/invitation/accept/', {
       method: 'POST',
-      body: { token, password, privacy_accepted: true },
+      body: { token, password, privacy_accepted: true, reminders_consent: remindersConsent },
     }),
   resendVerification: () => api<unknown>('me/verify-email/resend/', { method: 'POST' }),
 }

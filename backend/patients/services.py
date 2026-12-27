@@ -38,6 +38,23 @@ def _log(patient: Patient, action: str, by) -> None:
 
 
 @transaction.atomic
+def set_reminders(patient: Patient, enabled: bool, *, by, given_at=None) -> None:
+    """Record or withdraw the consent to reminder e-mails (Art. 6 Abs. 1 a, Art. 9 Abs. 2 a DSGVO).
+
+    The moment of the consent stays until it is withdrawn; the log says who gave or recorded it.
+    """
+    changed = enabled != (patient.reminders_consent_at is not None)
+    patient.reminders_enabled = enabled
+    if changed:
+        patient.reminders_consent_at = (given_at or timezone.now()) if enabled else None
+    patient.save(update_fields=["reminders_enabled", "reminders_consent_at"])
+    if changed:
+        by_patient = by is not None and by.pk == patient.user_id
+        given = "reminders_consent" if by_patient else "reminders_consent_staff"
+        _log(patient, given if enabled else "reminders_withdrawn", by)
+
+
+@transaction.atomic
 def register_from_website(
     *,
     email: str,
@@ -50,6 +67,7 @@ def register_from_website(
     postal_code: str = "",
     city: str = "",
     language: str = "de",
+    reminders_consent: bool = False,
 ) -> Patient | None:
     """Create a pending website patient; ``None`` (and no change) if the e-mail is taken.
 
@@ -74,6 +92,8 @@ def register_from_website(
         **privacy_notice(),
     )
     _log(patient, "register", user)
+    if reminders_consent:
+        set_reminders(patient, True, by=user)
     send_verification(user)
     return patient
 
@@ -83,6 +103,7 @@ def create_by_staff(*, by, first_name: str, last_name: str, birth_date: date, **
     unknown = set(contact) - STAFF_CREATE_FIELDS
     if unknown:
         raise ValidationError(f"Unknown fields: {sorted(unknown)}")
+    reminders = contact.pop("reminders_enabled", False)
     patient = Patient.objects.create(
         first_name=first_name,
         last_name=last_name,
@@ -95,6 +116,8 @@ def create_by_staff(*, by, first_name: str, last_name: str, birth_date: date, **
         **contact,
     )
     _log(patient, "create", by)
+    if reminders:
+        set_reminders(patient, True, by=by)
     return patient
 
 
@@ -186,6 +209,7 @@ def link_registration(registration: Patient, target: Patient, *, by, copy_fields
     """Attach a pending website registration's account to an existing patient record.
 
     The target record stays authoritative; only the explicitly chosen contact fields are copied.
+    A consent to reminders given at registration moves along with its date.
     The registration's own patient row is deleted afterwards.
     """
     copy_fields = set(copy_fields)
@@ -210,6 +234,8 @@ def link_registration(registration: Patient, target: Patient, *, by, copy_fields
     target.account_linked_at = timezone.now()
     target.save()
     _log(target, "link", by)
+    if registration.reminders_consent_at:
+        set_reminders(target, True, by=user, given_at=registration.reminders_consent_at)
     notify_patient(target, "registration_approved", source=target)
     return target
 

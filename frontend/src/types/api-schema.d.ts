@@ -597,6 +597,8 @@ export interface components {
             token: string;
             password: string;
             privacy_accepted: boolean;
+            /** @default false */
+            reminders_consent: boolean;
         };
         InvitationToken: {
             token: string;
@@ -651,7 +653,10 @@ export interface components {
             postal_code?: string;
             /** Ort */
             city?: string;
-            /** Terminerinnerungen per E-Mail */
+            /**
+             * Terminerinnerungen per E-Mail
+             * @description true is the consent to reminder e-mails, false withdraws it.
+             */
             reminders_enabled?: boolean;
             readonly status?: components["schemas"]["StatusEnum"];
             readonly account_linked?: boolean;
@@ -676,7 +681,10 @@ export interface components {
             postal_code?: string;
             /** Ort */
             city?: string;
-            /** Terminerinnerungen per E-Mail */
+            /**
+             * Terminerinnerungen per E-Mail
+             * @description true is the consent to reminder e-mails, false withdraws it.
+             */
             reminders_enabled?: boolean;
             readonly status: components["schemas"]["StatusEnum"];
             readonly account_linked: boolean;
@@ -704,6 +712,8 @@ export interface components {
             /** @default  */
             city: string;
             privacy_accepted: boolean;
+            /** @default false */
+            reminders_consent: boolean;
         };
         Reschedule: {
             /** Format: date-time */

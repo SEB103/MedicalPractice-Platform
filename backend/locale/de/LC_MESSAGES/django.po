@@ -111,6 +111,12 @@ msgstr "Terminerinnerung (Tage vorher)"
 msgid "Appointment reminders by e-mail"
 msgstr "Terminerinnerungen per E-Mail"
 
+msgid "Only tick this if the patient has expressly agreed. The date is saved as proof."
+msgstr "Nur ankreuzen, wenn die Patientin oder der Patient ausdrücklich zugestimmt hat. Das Datum wird als Nachweis gespeichert."
+
+msgid "Consent to reminders given on"
+msgstr "Einwilligung in Erinnerungen am"
+
 msgid "Appointment request"
 msgstr "Terminanfrage"
 
@@ -1434,6 +1440,15 @@ msgstr "Bereits gebuchte Termine in dieser Zeit: %(count)s (%(starts)s). Sie ble
 
 msgid "E-mail address changed by the patient"
 msgstr "E-Mail-Adresse vom Patienten geändert"
+
+msgid "Consent to reminders given by the patient"
+msgstr "Einwilligung in Erinnerungen vom Patienten erteilt"
+
+msgid "Consent to reminders recorded by the practice"
+msgstr "Einwilligung in Erinnerungen von der Praxis eingetragen"
+
+msgid "Consent to reminders withdrawn"
+msgstr "Einwilligung in Erinnerungen widerrufen"
 
 msgid "Waiting list"
 msgstr "Warteliste"

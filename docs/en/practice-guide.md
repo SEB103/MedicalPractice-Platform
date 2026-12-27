@@ -61,6 +61,10 @@ website content (home page, about me, first visit, FAQ, colours).
   a phone call) or block time.
 - **Enter or move an appointment**: choose a day and click a free time, also later today. Enter
   exceptions, such as a time outside consultation hours, directly in the field below.
+- **Appointment reminders by e-mail** only go to patients who have expressly agreed: when registering, in
+  their settings or towards the practice. In the last case tick the box in the patient record; date and
+  way are saved as proof. If somebody withdraws the consent, remove the tick. The privacy policy needs the
+  section "Terminerinnerungen" for this (part of the template, add it yourself in existing pages).
 - **Nicht erschienen** (no-show): record it at the appointment afterwards; a mistake can be undone in
   the same place. The patient gets no e-mail about it.
 - **Wiederkehrende Blockierungen** (recurring blocks, "Praxis-Einstellungen", Praxisleitung): time

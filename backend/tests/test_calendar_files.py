@@ -43,7 +43,12 @@ def contact():
 
 def approved(email="max@example.invalid"):
     patient = patients.register_from_website(
-        email=email, password=PASSWORD, first_name="Max", last_name="Mustermann", birth_date=date(1980, 5, 17)
+        email=email,
+        password=PASSWORD,
+        first_name="Max",
+        last_name="Mustermann",
+        birth_date=date(1980, 5, 17),
+        reminders_consent=True,
     )
     patient.user.email_verified_at = timezone.now()
     patient.user.save()

@@ -6,6 +6,7 @@ import { authApi, type RegistrationInput } from '../../services/api'
 import { fieldErrors } from '../../services/http'
 import { useDemoStore } from '../../stores/demo'
 import PageHeading from '../../components/PageHeading.vue'
+import ReminderConsent from '../../components/ReminderConsent.vue'
 import { t } from '../../i18n'
 const agreed = ref(false)
 const demo = useDemoStore()
@@ -24,6 +25,7 @@ const form = reactive<Omit<RegistrationInput, 'privacy_accepted'>>({
   postal_code: '',
   city: '',
   password: '',
+  reminders_consent: false,
 })
 const required = (v: string) => !!v || t('common.field.required')
 async function register() {
@@ -85,6 +87,7 @@ async function register() {
             <q-checkbox v-model="agreed" :label="$t('auth.privacy.noticed') + ' *'" />
             <router-link to="/datenschutz" class="q-ml-sm">{{ $t('auth.privacy.read') }}</router-link>
           </div>
+          <ReminderConsent v-model="form.reminders_consent" />
           <q-banner v-if="error" rounded role="alert">{{ error }}</q-banner>
           <q-btn color="primary" unelevated no-caps type="submit" class="full-width"
             :label="$t('auth.register.submit')" :loading="busy" :disable="!agreed" />

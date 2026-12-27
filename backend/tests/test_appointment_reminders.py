@@ -30,6 +30,7 @@ def patient():
         first_name="Max",
         last_name="Mustermann",
         birth_date=date(1980, 5, 17),
+        reminders_consent=True,
     )
     patient.user.email_verified_at = timezone.now()  # only confirmed addresses get reminders
     patient.user.save()
@@ -80,7 +81,6 @@ def test_only_confirmed_appointments_of_patients_who_want_them(patient, service,
         last_name="Ruhig",
         birth_date=date(1970, 2, 3),
         email="eva@example.invalid",
-        reminders_enabled=False,
     )
     book(quiet, service, at(MONDAY, 11))
     assert run(now, mailoutbox)[0].due == 0

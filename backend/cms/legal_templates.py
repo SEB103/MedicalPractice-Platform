@@ -142,10 +142,18 @@ TEMPLATES: dict[str, dict] = {
             (
                 "E-Mail-Benachrichtigungen",
                 "Wir senden E-Mails zur Bestätigung Ihrer Adresse, zur Freigabe Ihres Kontos, zu "
-                "Terminbestätigungen, Änderungen und Absagen sowie eine Erinnerung am Vortag des "
-                "Termins. Die E-Mails nennen weder Ihren Namen noch die Art des Termins; angehängte "
-                "Kalenderdateien (.ics) enthalten Datum, Uhrzeit und Praxisanschrift. Erinnerungen "
-                "können Sie in den Einstellungen des Patientenportals jederzeit abschalten.",
+                "Terminbestätigungen, Änderungen und Absagen. Die E-Mails nennen weder Ihren Namen "
+                "noch die Art des Termins; angehängte Kalenderdateien (.ics) enthalten Datum, Uhrzeit "
+                "und Praxisanschrift.",
+            ),
+            (
+                "Terminerinnerungen",
+                "Eine Erinnerung per E-Mail vor Ihrem Termin senden wir nur, wenn Sie ausdrücklich "
+                "eingewilligt haben (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO). Die "
+                "Einwilligung ist freiwillig; Termine können Sie genauso ohne sie vereinbaren. Sie "
+                "können sie jederzeit mit Wirkung für die Zukunft widerrufen: in den Einstellungen des "
+                "Patientenportals oder formlos bei der Praxis. Als Nachweis speichern wir, wann und auf "
+                "welchem Weg Sie eingewilligt haben (Art. 7 Abs. 1 DSGVO).",
             ),
             (
                 "Empfänger",
