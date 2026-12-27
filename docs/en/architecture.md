@@ -37,6 +37,7 @@ flowchart LR
 | `backend/notifications/` | E-mails to patients, calendar files (`.ics`), reminders, scheduler, live notifications for staff |
 | `backend/operations/` | Results of periodic jobs, system status, alert e-mails, readiness endpoint |
 | `backend/texts/` | Interface texts from the database, texts API, text editor, admin help and handbook |
+| `backend/waitlist/` | Waiting list: entries of patients and e-mails about free times |
 | `backend/locale/` | German translation of admin labels (`django.po`, compiled `django.mo`) |
 | `i18n/catalog/` | Interface texts: `en.json` (source), `de.json` (translation) |
 | `frontend/src/` | Pages, layouts, components, typed API services (`services/`), stores, help topics |

@@ -1,7 +1,7 @@
 """Erasure of a patient at their request (Art. 17 DSGVO), done by the Praxisleitung.
 
-Everything MedicalPractice stores about the person goes: record, website account and all
-appointments. Future appointments are cancelled first, so the patient gets the usual cancellation
+Everything MedicalPractice stores about the person goes: record, website account, waiting list and
+all appointments. Future appointments are cancelled first, so the patient gets the usual cancellation
 e-mail once the erasure is committed. Audit log entries stay; their labels never contained names
 ("Patient #12", "Termin #34"), and the final entry records only the number.
 """

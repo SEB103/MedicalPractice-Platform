@@ -137,6 +137,7 @@ def block(patient: Patient, *, by, cancel_appointments: bool = False) -> list:
 
     patient.status = Patient.Status.BLOCKED
     patient.save(update_fields=["status"])
+    patient.waitlist.all().delete()
     _set_login(patient, active=False)
     _log(patient, "block", by)
     # Afterwards, so that the e-mails name the practice's phone number instead of a login link.
@@ -269,6 +270,7 @@ def delete_own_account(user) -> None:
             cancel_for_deleted_account(appointment, by=user)
         record_kept = patient.approved_at is not None
         if record_kept:
+            patient.waitlist.all().delete()  # the entries of a deleted record go with it
             patient.user = None
             patient.save(update_fields=["user"])
             _log(patient, "account_deleted", user)

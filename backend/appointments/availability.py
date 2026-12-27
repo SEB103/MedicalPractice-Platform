@@ -142,9 +142,9 @@ def _free_starts(service: Service, day: date, data: ScheduleData) -> list[dateti
     return slots
 
 
-def availability(service: Service, date_from: date, date_to: date) -> list[dict]:
+def availability(service: Service, date_from: date, date_to: date, *, today: date | None = None) -> list[dict]:
     """Days with free slots; the period is cut to the bookable days (tomorrow … horizon)."""
-    today = timezone.localdate()
+    today = today or timezone.localdate()
     horizon = today + timedelta(days=ScheduleSettings.load().horizon_days)
     first, last = max(date_from, today + timedelta(days=1)), min(date_to, horizon)
     if first > last:

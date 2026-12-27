@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { apiMode } from '../../config/api'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
@@ -18,6 +18,7 @@ import { practiceContact } from '../../services/practice-config'
 import { useClock } from '../../composables/useClock'
 import PageHeading from '../../components/PageHeading.vue'
 import StatusChip from '../../components/StatusChip.vue'
+import WaitlistForm from '../../components/WaitlistForm.vue'
 import { ApiError } from '../../services/http'
 import { t } from '../../i18n'
 const demo = useDemoStore()
@@ -188,6 +189,13 @@ watch(
     demo.bookingDraft = null
   },
 )
+const dayHeading = ref<HTMLElement | null>(null)
+/** A day chosen at the end of the page: show its times. */
+async function showDay(value: string) {
+  day.value = value
+  await nextTick()
+  dayHeading.value?.scrollIntoView({ block: 'center' })
+}
 const nearestDates = computed(() =>
   Object.keys(available.value)
     .filter((d) => available.value[d]!.length > 0)
@@ -353,7 +361,7 @@ async function submit() {
                 </p>
               </div>
               <div class="col-12 col-md">
-                <h2 class="text-h6">{{ day ? formatDate(day) : $t('booking.step2.choose_day') }}</h2>
+                <h2 ref="dayHeading" class="text-h6">{{ day ? formatDate(day) : $t('booking.step2.choose_day') }}</h2>
                 <div v-if="slots.length" class="slot-grid">
                   <q-btn
                     v-for="slot in slots"
@@ -385,6 +393,17 @@ async function submit() {
                 </div>
               </div>
             </div>
+            <WaitlistForm
+              v-if="apiMode && demo.state.role === 'approved' && !replaceId"
+              :key="selectedServiceId"
+              class="q-mt-xl"
+              :service-id="selectedServiceId"
+              :available="available"
+              :today="today"
+              :horizon-days="demo.schedule?.horizon_days ?? 90"
+              :email-verified="demo.me?.email_verified ?? false"
+              @choose="showDay"
+            />
             <q-stepper-navigation class="q-gutter-sm">
               <q-btn
                 color="primary"

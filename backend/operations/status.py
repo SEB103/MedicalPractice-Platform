@@ -33,10 +33,12 @@ BACKUP_TEXTS = {
 }
 JOB_LABELS = {
     "reminders": _("Appointment reminders"),
+    "waitlist": _("E-mails to the waiting list"),
     "stale-registrations": _("Deleting old registrations"),
     "login-attempts": _("Deleting old login attempts"),
     "expired-cache": _("Deleting expired request counters"),
     "old-appointments": _("Deleting past appointments"),
+    "old-waitlist": _("Deleting old waiting list entries"),
     "system-check": _("System check"),
 }
 

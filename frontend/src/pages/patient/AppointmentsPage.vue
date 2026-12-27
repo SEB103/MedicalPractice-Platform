@@ -4,6 +4,8 @@ import type { QTableColumn } from 'quasar'
 import PageHeading from '../../components/PageHeading.vue'
 import StatusChip from '../../components/StatusChip.vue'
 import LoadState from '../../components/LoadState.vue'
+import WaitlistCard from '../../components/WaitlistCard.vue'
+import { apiMode } from '../../config/api'
 import { useClock } from '../../composables/useClock'
 import { useAppointments } from '../../composables/useAppointments'
 import { isUpcoming, formatDate } from '../../services/appointments'
@@ -120,6 +122,7 @@ const columns = computed<QTableColumn[]>(() => [
           </template>
         </q-table>
       </LoadState>
+      <WaitlistCard v-if="apiMode" class="q-mt-xl" />
     </div>
   </q-page>
 </template>

@@ -37,6 +37,7 @@ urlpatterns = [
     ),
     path("api/v1/", include("accounts.urls")),
     path("api/v1/", include("appointments.urls")),
+    path("api/v1/", include("waitlist.urls")),
     path("api/v1/", include("cms.urls")),
     path("api/v1/", include("texts.urls")),
     path("cms-app/", include("notifications.urls")),

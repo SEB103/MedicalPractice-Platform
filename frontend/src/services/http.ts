@@ -31,7 +31,7 @@ function csrfToken(): string {
 
 export async function api<T>(
   path: string,
-  options: { method?: 'GET' | 'POST' | 'PATCH'; body?: unknown; query?: Record<string, string> } = {},
+  options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; query?: Record<string, string> } = {},
 ): Promise<T> {
   const method = options.method ?? 'GET'
   if (method !== 'GET' && !csrfToken()) await fetch(BASE + 'auth/csrf/', { credentials: 'same-origin' })

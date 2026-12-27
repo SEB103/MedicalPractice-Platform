@@ -35,6 +35,11 @@ Passwort wählen, und das Konto ist sofort bereit.
 3. Die Anfrage ist noch kein Termin. Die Praxis bestätigt oder lehnt sie ab, und Sie erhalten eine
    E-Mail; eine Bestätigung kommt mit einer Kalenderdatei.
 
+**Keine passende Zeit?** Unter den Uhrzeiten können Sie sich für einen Zeitraum auf die Warteliste
+setzen (höchstens drei Einträge). Wird etwas frei, erhalten Sie eine E-Mail, tagsüber zwischen 8 und
+20 Uhr. Die Zeit ist nicht reserviert: Wer zuerst anfragt, erhält sie. Passt sie nicht, wählen Sie unter
+„Meine Termine“ „Weiter warten“; dort entfernen Sie den Eintrag auch wieder.
+
 ## Ihre Termine
 
 ![Übersicht im Patientenbereich](../images/de/dashboard.png)

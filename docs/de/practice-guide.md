@@ -63,6 +63,10 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
   Termine eintragen. Bereits gebuchte Termine bleiben bestehen; beim Speichern sehen Sie, welche es
   betrifft. Das gilt ebenso für Feiertage. Ist die Praxis an einem Feiertag geöffnet, tragen Sie
   abweichende Sprechzeiten ein.
+- **Warteliste**: Patienten tragen sich auf der Website selbst ein. Wird eine Zeit frei, schreibt das
+  System so viele Wartende an, wie dort Platz haben, die ältesten Einträge zuerst; nach vier Stunden sind
+  die nächsten an der Reihe. Die Anfrage bestätigen Sie wie jede andere. Wer wartet, steht in der
+  Patientenakte.
 - **Patienten → neue Registrierungen**: neue Patienten prüfen und freigeben oder das Konto mit einer
   vorhandenen Patientenakte verbinden.
 - **Patient sperren**: beendet Anmeldung und Online-Buchung; auf Wunsch werden zukünftige Termine

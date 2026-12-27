@@ -14,6 +14,7 @@ export type ServiceDto = Schemas['Service']
 export type ScheduleDto = Schemas['Schedule']
 type AvailabilityDto = Schemas['Availability']
 type AppointmentDto = Schemas['Appointment']
+export type WaitlistEntryDto = Schemas['WaitlistEntry']
 export type RegistrationInput = Schemas['Register']
 /** date (YYYY-MM-DD) → list of { time (HH:mm Berlin), start (ISO with offset) } */
 export type AvailabilityMap = Record<string, { time: string; start: string }[]>
@@ -134,6 +135,17 @@ export const appointmentsApi = {
   calendarUrl: (id: string) => `/api/v1/appointments/${id}/calendar/`,
   cancel: async (id: string) =>
     toAppointment(await api<AppointmentDto>(`appointments/${id}/cancel/`, { method: 'POST' })),
+}
+
+export const waitlistApi = {
+  list: () => api<WaitlistEntryDto[]>('waitlist/'),
+  join: (serviceId: string, from: string, to: string) =>
+    api<WaitlistEntryDto>('waitlist/', {
+      method: 'POST',
+      body: { service: Number(serviceId), date_from: from, date_to: to },
+    }),
+  waitFurther: (id: number) => api<WaitlistEntryDto>(`waitlist/${id}/wait/`, { method: 'POST' }),
+  leave: (id: number) => api<void>(`waitlist/${id}/`, { method: 'DELETE' }),
 }
 
 export interface ContentSectionDto {

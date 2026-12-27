@@ -45,6 +45,14 @@
         </table>
     {% else %}<p>Keine Termine.</p>{% endif %}
 
+    <h2>Warteliste</h2>
+    {% if data.warteliste %}
+        <table>
+            <thead><tr><th scope="col">Terminart</th><th scope="col">Zeitraum</th><th scope="col">Eingetragen am</th><th scope="col">Benachrichtigt am</th></tr></thead>
+            <tbody>{% for w in data.warteliste %}<tr><td>{{ w.terminart }}</td><td>{{ w.zeitraum }}</td><td>{{ w.eingetragen_am }}</td><td>{{ w.benachrichtigt_am|default:"—" }}</td></tr>{% endfor %}</tbody>
+        </table>
+    {% else %}<p>Keine Einträge.</p>{% endif %}
+
     <h2>Verlauf</h2>
     {% if data.verlauf %}
         <table>{% for e in data.verlauf %}<tr><td>{{ e.zeitpunkt }}</td><td>{{ e.vorgang }}</td></tr>{% endfor %}</table>
