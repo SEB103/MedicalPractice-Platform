@@ -1,0 +1,46 @@
+{% extends "wagtailadmin/base.html" %}
+{% load i18n %}
+{% block titletag %}{% translate "Call list" %}{% endblock %}
+
+{% block content %}
+    {% include "wagtailadmin/shared/header.html" with title=_("Call list") icon="mobile-alt" %}
+    <div class="nice-padding">
+        <p>{% translate "Patients who have to hear something from the practice and get no e-mail about it. On the phone of the practice, the buttons open a call or a prepared SMS." %}</p>
+        {% if not reminders_on %}<p class="help">{% translate "Reminders by phone or SMS are switched off (Settings → Messages and reminders)." %}</p>{% endif %}
+
+        {% if calls %}
+            <ul class="call-list">
+                {% for call in calls %}
+                    <li>
+                        <div class="call-list__who">
+                            <strong><a href="{% url 'patients:inspect' call.patient.pk %}">{{ call.patient.last_name }}, {{ call.patient.first_name }}</a></strong>
+                            <div>{{ call.label }}{% if call.start %} · {{ call.start|date:"D d.m.Y, H:i" }}{% endif %}</div>
+                            {% if call.sms_url %}<details><summary>{% translate "Text of the SMS" %}</summary>{{ call.sms_text }}</details>{% endif %}
+                        </div>
+                        <div class="call-list__actions">
+                            {% if call.tel_url %}
+                                <a class="button button-small" href="{{ call.tel_url }}">{% blocktranslate with phone=call.patient.phone %}Call {{ phone }}{% endblocktranslate %}</a>
+                                {% if call.sms_url %}<a class="button button-small button-secondary" href="{{ call.sms_url }}">SMS</a>{% endif %}
+                            {% else %}{% translate "No phone number" %}{% endif %}
+                            <form method="post" action="{% url 'notifications_call_action' call.key 'done' %}">{% csrf_token %}<button type="submit" class="button button-small button-secondary">{% translate "Done" %}</button></form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{% translate "Nobody to call." %}</p>
+        {% endif %}
+
+        {% if done %}
+            <h2>{% translate "Done today" %}</h2>
+            <ul class="call-list">
+                {% for call in done %}
+                    <li>
+                        <div class="call-list__who">{{ call.patient.last_name }}, {{ call.patient.first_name }} · {{ call.label }} · {{ call.done_at|date:"H:i" }}</div>
+                        <form method="post" action="{% url 'notifications_call_action' call.key 'reopen' %}">{% csrf_token %}<button type="submit" class="button button-small button-secondary">{% translate "Open again" %}</button></form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endblock %}

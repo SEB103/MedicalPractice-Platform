@@ -11,7 +11,8 @@ from rest_framework.views import APIView
 
 from config.language import site_language, supported
 from contact.models import ContactSettings
-from practice.models import Service
+from notifications.models import MessageSettings
+from practice.models import ScheduleSettings, Service
 
 from .localization import filled, page_language, pick
 from .models import Appearance, FaqItem, FirstVisit, LegalPage, PracticeContact, SiteContent
@@ -58,6 +59,12 @@ def first_visit_dto(first_visit: FirstVisit) -> dict:
         if document is not None
         else None,
     }
+
+
+def reminders_dto() -> dict:
+    """Which reminders the practice uses: the website asks for consent to these only."""
+    message_settings, used = MessageSettings.load(), ScheduleSettings.load().reminder_days_before > 0
+    return {"email": used and message_settings.reminder_emails, "phone": used and message_settings.reminder_calls}
 
 
 def sections(stream) -> list[dict]:
@@ -128,6 +135,7 @@ class ContentView(APIView):
                 "telephone_hours": pick(contact, "telephone_hours"),
                 "form_enabled": ContactSettings.load(request_or_site=request).enabled,
             },
+            "reminders": reminders_dto(),
             "appearance": {
                 "palette": appearance.palette,
                 "custom_primary": appearance.custom_primary,

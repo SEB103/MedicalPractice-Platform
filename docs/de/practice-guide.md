@@ -50,6 +50,18 @@ tragen Sie ihn selbst ein. Danach unter „Einstellungen → Kontaktformular“ 
 Prüfen Sie außerdem die Terminregeln (Raster, Pause, wie weit im Voraus, Erinnerungen) und die
 Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
 
+**E-Mails und Erinnerungen** („Einstellungen → Nachrichten und Erinnerungen“, Praxisleitung):
+
+- **Postfach**: Die Website schreibt aus dem Postfach des Servers oder aus Ihrem eigenen (Google Workspace,
+  Microsoft 365 oder ein anderer Anbieter). Absenderadresse und Passwort eintragen, dann „Speichern und
+  Test-E-Mail senden“. Google verlangt ein App-Passwort; Microsoft schafft die Anmeldung mit Passwort
+  schrittweise ab. Mit dem Anbieter brauchen Sie einen Vertrag zur Auftragsverarbeitung, ein privates
+  Postfach reicht nicht.
+- **Was verschickt wird**: E-Mails zu Entscheidungen, zur Warteliste und Erinnerungen lassen sich einzeln
+  ausschalten. Wer dann keine E-Mail bekommt, steht in der Anrufliste. E-Mails zum Konto selbst (Adresse
+  bestätigen, neues Passwort) bleiben immer an.
+- **Erinnerungen per Telefon oder SMS** sind anfangs aus.
+
 **Suchmaschinen**: Unter dem Treffer steht je Seite eine kurze Beschreibung. Ändern können Sie sie unter
 „Einstellungen → Texte der Website“ (Bereich `seo`), am besten in höchstens 160 Zeichen.
 
@@ -63,7 +75,12 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
   (zum Beispiel nach einem Anruf) oder Zeit zu blockieren.
 - **Termin eintragen oder verschieben**: Tag wählen und auf eine freie Zeit klicken, auch noch für
   heute. Ausnahmen, etwa außerhalb der Sprechzeit, tragen Sie direkt im Feld darunter ein.
-- **Terminerinnerungen per E-Mail** gehen nur an Patienten, die ausdrücklich zugestimmt haben: bei der
+- **Anrufliste**: Patienten, die etwas erfahren müssen und keine E-Mail bekommen, weil sie ausgeschaltet
+  ist, nicht verschickt werden konnte oder keine bestätigte Adresse vorliegt. Mit eingeschalteten
+  Erinnerungen per Telefon oder SMS stehen dort am letzten Arbeitstag davor auch die Patienten, die daran
+  erinnert werden möchten. Am besten auf dem Diensttelefon öffnen: „Anrufen“ wählt, „SMS“ öffnet eine
+  fertige Nachricht ohne Namen und Terminart, die Sie selbst absenden. Danach „Erledigt“.
+- **Terminerinnerungen** gehen nur an Patienten, die ausdrücklich zugestimmt haben: bei der
   Registrierung, in ihren Einstellungen oder gegenüber der Praxis. Im letzten Fall kreuzen Sie das Feld in
   der Patientenakte an; Datum und Weg werden als Nachweis gespeichert. Widerruft jemand, entfernen Sie den
   Haken. In der Datenschutzerklärung braucht es dazu den Abschnitt „Terminerinnerungen“ (in der Vorlage

@@ -48,6 +48,7 @@ class Appointment(models.Model):
     booked_online = models.BooleanField(_("Booked on the website"), default=False)
     moved = models.BooleanField(_("Moved to another time"), default=False)
     reminder_sent_at = models.DateTimeField(_("Reminder sent on"), null=True, blank=True)
+    reminder_called_at = models.DateTimeField(_("Reminded by phone or SMS on"), null=True, blank=True)
     created_at = models.DateTimeField(_("Created on"), auto_now_add=True)
     updated_at = models.DateTimeField(_("Changed on"), auto_now=True)
 

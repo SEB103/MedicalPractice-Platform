@@ -36,6 +36,7 @@ JOBS: list[Job] = [
     Job("old-appointments", "purge_old_appointments", daily_at=time(3, 20)),
     Job("old-waitlist", "purge_waitlist", daily_at=time(3, 25)),
     Job("old-messages", "purge_contact_messages", daily_at=time(3, 30)),
+    Job("old-calls", "purge_calls", daily_at=time(3, 35)),
     # Last, so that it sees the results of the jobs above.
     Job("system-check", "check_system", every=timedelta(hours=1)),
 ]

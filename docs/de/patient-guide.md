@@ -26,8 +26,8 @@ einen Rückruf; Medikamente, Beschwerden und Befunde gehören nicht in das Formu
 3. Die Praxis prüft die Registrierung. Sie erhalten eine E-Mail, sobald sie freigegeben ist; bis
    dahin können Sie sich anmelden und freie Zeiten ansehen.
 
-Erinnerungen per E-Mail vor Ihren Terminen bekommen Sie nur, wenn Sie das freiwillige Kästchen ankreuzen
-oder sie später in den Einstellungen einschalten.
+Erinnerungen vor Ihren Terminen bekommen Sie nur, wenn Sie das freiwillige Kästchen ankreuzen (E-Mail oder
+Telefon/SMS, je nachdem, was die Praxis anbietet) oder sie später in den Einstellungen einschalten.
 
 Hat die Praxis Sie selbst angelegt, kann sie eine Einladung per E-Mail schicken: Link öffnen,
 Passwort wählen, und das Konto ist sofort bereit.
@@ -65,7 +65,7 @@ setzen (höchstens drei Einträge). Wird etwas frei, erhalten Sie eine E-Mail, t
 
 - **Profil**: Telefonnummer und Adresse ändern. Name und Geburtsdatum ändert die Praxis.
 - **Einstellungen**: Sprache (auch für E-Mails und Kalenderdateien), Anzeige und
-  Erinnerungs-E-Mails (freiwillig; Ausschalten widerruft Ihre Einwilligung).
+  Terminerinnerungen (freiwillig; Ausschalten widerruft Ihre Einwilligung).
 - **E-Mail-Adresse ändern** („Einstellungen → Konto“): neue Adresse und Passwort eingeben, dann den
   Link öffnen, den wir an die neue Adresse senden (24 Stunden gültig). Bis dahin gilt die bisherige
   Adresse; danach melden Sie sich mit der neuen an. Die bisherige Adresse erhält einen Hinweis.

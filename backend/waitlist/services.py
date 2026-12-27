@@ -13,6 +13,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from appointments.availability import availability
+from notifications import calls
+from notifications.models import MessageSettings
 from notifications.reminders import QUIET_BEFORE, QUIET_FROM
 from notifications.services import log_failure, recipient, send_now
 from patients.models import Patient
@@ -141,7 +143,10 @@ def _notify(candidate: WaitlistEntry, start: datetime, now: datetime, run: Waitl
                 return
             entry.notified_at = now
             entry.save(update_fields=["notified_at"])
-            send_now(candidate.patient, "waitlist_slot", start=start)
+            if MessageSettings.load().waitlist_emails:
+                send_now(candidate.patient, "waitlist_slot", start=start)
+            else:
+                calls.add(candidate.patient, "waitlist_slot", start=start)
     except Exception as error:
         run.failed += 1
         log_failure("waitlist_slot", candidate, error)

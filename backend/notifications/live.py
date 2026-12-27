@@ -14,6 +14,7 @@ from wagtail.models import ModelLogEntry
 from appointments.models import Appointment
 from contact.models import ContactMessage
 from contact.services import open_messages
+from notifications import calls
 from patients.models import Patient
 
 from .models import NewsSeen
@@ -64,6 +65,7 @@ def counts(user) -> dict:
         "requests": open_requests(),
         "registrations": pending_registrations(),
         "messages": open_messages(),
+        "calls": calls.open_count(),
         "unseen": unseen_count(user),
         "latest_event": latest.pk if latest else None,
         "latest_kind": str(EVENT_KINDS[latest.action]) if latest else None,

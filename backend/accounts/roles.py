@@ -14,6 +14,7 @@ COMMON_PERMISSIONS = [
     ("appointments", "change_appointment"),
     ("contact", "view_contactmessage"),
     ("contact", "handle_contactmessage"),
+    ("notifications", "handle_calltask"),
 ]
 
 PRACTICE_SETTINGS_PERMISSIONS = [
@@ -47,6 +48,7 @@ ROLE_PERMISSIONS = {
         ("appointments", "view_statistics"),
         ("contact", "delete_contactmessage"),
         ("contact", "change_contactsettings"),
+        ("notifications", "change_messagesettings"),
         ("accounts", "view_user"),
         ("accounts", "add_user"),
         ("accounts", "change_user"),

@@ -22,6 +22,7 @@ from patients.models import Patient
 from texts.catalog import t
 
 from . import ics
+from .models import MessageSettings
 
 logger = logging.getLogger(__name__)
 
@@ -47,14 +48,24 @@ def notify_patient(patient: Patient | None, kind: str, *, source: models.Model, 
     """Send an e-mail once the decision is saved; a mail failure never undoes the decision.
 
     ``source`` is the changed record: on failure it gets ``email_failed = True`` for the admin.
+    Whoever gets no e-mail about a decision appears in the call list (``notifications.calls``).
     """
     if patient is None:
         return
-    if not recipient(patient):
+    switched_off = not MessageSettings.load().decision_emails
+    if switched_off or not recipient(patient):
+        source.email_switched_off = switched_off
         # An unconfirmed account address gets nothing: staff should phone the patient instead.
-        source.email_unconfirmed = bool(patient.user)
+        source.email_unconfirmed = bool(patient.user) and not switched_off
+        _add_call(patient, kind, context)
         return
     transaction.on_commit(lambda: _send_safely(patient, kind, source, context))
+
+
+def _add_call(patient: Patient, kind: str, context: dict) -> None:
+    from . import calls
+
+    calls.add(patient, kind, appointment=context.get("appointment"), start=context.get("start"))
 
 
 def recipient(patient: Patient) -> str:
@@ -110,6 +121,7 @@ def _send_safely(patient: Patient, kind: str, source: models.Model, context: dic
     except Exception as error:
         source.email_failed = True
         log_failure(kind, source, error)
+        _add_call(patient, kind, context)
 
 
 def warn_if_email_failed(request, source: models.Model) -> None:
@@ -117,6 +129,11 @@ def warn_if_email_failed(request, source: models.Model) -> None:
         messages.warning(
             request,
             _("The change is saved, but the e-mail could not be sent. Please inform the patient by phone."),
+        )
+    elif getattr(source, "email_switched_off", False):
+        messages.info(
+            request,
+            _("The change is saved. E-mails about decisions are switched off: please inform the patient by phone."),
         )
     elif getattr(source, "email_unconfirmed", False):
         messages.warning(

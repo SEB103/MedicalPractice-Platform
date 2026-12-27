@@ -103,7 +103,14 @@ def patient_for_token(token: str) -> Patient:
 
 
 @transaction.atomic
-def accept_invitation(token: str, password: str, language: str = "de", *, reminders_consent: bool = False):
+def accept_invitation(
+    token: str,
+    password: str,
+    language: str = "de",
+    *,
+    reminders_consent: bool = False,
+    phone_reminders_consent: bool = False,
+):
     """Create the login account for the invited patient; raises ``InvitationError`` or Django's
     ``ValidationError`` (password rules)."""
     patient = _matching_patient(token, Patient.objects.select_for_update())
@@ -124,4 +131,6 @@ def accept_invitation(token: str, password: str, language: str = "de", *, remind
     _log(patient, "invitation_accepted", user)
     if reminders_consent:  # an empty box does not withdraw a consent the practice has recorded
         set_reminders(patient, True, by=user)
+    if phone_reminders_consent:
+        set_reminders(patient, True, by=user, channel="phone")
     return user
