@@ -11,21 +11,21 @@ async function expectLegalLinks(page: Page) {
 }
 
 test('Rechtliche Links auf Website, Registrierung und im Patientenportal', async ({ page }) => {
-  for (const path of ['/#/', '/#/registrieren', '/#/rechtliches']) {
+  for (const path of ['/', '/registrieren', '/rechtliches']) {
     await page.goto(path)
     await expectLegalLinks(page)
   }
-  await page.goto('/#/rechtliches')
+  await page.goto('/rechtliches')
   await expect(page.getByRole('link', { name: /Cookies/ }).first()).toBeVisible()
   await expect(page.getByRole('link', { name: /Lizenzen/ }).first()).toBeVisible()
   await login(page, JANA)
-  await page.goto('/#/patient/appointments')
+  await page.goto('/patient/appointments')
   await expectLegalLinks(page)
 })
 
 test('Termine werden nicht im Browser gespeichert', async ({ page }) => {
   await login(page, JANA)
-  await page.goto('/#/patient/appointments')
+  await page.goto('/patient/appointments')
   await expect(page.getByText('Termin bestätigt').first()).toBeVisible()
   const stored = await page.evaluate(() => localStorage.getItem('medicalpractice-quasar-v1'))
   const appointments = stored ? ((JSON.parse(stored) as { appointments?: unknown[] }).appointments ?? []) : []
@@ -33,7 +33,7 @@ test('Termine werden nicht im Browser gespeichert', async ({ page }) => {
 })
 
 test('Anamnesebogen: Hinweis beim ersten Besuch und PDF zum Herunterladen', async ({ page }) => {
-  await page.goto('/#/patienteninformationen')
+  await page.goto('/patienteninformationen')
   const download = page.getByRole('link', { name: /herunterladen/ })
   await expect(page.getByRole('button', { name: /drucken/ })).toBeVisible()
   const href = await download.getAttribute('href')
@@ -43,6 +43,6 @@ test('Anamnesebogen: Hinweis beim ersten Besuch und PDF zum Herunterladen', asyn
   expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-')
 
   await login(page, JANA)
-  await page.goto('/#/patient/overview')
+  await page.goto('/patient/overview')
   await expect(page.getByRole('link', { name: /herunterladen/ })).toBeVisible()
 })

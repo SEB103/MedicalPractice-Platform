@@ -129,5 +129,5 @@ def test_confirmation_mail_repeats_hint_only_for_new_patients(service, mailoutbo
         booking.book_by_staff(known, service, start + timedelta(hours=2), by=None)
     new_mail = next(m for m in mailoutbox if m.to == ["tom@example.invalid"] and "bestätigt" in m.subject)
     known_mail = next(m for m in mailoutbox if m.to == ["erika@example.invalid"])
-    assert "Ihr erster Besuch bei uns" in new_mail.body and "#/patienteninformationen" in new_mail.body
+    assert "Ihr erster Besuch bei uns" in new_mail.body and "/patienteninformationen" in new_mail.body
     assert "Ihr erster Besuch" not in known_mail.body

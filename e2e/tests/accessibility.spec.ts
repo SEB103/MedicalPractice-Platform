@@ -19,10 +19,10 @@ async function seriousFindings(page: Page, include?: string) {
 }
 
 for (const [name, path] of [
-  ['Startseite', '/#/'],
-  ['Registrierung', '/#/registrieren'],
-  ['Kontakt mit Formular', '/#/kontakt'],
-  ['Patienteninformationen', '/#/patienteninformationen'],
+  ['Startseite', '/'],
+  ['Registrierung', '/registrieren'],
+  ['Kontakt mit Formular', '/kontakt'],
+  ['Patienteninformationen', '/patienteninformationen'],
 ] as const) {
   test(`Barrierefreiheit: ${name}`, async ({ page }) => {
     await page.goto(path)
@@ -33,7 +33,7 @@ for (const [name, path] of [
 
 test('Barrierefreiheit: Terminbuchung', async ({ page }) => {
   await login(page, BEN)
-  await page.goto('/#/patient/calendar')
+  await page.goto('/patient/calendar')
   await page.getByRole('button', { name: 'Datum auswählen' }).click()
   await expect(page.getByLabel('Nächste freie Tage')).toBeVisible()
   expect(await seriousFindings(page)).toEqual([])

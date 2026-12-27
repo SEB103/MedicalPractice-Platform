@@ -34,7 +34,7 @@
 	@not_public expression `"{$SITE_PUBLIC:0}" != "1"`
 	header @not_public X-Robots-Tag "noindex, nofollow"
 
-	@django path /api/* /cms /cms/* /cms-app/* /documents/* /django-admin/*
+	@django path /api/* /cms /cms/* /cms-app/* /documents/* /django-admin/* /robots.txt /sitemap.xml
 	handle @django {
 		# Never in a search engine: administration, API and documents.
 		header X-Robots-Tag "noindex, nofollow"
@@ -60,6 +60,7 @@
 	handle {
 		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
 		root * /srv/site
+		# Every page of the website (/kontakt, /patient/overview) is index.html; its router shows the page.
 		try_files {path} /index.html
 		file_server
 	}

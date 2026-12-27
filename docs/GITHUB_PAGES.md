@@ -8,7 +8,7 @@ When GitHub Pages has been enabled and a deployment has completed successfully:
 
 https://seb103.github.io/MedicalPractice-Platform/
 
-The frontend uses Vue Router hash mode so routes such as `/#/termine` can work on static hosting. The deployment build sets `MEDICALPRACTICE_BASE_PATH=/MedicalPractice-Platform/` to load JavaScript, CSS, and public SVG images under the project subpath. Local builds still use `/` by default.
+Every page has its own address, for example `/MedicalPractice-Platform/termine`. GitHub Pages knows only files, so the workflow copies `index.html` to `404.html`: Pages answers an unknown path with it (status 404) and the website shows the right page. Older links with `/#/` are sent on to the new address. The deployment build sets `MEDICALPRACTICE_BASE_PATH=/MedicalPractice-Platform/` to load JavaScript, CSS, and public SVG images under the project subpath. Local builds still use `/` by default.
 
 ## One-time setup (repository owner)
 

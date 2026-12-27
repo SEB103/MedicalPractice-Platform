@@ -23,7 +23,7 @@ from practice.models import Service, WeeklyWindow
 pytestmark = pytest.mark.django_db
 PASSWORD = "Demo-Passwort-2026!"
 ADDRESS = "erika@example.invalid"
-LINK = re.compile(r"#/einladung\?token=(\S+)")
+LINK = re.compile(r"/einladung\?token=(\S+)")
 
 
 @pytest.fixture(autouse=True)

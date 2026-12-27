@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 
 test('Website ist deutsch und wechselt auf Englisch', async ({ page }) => {
   const texts = page.waitForResponse((r) => r.url().includes('/api/v1/texts/?lang=de') && r.ok())
-  await page.goto('/#/')
+  await page.goto('/')
   await texts
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
   await expect(page.getByRole('link', { name: 'Termin vereinbaren' })).toBeVisible()
@@ -13,7 +13,7 @@ test('Website ist deutsch und wechselt auf Englisch', async ({ page }) => {
   await english
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('link', { name: 'Book an appointment' })).toBeVisible()
-  await expect(page).toHaveTitle(/^Home · /)
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /services, consultation hours/)
 
   await page.reload()
   await expect(page.getByRole('link', { name: 'Book an appointment' })).toBeVisible()

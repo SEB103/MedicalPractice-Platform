@@ -16,8 +16,10 @@ flowchart LR
     K[Backup] --> P
 ```
 
-- **Website** (`frontend/`): Vue 3, Quasar, TypeScript. A single-page application with hash
-  routing (`/#/termine`). It talks to Django only through the versioned REST API `/api/v1/`.
+- **Website** (`frontend/`): Vue 3, Quasar, TypeScript. A single-page application with
+  one address per page (`/termine`); Caddy always answers with `index.html`, and the website sends older
+  links with `/#/` on. Pages with a description (`descriptionKey` in `routes.ts`) may appear in search
+  engines, all others carry `noindex`. It talks to Django only through the versioned REST API `/api/v1/`.
 - **Backend** (`backend/`): Django owns all rules, permissions, appointments and data. Django REST
   Framework serves the API; Wagtail is the practice administration at `/cms/`.
 - **Database**: PostgreSQL 16. Times are stored in UTC and shown in Europe/Berlin.

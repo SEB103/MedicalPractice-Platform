@@ -121,7 +121,7 @@ def test_block_page_asks_and_cancels_future_appointments_when_chosen(
     assert approved.status == "blocked"
     assert statuses(appointments) == ["cancelled", "cancelled", "confirmed"]
     assert len(mail.outbox) == 2
-    assert all("/#/" not in message.body for message in mail.outbox)  # a blocked patient cannot sign in
+    assert all("http" not in message.body for message in mail.outbox)  # a blocked patient cannot sign in
 
 
 def test_block_keeps_appointments_without_the_tick(client, doctor, approved, appointments):

@@ -38,6 +38,8 @@ The practice then works through "Einrichtung der Praxis" on the admin home page 
 1. Every point of "Einrichtung der Praxis" is done and `PRACTICE_NAME` holds the real name.
 2. `sh deployment/go-live.sh` checks this and ends with "READY".
 3. Set `SITE_PUBLIC=1` and restart: only now may search engines index the website.
+   `robots.txt` then names `https://<domain>/sitemap.xml` with all public pages; until then it keeps
+   search engines out. A new website often takes days to weeks to appear in the results.
 
 If a legal text becomes incomplete later, the website keeps running; the Praxisleitung sees a red
 warning on the administration home page.

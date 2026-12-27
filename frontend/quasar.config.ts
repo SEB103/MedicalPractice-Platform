@@ -21,7 +21,7 @@ export default defineConfig(() => ({
   // index.html: demo description and noindex only in the static demo.
   htmlVariables: { demo: process.env.MEDICALPRACTICE_API !== 'http' },
   build: {
-    vueRouterMode: 'hash',
+    vueRouterMode: 'history',
     // GitHub Pages serves this project under /MedicalPractice-Platform/, not the domain root.
     // Keep the usual root path for local development and other deployments.
     publicPath: process.env.MEDICALPRACTICE_BASE_PATH || '/',
@@ -38,7 +38,7 @@ export default defineConfig(() => ({
     open: process.env.MEDICALPRACTICE_OPEN === '1',
     // Same-origin API in development: session cookie + CSRF work without CORS.
     proxy: Object.fromEntries(
-      ['/api', '/media', '/documents'].map((path) => [
+      ['/api', '/media', '/documents', '/robots.txt', '/sitemap.xml'].map((path) => [
         path,
         { target: process.env.MEDICALPRACTICE_API_TARGET || 'http://127.0.0.1:8000' },
       ]),

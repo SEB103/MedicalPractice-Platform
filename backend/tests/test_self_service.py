@@ -24,7 +24,7 @@ from practice.models import Service, WeeklyWindow
 pytestmark = pytest.mark.django_db
 PASSWORD = "Demo-Passwort-2026!"
 NEW_PASSWORD = "Neues-Demo-Passwort-2027!"
-LINK = re.compile(r"#/email-bestaetigen\?uid=(?P<uid>[^&\s]+)&token=(?P<token>\S+)")
+LINK = re.compile(r"/email-bestaetigen\?uid=(?P<uid>[^&\s]+)&token=(?P<token>\S+)")
 
 
 @pytest.fixture(autouse=True)

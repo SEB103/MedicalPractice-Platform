@@ -4,7 +4,7 @@
 
 So nutzen Patienten die Website. Sie ist standardmäßig deutsch; „DE | EN“ in der Kopfzeile wechselt
 auf Englisch. Jede Seite hat eine Hilfe: **F1** oder der **?**-Knopf in der Kopfzeile; alle Themen
-stehen auf der Seite „Hilfe“ (`/#/hilfe`).
+stehen auf der Seite „Hilfe“ (`/hilfe`).
 
 ## Informationen finden
 

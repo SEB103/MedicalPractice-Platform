@@ -4,7 +4,7 @@
 
 How patients use the website. The website is German by default; "DE | EN" in the header switches to
 English. Every page has help: press **F1** or the **?** button in the header; all topics are on the
-page "Hilfe" (`/#/hilfe`).
+page "Hilfe" (`/hilfe`).
 
 ## Finding information
 

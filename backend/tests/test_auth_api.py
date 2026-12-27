@@ -123,7 +123,7 @@ def test_password_reset_sends_mail_only_for_known_email():
     assert known.status_code == unknown.status_code == 202
     assert known.json() == unknown.json()
     assert len(mail.outbox) == 1
-    assert "#/passwort-neu?uid=" in mail.outbox[0].body
+    assert "/passwort-neu?uid=" in mail.outbox[0].body
 
 
 @pytest.mark.django_db
