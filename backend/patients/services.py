@@ -221,7 +221,8 @@ def link_registration(registration: Patient, target: Patient, *, by, copy_fields
     """Attach a pending website registration's account to an existing patient record.
 
     The target record stays authoritative; only the explicitly chosen contact fields are copied.
-    A consent to reminders given at registration moves along with its date.
+    A consent to reminders given at registration moves along with its date, and so does the proof of the
+    privacy notice unless the target has a later one.
     The registration's own patient row is deleted afterwards.
     """
     copy_fields = set(copy_fields)
@@ -241,6 +242,10 @@ def link_registration(registration: Patient, target: Patient, *, by, copy_fields
     user = registration.user
     for field in copy_fields:
         setattr(target, field, getattr(registration, field))
+    noticed_at = registration.privacy_noticed_at
+    if noticed_at and (target.privacy_noticed_at is None or noticed_at > target.privacy_noticed_at):
+        target.privacy_noticed_at = noticed_at
+        target.privacy_notice_version = registration.privacy_notice_version
     registration.delete()
     target.user = user
     target.account_linked_at = timezone.now()
