@@ -78,6 +78,23 @@
         <p class="w-mt-4"><a class="button button-secondary no" href="{% url 'patients_block' object.pk %}">{% translate "Block patient" %} …</a></p>
     {% endif %}
 
+    {% if waitlist %}
+        <h2 class="w-mt-8">{% translate "Waiting list" %}</h2>
+        <p class="help">{% translate "The patient gets an e-mail when a time becomes free in the period. You can offer a time by phone as well." %}</p>
+        <table class="listing">
+            <thead><tr><th>{% translate "Period" %}</th><th>{% translate "Appointment type" %}</th><th>{% translate "Told about a free time on" %}</th></tr></thead>
+            <tbody>
+            {% for entry in waitlist %}
+                <tr>
+                    <td>{{ entry.date_from|date:"d.m.Y" }} – {{ entry.date_to|date:"d.m.Y" }}</td>
+                    <td>{{ entry.service }}</td>
+                    <td>{{ entry.notified_at|date:"d.m.Y H:i"|default:"—" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
     <h2 class="w-mt-8">{% translate "Appointments" %}</h2>
     {% if appointments %}
         <table class="listing">

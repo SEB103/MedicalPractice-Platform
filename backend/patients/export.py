@@ -109,6 +109,15 @@ def _patient_data(patient: Patient) -> dict:
             }
             for appointment in appointments
         ],
+        "warteliste": [
+            {
+                "terminart": entry.service.title,
+                "zeitraum": f"{_local(entry.date_from)} – {_local(entry.date_to)}",
+                "eingetragen_am": _local(entry.created_at),
+                "benachrichtigt_am": _local(entry.notified_at),
+            }
+            for entry in patient.waitlist.select_related("service")
+        ],
         "verlauf": _history(patient, [a.pk for a in appointments]),
         "empfaenger_und_speicherdauer": (
             "Zwecke, Empfänger (z. B. Hosting- und E-Mail-Dienstleister) und Speicherdauer stehen in der "

@@ -39,6 +39,7 @@ KINDS = {
     "appointment_reminder",
     "appointment_cancelled_by_patient",
     "appointment_move_withdrawn",
+    "waitlist_slot",
 }
 
 

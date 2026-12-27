@@ -35,6 +35,11 @@ password; the account is ready at once.
 3. The request is not yet an appointment. The practice confirms or declines it, and you get an
    e-mail; a confirmation comes with a calendar file.
 
+**No suitable time?** Below the times you can join the waiting list for a period (at most three
+entries). When something becomes free you get an e-mail, between 8 a.m. and 8 p.m. The time is not
+reserved: whoever requests it first gets it. If it does not suit you, choose "Weiter warten" under
+"Meine Termine"; you can also remove the entry there.
+
 ## Your appointments
 
 ![Patient dashboard](../images/en/dashboard.png)

@@ -29,10 +29,12 @@ class Job:
 
 JOBS: list[Job] = [
     Job("reminders", "send_appointment_reminders", every=timedelta(minutes=15)),
+    Job("waitlist", "notify_waitlist", every=timedelta(minutes=15)),
     Job("stale-registrations", "purge_stale_registrations", daily_at=time(3, 0)),
     Job("login-attempts", "purge_login_attempts", daily_at=time(3, 10)),
     Job("expired-cache", "purge_expired_cache", daily_at=time(3, 15)),
     Job("old-appointments", "purge_old_appointments", daily_at=time(3, 20)),
+    Job("old-waitlist", "purge_waitlist", daily_at=time(3, 25)),
     # Last, so that it sees the results of the jobs above.
     Job("system-check", "check_system", every=timedelta(hours=1)),
 ]

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Waiting list: patients who find no suitable time enter a period and get an e-mail when something becomes free, the oldest entries first and never more people than there is room for; the next ones follow after four hours. Times are not reserved. Entries appear under "Meine Termine", in the patient record, in the data export, and are deleted 30 days after their period. New endpoints under `waitlist/`; on an existing server run `migrate`. The template of the Datenschutzerklärung mentions the list; existing pages are not changed, so add it there.
 - Patients change the e-mail address of their account themselves: the new address must be confirmed with a link (24 hours, once), until then the old one stays valid, and the old one is told afterwards. A misspelt address at registration can be corrected the same way. New endpoints `auth/email/change/` and `auth/email/confirm/`.
 - Public holidays: after the practice chooses its federal state in the appointment rules ("Feiertage von"), no times are offered on statutory holidays; the website and the admin calendar name them. Special consultation times open a holiday. Without a state nothing changes.
 - Recurring blocks: time without online booking every week or every two weeks, for example for a team meeting. After saving, the admin names booked appointments in that time; they stay booked. On an existing server run `migrate`.

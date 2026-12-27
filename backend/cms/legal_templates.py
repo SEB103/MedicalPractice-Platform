@@ -128,7 +128,8 @@ TEMPLATES: dict[str, dict] = {
                 f"Status und gegebenenfalls einen Hinweis der Praxis. Diese Angaben können "
                 f"Rückschlüsse auf Ihre Gesundheit zulassen; sichtbar sind sie nur für Sie und das "
                 f"Praxisteam. Rechtsgrundlage: {BASIS_TREATMENT}. Termine werden Teil der "
-                f"Behandlungsdokumentation.",
+                f"Behandlungsdokumentation. Tragen Sie sich auf die Warteliste ein, speichern wir dazu "
+                f"Terminart und Zeitraum, um Ihnen freie Zeiten per E-Mail zu melden.",
             ),
             (
                 "E-Mail-Benachrichtigungen",
@@ -151,7 +152,8 @@ TEMPLATES: dict[str, dict] = {
                 f"Registrierungen mit nicht bestätigter E-Mail-Adresse löschen wir nach "
                 f"{UNCONFIRMED_DAYS} Tagen automatisch, nicht freigegebene oder abgelehnte "
                 f"Registrierungen nach {UNAPPROVED_DAYS} Tagen. Löschen Sie Ihr Konto, entfernen wir "
-                f"die Anmeldedaten sofort; offene Termine werden abgesagt. Die Patientenakte "
+                f"die Anmeldedaten sofort; offene Termine werden abgesagt. Wartelisten-Einträge löschen wir "
+                f"30 Tage nach dem Ende ihres Zeitraums. Die Patientenakte "
                 f"einschließlich Terminverlauf bewahren wir nach § 630f Abs. 3 BGB grundsätzlich zehn "
                 f"Jahre nach Abschluss der Behandlung auf, soweit nicht andere Vorschriften längere "
                 f"Fristen vorsehen. In Sicherungskopien bleiben gelöschte Daten bis zu [Frist mit der "

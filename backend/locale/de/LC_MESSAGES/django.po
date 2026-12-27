@@ -1434,3 +1434,24 @@ msgstr "Bereits gebuchte Termine in dieser Zeit: %(count)s (%(starts)s). Sie ble
 
 msgid "E-mail address changed by the patient"
 msgstr "E-Mail-Adresse vom Patienten geändert"
+
+msgid "Waiting list"
+msgstr "Warteliste"
+
+msgid "Waiting list entry"
+msgstr "Wartelisten-Eintrag"
+
+msgid "Period"
+msgstr "Zeitraum"
+
+msgid "Told about a free time on"
+msgstr "Über freie Zeit benachrichtigt am"
+
+msgid "E-mails to the waiting list"
+msgstr "E-Mails an die Warteliste"
+
+msgid "Deleting old waiting list entries"
+msgstr "Löschen alter Wartelisten-Einträge"
+
+msgid "The patient gets an e-mail when a time becomes free in the period. You can offer a time by phone as well."
+msgstr "Der Patient erhält eine E-Mail, wenn im Zeitraum etwas frei wird. Sie können eine Zeit auch telefonisch anbieten."

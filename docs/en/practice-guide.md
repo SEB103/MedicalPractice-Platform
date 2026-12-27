@@ -61,6 +61,10 @@ website content (home page, about me, first visit, FAQ, colours).
   still enter appointments there. Appointments already booked stay; when you save you see which ones
   are affected. The same goes for public holidays. If the practice is open on a holiday, enter
   special consultation times.
+- **Warteliste** (waiting list): patients join on the website themselves. When a time becomes free, the
+  system writes to as many waiting patients as there is room for, the oldest entries first; after four
+  hours the next ones follow. Confirm the request like any other. The patient record shows who is
+  waiting.
 - **Patienten → neue Registrierungen**: check and approve new patients, or link the account to an
   existing patient record.
 - **Block a patient** ("Patient sperren"): stops sign-in and online booking; future appointments are

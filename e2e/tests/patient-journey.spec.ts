@@ -1,5 +1,6 @@
 // Patient journey: register → confirm e-mail → approval by reception → book → confirmation by
-// the practice → calendar file → move (declined, then confirmed) → cancel → new e-mail address. Fictional data only; runs on desktop and phone size.
+// the practice → calendar file → move (declined, then confirmed) → cancel → waiting list → new e-mail
+// address. Fictional data only; runs on desktop and phone size.
 import { expect, test } from '@playwright/test'
 import { staffPage } from '../support/admin'
 import { deleteMail, mailLink, mailText } from '../support/mailpit'
@@ -107,6 +108,19 @@ test('Patient registriert sich, wird freigegeben, bucht, erhält Bestätigung un
     await page.getByRole('dialog').getByRole('button', { name: 'Termin absagen' }).click()
     await expect(page.getByText('Termin abgesagt', { exact: true }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Termin absagen' })).toHaveCount(0)
+  })
+
+  await test.step('Patient setzt sich auf die Warteliste und trägt sich wieder aus', async () => {
+    await page.goto('/#/patient/calendar')
+    await page.getByRole('button', { name: 'Datum auswählen' }).click()
+    await page.getByRole('button', { name: 'Keine passende Zeit? Auf die Warteliste' }).click()
+    await expect(page.getByText('In diesem Zeitraum sind schon Zeiten frei:')).toBeVisible()
+    await page.getByRole('button', { name: 'Keine Zeit passt: auf die Warteliste setzen' }).click()
+    await expect(page.getByText('Sie stehen auf der Warteliste.')).toBeVisible()
+    await page.getByRole('link', { name: 'Zur Terminübersicht' }).click()
+    await expect(page.getByText('Sie warten auf eine freie Zeit.')).toBeVisible()
+    await page.getByRole('button', { name: /Wartelisten-Eintrag für .* entfernen/ }).click()
+    await expect(page.getByTestId('waitlist-entry')).toHaveCount(0)
   })
 
   const newEmail = uniqueEmail('tom.neu')

@@ -111,6 +111,7 @@ class PatientRecordView(LocalTimeInspectMixin, PatientTitleMixin, InspectView):
             if pending_registration
             else [],
             appointments=patient.appointments.select_related("service").order_by("-start"),
+            waitlist=patient.waitlist.filter(date_to__gt=timezone.localdate()).select_related("service"),
             can_approve=user.has_perm("patients.approve_patient"),
             can_block=user.has_perm("patients.block_patient"),
             can_invite=user.has_perm("patients.change_patient"),

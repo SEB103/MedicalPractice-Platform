@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "notifications",
     "operations",
     "texts",
+    "waitlist",
     "wagtail.contrib.settings",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",

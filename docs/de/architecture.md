@@ -37,6 +37,7 @@ flowchart LR
 | `backend/notifications/` | E-Mails an Patienten, Kalenderdateien (`.ics`), Erinnerungen, Scheduler, Live-Benachrichtigungen für das Team |
 | `backend/operations/` | Ergebnisse der regelmäßigen Aufgaben, Systemstatus, Warn-E-Mails, Bereitschafts-Adresse |
 | `backend/texts/` | Oberflächentexte aus der Datenbank, Text-API, Texteditor, Hilfe und Handbuch der Verwaltung |
+| `backend/waitlist/` | Warteliste: Einträge der Patienten und E-Mails über freie Zeiten |
 | `backend/locale/` | Deutsche Übersetzung der Beschriftungen der Verwaltung (`django.po`, kompiliert `django.mo`) |
 | `i18n/catalog/` | Oberflächentexte: `en.json` (Quelle), `de.json` (Übersetzung) |
 | `frontend/src/` | Seiten, Layouts, Komponenten, typisierte API-Dienste (`services/`), Stores, Hilfethemen |

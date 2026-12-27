@@ -1,0 +1,9 @@
+{% extends "notifications/base.txt" %}{% load texts %}
+{% block body %}{% text "email.waitlist_slot.body" %}
+
+{% text "email.waitlist_slot.first" date=start|textdate:"email.format.date" time=start|textdate:"email.format.time" %}
+
+{% text "email.waitlist_slot.not_reserved" %}
+{% endblock %}
+{% block account %}{% text "email.waitlist_slot.account_link" %}
+{{ site_url }}/patient/appointments{% endblock %}
