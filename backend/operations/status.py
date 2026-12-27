@@ -39,6 +39,7 @@ JOB_LABELS = {
     "expired-cache": _("Deleting expired request counters"),
     "old-appointments": _("Deleting past appointments"),
     "old-waitlist": _("Deleting old waiting list entries"),
+    "old-messages": _("Deleting old messages of the contact form"),
     "system-check": _("System check"),
 }
 

@@ -41,6 +41,10 @@ The home page shows "Einrichtung der Praxis" until every step is done:
 7. **Reception account**: create an account in the role "Empfang" for each team member.
 8. **Two-factor login**: every staff member sets it up at the first sign-in.
 
+**Contact form (optional, off at first)**: the privacy policy first needs a reviewed section
+"Kontaktformular"; new installations contain a template for it, in existing pages you add it yourself.
+Then switch it on under "Einstellungen → Kontaktformular".
+
 Also check the appointment rules ("Terminregeln": grid, break, how far ahead, reminders) and the
 website content (home page, about me, first visit, FAQ, colours).
 
@@ -65,6 +69,11 @@ website content (home page, about me, first visit, FAQ, colours).
   system writes to as many waiting patients as there is room for, the oldest entries first; after four
   hours the next ones follow. Confirm the request like any other. The patient record shows who is
   waiting.
+- **Nachrichten** (messages, only with the contact form switched on): visitors write on the contact page.
+  Open a message, answer by phone or e-mail and choose "Als erledigt markieren". The practice gets an
+  e-mail without name and text to its address under "Kontakt". Anyone can enter any name: do not give
+  out information about patients because of a message. Finished messages are deleted after 90 days
+  (can be changed), open ones stay.
 - **Patienten → neue Registrierungen**: check and approve new patients, or link the account to an
   existing patient record.
 - **Block a patient** ("Patient sperren"): stops sign-in and online booking; future appointments are
@@ -83,6 +92,8 @@ website content (home page, about me, first visit, FAQ, colours).
 - **Deletion** (Art. 17 DSGVO): "Patient löschen …" removes record, account and appointments after
   you type the last name; future appointments are cancelled with the usual e-mail. Check statutory
   retention obligations first. It cannot be undone.
+- **Messages from the contact form** do not belong to a patient record: search for the name under
+  "Nachrichten" and include them when you hand over or delete data.
 
 ## Rules for everyone
 

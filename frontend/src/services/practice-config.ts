@@ -12,6 +12,8 @@ export interface PracticeContact {
   /** Consultation windows by JavaScript weekday (0 = Sunday). */
   weekly: Record<number, WorkingWindow[]>
   telephoneHours: string
+  /** Contact form of the website; never in the static demo, which has no server. */
+  formEnabled?: boolean
 }
 const demoContact: PracticeContact = {
   locationLabel: 'Rathaus Göppingen · Demostandort, keine Arztpraxis',

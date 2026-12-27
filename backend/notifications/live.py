@@ -12,6 +12,8 @@ from django.utils.translation import gettext_lazy as _
 from wagtail.models import ModelLogEntry
 
 from appointments.models import Appointment
+from contact.models import ContactMessage
+from contact.services import open_messages
 from patients.models import Patient
 
 from .models import NewsSeen
@@ -23,6 +25,7 @@ EVENT_KINDS = {
     "patients.register": _("New registration"),
     "patients.account_deleted": _("Account deleted"),
     "patients.invitation_accepted": _("Invitation accepted"),
+    "contact.received": _("New message"),
 }
 FIRST_VISIT_WINDOW = timedelta(hours=24)
 NEWS_LIMIT = 50
@@ -60,6 +63,7 @@ def counts(user) -> dict:
     return {
         "requests": open_requests(),
         "registrations": pending_registrations(),
+        "messages": open_messages(),
         "unseen": unseen_count(user),
         "latest_event": latest.pk if latest else None,
         "latest_kind": str(EVENT_KINDS[latest.action]) if latest else None,
@@ -70,7 +74,7 @@ def counts(user) -> dict:
 class NewsEntry:
     label: str
     timestamp: datetime
-    patient: str
+    name: str
     start: datetime | None
     url: str | None
     new: bool
@@ -84,15 +88,22 @@ def news(user) -> list[NewsEntry]:
     """The latest patient-side events, newest first, with the records they point to."""
     since = seen_at(user)
     events = list(patient_events()[:NEWS_LIMIT])
-    ids = {"appointments": set(), "patients": set()}
+    ids = {"appointments": set(), "patients": set(), "contact": set()}
     for event in events:
         ids[event.action.split(".")[0]].add(int(event.object_id))
     appointments = Appointment.objects.select_related("patient").in_bulk(ids["appointments"])
     patients = Patient.objects.in_bulk(ids["patients"])
+    messages = ContactMessage.objects.in_bulk(ids["contact"])
 
     entries = []
     for event in events:
-        if event.action.startswith("patients."):
+        if event.action == "contact.received":
+            message = messages.get(int(event.object_id))
+            label = _("Message via the contact form")
+            name = message.name if message else ""
+            url = reverse("messages:inspect", args=[message.pk]) if message else None
+            start = None
+        elif event.action.startswith("patients."):
             patient = patients.get(int(event.object_id))
             if event.action == "patients.account_deleted":
                 label = _("Website account deleted")
@@ -100,6 +111,7 @@ def news(user) -> list[NewsEntry]:
                 label = _("Invitation accepted")
             else:
                 label = _("Registration via the website") if patient else _("Registration (no longer exists)")
+            name = _name(patient)
             url = reverse("patients:inspect", args=[patient.pk]) if patient else None
             start = None
         else:
@@ -111,9 +123,8 @@ def news(user) -> list[NewsEntry]:
                 label = _("Move requested")
             else:
                 label = _("Appointment request")
+            name = _name(patient)
             url = reverse("appointments:inspect", args=[appointment.pk]) if appointment else None
             start = timezone.localtime(appointment.start) if appointment else None
-        entries.append(
-            NewsEntry(label, timezone.localtime(event.timestamp), _name(patient), start, url, event.timestamp > since)
-        )
+        entries.append(NewsEntry(label, timezone.localtime(event.timestamp), name, start, url, event.timestamp > since))
     return entries

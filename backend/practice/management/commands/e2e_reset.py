@@ -21,6 +21,7 @@ from accounts.roles import EMPFANG, PRAXISLEITUNG
 from appointments import services as appointments
 from cms.models import FirstVisit, PracticeContact
 from cms.sample_forms import anamnesis_form_pdf
+from contact.models import ContactSettings
 from patients import services as patients
 from practice.demo_website import seed_demo_website
 from practice.models import ScheduleSettings, Service, WeeklyWindow
@@ -77,7 +78,11 @@ def seed_practice() -> None:
     contact = PracticeContact.load()
     contact.phone = "01234 567890"
     contact.address = "Beispielweg 1, 12345 Musterstadt"
+    contact.email = "praxis.kontakt@example.invalid"
     contact.save()
+    contact_form = ContactSettings.load()
+    contact_form.enabled = True
+    contact_form.save()
     User = get_user_model()
     for email, first, last, role in STAFF:
         user = User.objects.create_user(email, STAFF_PASSWORD, first_name=first, last_name=last)

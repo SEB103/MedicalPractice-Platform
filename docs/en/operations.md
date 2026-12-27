@@ -48,7 +48,7 @@ warning on the administration home page.
 |---------|------|
 | `caddy` | HTTPS certificates, website files, security headers |
 | `django` | API and administration (gunicorn) |
-| `scheduler` | Reminders and e-mails to the waiting list every 15 minutes; nightly clean-ups: old waiting list entries, stale registrations, old login attempts, expired rate-limit counters, past appointments (only if a retention period is set); every hour a system check |
+| `scheduler` | Reminders and e-mails to the waiting list every 15 minutes; nightly clean-ups: old waiting list entries, finished messages of the contact form, stale registrations, old login attempts, expired rate-limit counters, past appointments (only if a retention period is set); every hour a system check |
 | `backup` | Nightly `database.dump`, `media.tar.gz`, `SHA256SUMS` in a dated folder; keeps `BACKUP_KEEP_DAYS` days |
 | `offsite` | If switched on: encrypted copy of every backup to a storage outside the server; keeps 14 daily, 8 weekly and 6 monthly copies |
 | `postgres` | Database, reachable only inside the Docker network |

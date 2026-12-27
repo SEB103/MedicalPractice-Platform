@@ -1,0 +1,7 @@
+{% load texts %}{% autoescape off %}{% text "email.common.greeting" %}
+
+{% text "email.contact_message.body" %}
+{{ link }}
+
+{% text "email.contact_message.why_no_content" %}
+{% endautoescape %}

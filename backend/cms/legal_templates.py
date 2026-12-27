@@ -114,6 +114,14 @@ TEMPLATES: dict[str, dict] = {
                 f"unverschlüsselt übertragen.",
             ),
             (
+                "Kontaktformular",
+                f"Über das Kontaktformular verarbeiten wir Name, Telefonnummer oder E-Mail-Adresse, Thema und "
+                f"Ihre Nachricht, um Ihr Anliegen zu bearbeiten. Bitte machen Sie dort keine Angaben zu Ihrer "
+                f"Gesundheit. Rechtsgrundlage: {BASIS_TREATMENT}. Die Nachricht ist nur für das Praxisteam "
+                f"sichtbar und wird 90 Tage nach der Bearbeitung gelöscht. [Prüfen: Abschnitt nur behalten, "
+                f"wenn das Kontaktformular eingeschaltet ist, und die Frist an die Einstellung anpassen.]",
+            ),
+            (
                 "Registrierung im Patientenportal",
                 f"Für ein Konto verarbeiten wir Name, Geburtsdatum, E-Mail-Adresse und Passwort (nur "
                 f"als nicht umkehrbarer Hash) sowie freiwillig Telefonnummer und Anschrift. Die "

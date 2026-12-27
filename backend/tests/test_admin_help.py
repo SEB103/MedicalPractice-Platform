@@ -24,7 +24,7 @@ from texts.models import Text
 
 pytestmark = pytest.mark.django_db
 PASSWORD = "Demo-Passwort-2026!"
-OUR_APPS = {"accounts", "appointments", "cms", "notifications", "patients", "practice", "texts"}
+OUR_APPS = {"accounts", "appointments", "cms", "contact", "notifications", "patients", "practice", "texts"}
 
 
 def staff(role, email):
