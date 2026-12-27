@@ -40,6 +40,7 @@ ADMIN_HELP: dict[str, str] = {
     "wagtailsnippets_cms_faqitem:*": "website",
     "wagtailsnippets_cms_legalpage:*": "legal",
     "wagtailusers_users:*": "team",
+    "appointments_statistics": "statistics",
     "login_report": "logins",
     "staff_2fa_setup": "two_factor",
     "admin_handbook": "handbook",
@@ -64,6 +65,7 @@ HANDBOOK: list[str] = [
     "texts",
     "team",
     "two_factor",
+    "statistics",
     "logins",
     GENERAL,
 ]

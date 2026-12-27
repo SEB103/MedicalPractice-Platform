@@ -44,6 +44,9 @@ class Appointment(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    # For the statistics: how the appointment was first booked, and whether another time took its place.
+    booked_online = models.BooleanField(_("Booked on the website"), default=False)
+    moved = models.BooleanField(_("Moved to another time"), default=False)
     reminder_sent_at = models.DateTimeField(_("Reminder sent on"), null=True, blank=True)
     created_at = models.DateTimeField(_("Created on"), auto_now_add=True)
     updated_at = models.DateTimeField(_("Changed on"), auto_now=True)
@@ -52,6 +55,7 @@ class Appointment(models.Model):
         verbose_name = _("Appointment")
         verbose_name_plural = _("Appointments")
         ordering = ["start"]
+        permissions = [("view_statistics", "Can view the statistics report")]
         constraints = [
             ExclusionConstraint(
                 name="appointments_no_overlap",

@@ -83,6 +83,10 @@ Inhalte der Website (Startseite, Über mich, Erstbesuch, FAQ, Farben).
   abgelehnte Registrierung öffnet „Registrierung erneut prüfen“ wieder.
 - **Neuigkeiten**: was Patienten seit Ihrem letzten Besuch getan haben; auf Wunsch
   Desktop-Benachrichtigungen.
+- **Berichte → Statistik** (Praxisleitung): Termine je Monat und Terminart – stattgefunden, nicht
+  erschienen, abgesagt, abgelehnt, nicht beantwortet, online oder von der Praxis eingetragen; auch als
+  CSV-Datei für Excel. Nur Summen, keine Namen. Ein verschobener Termin zählt einmal. Gelöschte Termine
+  fehlen: Mit einer Löschfrist in den Terminregeln die Datei rechtzeitig speichern.
 
 ![Wochenkalender](../images/admin/admin-calendar.png)
 

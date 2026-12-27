@@ -1536,3 +1536,60 @@ msgstr "Nachricht über das Kontaktformular"
 
 msgid "Deleting old messages of the contact form"
 msgstr "Löschen alter Nachrichten des Kontaktformulars"
+
+msgid "Attended"
+msgstr "Stattgefunden"
+
+msgid "Cancelled"
+msgstr "Abgesagt"
+
+msgid "Declined"
+msgstr "Abgelehnt"
+
+msgid "Not answered"
+msgstr "Nicht beantwortet"
+
+msgid "Still ahead"
+msgstr "Steht noch aus"
+
+msgid "Total"
+msgstr "Gesamt"
+
+msgid "Booked online"
+msgstr "Online gebucht"
+
+msgid "Entered by the practice"
+msgstr "Von der Praxis eingetragen"
+
+msgid "Statistics"
+msgstr "Statistik"
+
+msgid "To"
+msgstr "Bis"
+
+msgid "Month"
+msgstr "Monat"
+
+msgid "By month"
+msgstr "Nach Monat"
+
+msgid "By appointment type"
+msgstr "Nach Terminart"
+
+msgid "Booked on the website"
+msgstr "Auf der Website gebucht"
+
+msgid "Moved to another time"
+msgstr "Auf eine andere Zeit verschoben"
+
+msgid "No appointments in this period."
+msgstr "Keine Termine in diesem Zeitraum."
+
+msgid "Download for Excel (CSV)"
+msgstr "Für Excel herunterladen (CSV)"
+
+msgid "Totals only, without names. Every appointment counts once, in the month it was planned for; a moved appointment does not count as cancelled. Appointments of deleted patients are missing."
+msgstr "Nur Summen, ohne Namen. Jeder Termin zählt einmal, in dem Monat, für den er geplant war; ein verschobener Termin zählt nicht als abgesagt. Termine gelöschter Patienten fehlen."
+
+msgid "Appointments are deleted after %(retention_months)s months (appointment rules). Older months are therefore incomplete or empty; save the CSV file in time if you need the numbers longer."
+msgstr "Termine werden nach %(retention_months)s Monaten gelöscht (Terminregeln). Ältere Monate sind deshalb unvollständig oder leer; speichern Sie die CSV-Datei rechtzeitig, wenn Sie die Zahlen länger brauchen."

@@ -5,7 +5,7 @@ from django import forms
 from django.conf import settings as django_settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils import timezone
@@ -26,12 +26,13 @@ from notifications.live import open_requests, pending_registrations
 from notifications.services import warn_if_email_failed
 from patients.models import Patient
 from practice.admin_ui import CountedMenuItem, LocalTimeInspectMixin, StatusBadgeColumn
-from practice.models import Service
+from practice.models import ScheduleSettings, Service
 
 from . import services
 from .availability import local_dt, staff_slots
 from .calendar import build_week, week_start
 from .models import ACTIVE_STATUSES, Appointment
+from .statistics import COLUMNS, csv_text, first_month, months_between, read_period, statistics
 from .widgets import AdminSlotPickerInput, SlotPickerInput
 
 ACTIONS_LOG = {
@@ -331,9 +332,47 @@ def day_list_view(request, day: str):
     return response
 
 
+@require_GET
+def statistics_view(request):
+    """Totals per month and appointment type, without names; also as a CSV file for Excel."""
+    if not request.user.has_perm("appointments.view_statistics"):
+        raise PermissionDenied
+    today = timezone.localdate(timezone=timezone.get_default_timezone())
+    choices = months_between(first_month(today), today.replace(day=1))
+    start, end = read_period(request.GET.get("from"), request.GET.get("to"), choices)
+    report = statistics(start, end)
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(csv_text(report), content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="statistik-{start:%Y-%m}-{end:%Y-%m}.csv"'
+        return response
+    return render(
+        request,
+        "appointments/admin/statistics.html",
+        {
+            "report": report,
+            "columns": COLUMNS,
+            "months": choices[::-1],
+            "start": start,
+            "end": end,
+            "retention_months": ScheduleSettings.load().appointment_retention_months,
+        },
+    )
+
+
+class StatisticsMenuItem(MenuItem):
+    def is_shown(self, request):
+        return request.user.has_perm("appointments.view_statistics")
+
+
+@hooks.register("register_reports_menu_item")
+def register_statistics_menu_item():
+    return StatisticsMenuItem(_("Statistics"), reverse("appointments_statistics"), icon_name="table", order=890)
+
+
 @hooks.register("register_admin_urls")
 def register_appointment_action_urls():
     return [
+        path("reports/statistics/", statistics_view, name="appointments_statistics"),
         path("calendar/day/<str:day>/print/", day_list_view, name="appointments_day_list"),
         path("appointments/slots/", slots_view, name="appointments_slots"),
         path("appointments/<int:pk>/action/<str:action>/", appointment_action, name="appointments_action"),

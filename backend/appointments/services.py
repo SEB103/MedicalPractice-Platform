@@ -88,10 +88,14 @@ def _lock(appointment: Appointment) -> None:
     appointment.refresh_from_db(fields=["status", "replaces"])
 
 
-def _cancel(appointment: Appointment, by, action: str = "cancel") -> None:
-    """Cancel without an e-mail: the patient hears about the change that caused it."""
+def _cancel(appointment: Appointment, by, action: str = "cancel", *, moved: bool = False) -> None:
+    """Cancel without an e-mail: the patient hears about the change that caused it.
+
+    ``moved``: another time takes its place, so the statistics do not count it as cancelled.
+    """
     appointment.status = S.CANCELLED
-    appointment.save(update_fields=["status", "updated_at"])
+    appointment.moved = moved
+    appointment.save(update_fields=["status", "moved", "updated_at"])
     _log(appointment, action, by)
 
 
@@ -126,12 +130,13 @@ def request_appointment(
     if open_requests.count() >= ScheduleSettings.load().max_open_requests:
         raise TooManyOpenRequests()
     if superseded is not None:
-        _cancel(superseded, patient.user)
+        _cancel(superseded, patient.user, moved=True)
     appointment = _create(
         patient=patient,
         service=service,
         status=S.REQUESTED,
         replaces=replaces,
+        booked_online=replaces.booked_online if replaces else True,
         created_by=patient.user,
         **_span(service, start),
     )
@@ -180,7 +185,7 @@ def confirm(appointment: Appointment, *, by) -> Appointment:
     old = appointment.kept_original if appointment.start > timezone.now() else None
     _set_status(appointment, S.CONFIRMED, by, "confirm", allowed=(S.REQUESTED,))
     if old:
-        _cancel(old, by, "reschedule")
+        _cancel(old, by, "reschedule", moved=True)
         _notify(appointment, "appointment_rescheduled", old_start=old.start, requested=True)
     else:
         _notify(appointment, "appointment_confirmed")
@@ -278,12 +283,13 @@ def reschedule_by_staff(appointment: Appointment, start: datetime, *, by) -> App
         raise NotChangeable()
     old, move = appointment.kept_original, appointment.pending_move
     for replaced in filter(None, (appointment, old, move)):
-        _cancel(replaced, by)
+        _cancel(replaced, by, moved=True)
     new = _create(
         patient=appointment.patient,
         service=appointment.service,
         status=S.CONFIRMED,
         replaces=appointment,
+        booked_online=appointment.booked_online,
         created_by=by,
         **_span(appointment.service, start),
     )
