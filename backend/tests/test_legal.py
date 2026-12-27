@@ -83,6 +83,26 @@ def test_registration_and_invitation_store_privacy_notice():
     assert erika.privacy_noticed_at is not None and erika.privacy_notice_version.startswith("datenschutz@")
 
 
+@pytest.mark.parametrize(("days", "moves"), [(None, True), (-30, True), (30, False)])
+def test_linking_a_registration_keeps_the_latest_privacy_notice(days, moves):
+    """The registration is deleted: without its proof the practice could not show the information was given."""
+    target = patients.create_by_staff(
+        by=None, first_name="Tom", last_name="Beispiel", birth_date=date(1975, 1, 2), email="tom.alt@example.invalid"
+    )
+    registration = register("tom@example.invalid")
+    if days is not None:
+        target.privacy_noticed_at = registration.privacy_noticed_at + timedelta(days=days)
+        target.privacy_notice_version = "datenschutz@2026-01-01T08:00"
+        target.save()
+    source = registration if moves else target
+    expected = (source.privacy_noticed_at, source.privacy_notice_version)
+
+    linked = patients.link_registration(registration, target, by=None)
+
+    linked.refresh_from_db()
+    assert (linked.privacy_noticed_at, linked.privacy_notice_version) == expected
+
+
 def test_purge_deletes_only_stale_unapproved_website_registrations(django_capture_on_commit_callbacks):
     User = get_user_model()
     unconfirmed_old = register("alt@example.invalid")
