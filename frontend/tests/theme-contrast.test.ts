@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { practices } from '../src/mocks/practice'
+import { customTokens } from '../src/services/appearance'
 const css = readFileSync(new URL('../src/css/app.css', import.meta.url), 'utf8')
 function tokens(selector: string) {
   const block = css.slice(css.indexOf(selector)).split('{')[1]?.split('}')[0] ?? ''
@@ -19,6 +20,29 @@ function contrast(a: string, b: string) {
     y = luminance(b)
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
+describe('Red for errors and deleting', () => {
+  // body.body--dark overrides Quasar's --q-negative for text, icons and outlines.
+  const red = tokens('body.body--dark {')['q-negative']!
+  const filled = css.match(/body\.body--dark \.bg-negative \{\s*background: (#[\da-f]{6})/i)?.[1]
+  it('is readable as text on every dark surface', () => {
+    for (const theme of ['hausarzt', 'psychiatry', 'gemeinschaft']) {
+      const values = {
+        ...tokens('body.body--dark {'),
+        ...(theme !== 'hausarzt' ? tokens(`[data-palette='${theme}'] body.body--dark`) : {}),
+      }
+      for (const surface of [values.surface!, values.card!, values.hero!])
+        expect(contrast(red, surface)).toBeGreaterThanOrEqual(4.5)
+    }
+    for (const custom of ['#000000', '#ffffff', '#b00020', '#1f3a60']) {
+      const { surface, card, hero } = customTokens(custom, true)
+      for (const background of [surface, card, hero])
+        expect(contrast(red, background)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+  it('keeps white labels readable on filled buttons', () => {
+    expect(contrast('#ffffff', filled!)).toBeGreaterThanOrEqual(4.5)
+  })
+})
 describe('Core theme token contrast (not a rendered WCAG audit)', () => {
   for (const theme of ['hausarzt', 'psychiatry', 'gemeinschaft'] as const) {
     for (const dark of [false, true]) {

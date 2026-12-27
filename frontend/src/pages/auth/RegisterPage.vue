@@ -56,12 +56,14 @@ async function register() {
           :eyebrow="$t('auth.register.eyebrow')"
           :description="apiMode ? $t('auth.register.description') : $t('auth.register.demo_description')"
         />
-        <q-form v-if="apiMode" class="q-gutter-md" @submit="register">
-          <div class="row q-col-gutter-md">
-            <q-input v-model="form.first_name" class="col-12 col-sm-6" outlined :label="$t('auth.field.first_name') + ' *'"
-              autocomplete="given-name" :rules="[required]" :error="!!errors.first_name" :error-message="errors.first_name" />
-            <q-input v-model="form.last_name" class="col-12 col-sm-6" outlined :label="$t('auth.field.last_name') + ' *'"
-              autocomplete="family-name" :rules="[required]" :error="!!errors.last_name" :error-message="errors.last_name" />
+        <q-form v-if="apiMode" class="q-gutter-y-md" @submit="register">
+          <div>
+            <div class="row q-col-gutter-md">
+              <q-input v-model="form.first_name" class="col-12 col-sm-6" outlined :label="$t('auth.field.first_name') + ' *'"
+                autocomplete="given-name" :rules="[required]" :error="!!errors.first_name" :error-message="errors.first_name" />
+              <q-input v-model="form.last_name" class="col-12 col-sm-6" outlined :label="$t('auth.field.last_name') + ' *'"
+                autocomplete="family-name" :rules="[required]" :error="!!errors.last_name" :error-message="errors.last_name" />
+            </div>
           </div>
           <q-input v-model="form.birth_date" outlined type="date" :label="$t('auth.field.birth_date') + ' *'" stack-label
             autocomplete="bday" :rules="[required]" :error="!!errors.birth_date" :error-message="errors.birth_date" />
@@ -70,9 +72,11 @@ async function register() {
           <q-input v-model="form.phone" outlined type="tel" :label="$t('auth.field.phone_optional')" autocomplete="tel"
             :error="!!errors.phone" :error-message="errors.phone" />
           <q-input v-model="form.street" outlined :label="$t('auth.field.street_optional')" autocomplete="street-address" />
-          <div class="row q-col-gutter-md">
-            <q-input v-model="form.postal_code" class="col-4" outlined :label="$t('auth.field.postal_code')" autocomplete="postal-code" />
-            <q-input v-model="form.city" class="col-8" outlined :label="$t('auth.field.city')" autocomplete="address-level2" />
+          <div>
+            <div class="row q-col-gutter-md">
+              <q-input v-model="form.postal_code" class="col-4" outlined :label="$t('auth.field.postal_code')" autocomplete="postal-code" />
+              <q-input v-model="form.city" class="col-8" outlined :label="$t('auth.field.city')" autocomplete="address-level2" />
+            </div>
           </div>
           <q-input v-model="form.password" outlined type="password" :label="$t('auth.field.password') + ' *'" autocomplete="new-password"
             :hint="$t('auth.password.hint')"

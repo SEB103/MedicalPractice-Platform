@@ -1,8 +1,8 @@
 {% extends "wagtailadmin/skeleton.html" %}
 {% load practice_admin wagtailadmin_tags i18n %}
-{# Only the admin styles: the admin scripts (sidebar, live counters) are not loaded before the second factor. #}
+{# Only the admin styles and the practice colour: the admin scripts (sidebar, live counters) are not loaded before the second factor. #}
 {% block branding_title %}{% practice_admin_name %}{% endblock %}
-{% block css %}<link rel="stylesheet" href="{% versioned_static 'wagtailadmin/css/core.css' %}">{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% versioned_static 'wagtailadmin/css/core.css' %}">{% hook_output 'insert_global_admin_css' %}{% endblock %}
 {% block bodyclass %}login{% endblock %}
 {% block furniture %}
     <main class="content-wrapper" id="main">
